@@ -1,0 +1,13 @@
+name = "BookCrossing"
+version = "0.2.0"
+defaultTargets = ["BookCrossing"]
+description = "Formal proofs for three-page crossing numbers of complete bipartite graphs"
+keywords = ["combinatorics", "graph theory", "crossing number", "book drawing"]
+license = "Apache-2.0"
+
+[[lean_lib]]
+name = "BookCrossing"
+
+# statements without proofs, see comparator.json
+[[lean_lib]]
+name = "Challenge"

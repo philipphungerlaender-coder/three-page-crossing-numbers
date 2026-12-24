@@ -1,0 +1,83 @@
+/-!
+# Three-page crossing numbers of complete bipartite graphs: the statements
+
+This file contains only the definitions and the statements, without proofs. The proofs are in the library `BookCrossing`.
+`lake comparator` checks that the library proves exactly these statements and uses only the three standard axioms of Lean
+(configuration in `comparator.json`).
+
+A 3-page book drawing of `K_{m,n}` places all `m + n` vertices on a line and draws every edge in one of three half-planes bounded by the line.
+`IsBookCrossingNumber m n 3 c` says that `c` is the least possible number of crossings.
+
+* `K_{5,n}`: the crossing number is asymptotically `71 / 228 * n ^ 2`.
+* `K_{6,n}`: the crossing number is asymptotically `1 / 2 * n ^ 2`.
+* `K_{7,n}`: the constant lies between `79 / 100` and `1581 / 1964`.
+* `K_{m,n}` with `m ≥ 7`: at least `m (m - 1) (79 n ^ 2 - 1050 n) / 4200` crossings.
+-/
+namespace BookCrossing
+
+/-! ## Definitions -/
+
+/-- A book drawing of `K_{m,n}` with `k` pages: pairwise different positions for all vertices on the spine and a page for every edge. -/
+structure BookDrawing (m n k : Nat) where
+  /-- positions of the `m` vertices of the first part -/
+  a : Fin m → Nat
+  /-- positions of the `n` vertices of the second part -/
+  b : Fin n → Nat
+  a_inj : ∀ i j, a i = a j → i = j
+  b_inj : ∀ p q, b p = b q → p = q
+  ab : ∀ i p, a i ≠ b p
+  /-- the page of the edge between `a i` and `b p` -/
+  page : Fin m → Fin n → Fin k
+
+/-- The chords with endpoints `x, y` and `u, v` alternate: one of `u, v` lies strictly between `x` and `y`, the other one strictly outside. -/
+def Alternate (x y u v : Nat) : Prop :=
+  (min x y < u ∧ u < max x y ∧ (v < min x y ∨ max x y < v)) ∨ (min x y < v ∧ v < max x y ∧ (u < min x y ∨ max x y < u))
+
+instance (x y u v : Nat) : Decidable (Alternate x y u v) := by unfold Alternate; infer_instance
+
+/-- `∑ i : Fin n, F i` -/
+def sumFin (n : Nat) (F : Fin n → Nat) : Nat := ((List.finRange n).map F).sum
+
+/-- Number of crossings: pairs of edges `a i – b p`, `a j – b q` with `p < q` on the same page whose endpoints alternate.
+(Edges with a common endpoint never cross, so every crossing pair is counted exactly once.) -/
+def crossings {m n k : Nat} (D : BookDrawing m n k) : Nat :=
+  sumFin n fun p => sumFin n fun q => if p < q then
+    sumFin m fun i => sumFin m fun j => if D.page i p = D.page j q ∧ Alternate (D.a i) (D.b p) (D.a j) (D.b q) then 1 else 0
+  else 0
+
+/-- `c` is the `k`-page crossing number of `K_{m,n}`: some drawing has `c` crossings and no drawing has fewer. -/
+def IsBookCrossingNumber (m n k c : Nat) : Prop :=
+  (∃ D : BookDrawing m n k, crossings D = c) ∧ ∀ D : BookDrawing m n k, c ≤ crossings D
+
+/-! ## Statements -/
+
+/-- The 3-page crossing number `c` of `K_{5,n}` satisfies `71 n² - 1140 n ≤ 228 c ≤ 71 (n + 113)²`. -/
+theorem K5.crossing_number_K5n (n c : Nat) (h : IsBookCrossingNumber 5 n 3 c) :
+    71 * (n * n) ≤ 228 * c + 1140 * n ∧ 228 * c ≤ 71 * ((n + 113) * (n + 113)) := sorry
+
+/-- `c / n²` converges to `71 / 228`. -/
+theorem K5.limit_K5n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 5 n 3 c →
+    71 / 228 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 71 / 228 + ε := sorry
+
+/-- The 3-page crossing number `c` of `K_{6,n}` satisfies `n² - 15 n ≤ 2 c ≤ n²`. -/
+theorem K6.crossing_number_K6n (n c : Nat) (h : IsBookCrossingNumber 6 n 3 c) :
+    n * n ≤ 2 * c + 15 * n ∧ 2 * c ≤ n * n := sorry
+
+/-- `c / n²` converges to `1 / 2`. -/
+theorem K6.limit_K6n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 6 n 3 c →
+    1 / 2 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 1 / 2 + ε := sorry
+
+/-- The 3-page crossing number `c` of `K_{7,n}` satisfies `79 n² - 1050 n ≤ 100 c` and `1964 c ≤ 1581 (n + 981)²`. -/
+theorem K7.crossing_number_K7n (n c : Nat) (h : IsBookCrossingNumber 7 n 3 c) :
+    79 * (n * n) ≤ 100 * c + 1050 * n ∧ 1964 * c ≤ 1581 * ((n + 981) * (n + 981)) := sorry
+
+/-- Every 3-page drawing of `K_{m,n}` with `m = d + 7` has at least `m (m - 1) (79 n² - 1050 n) / 4200` crossings. -/
+theorem lower_bound_general (n d : Nat) (D : BookDrawing (d + 7) n 3) :
+    79 * ((d + 7) * (d + 7 - 1)) * (n * n) ≤ 4200 * crossings D + 1050 * ((d + 7) * (d + 7 - 1)) * n := sorry
+
+/-- The crossing numbers in these statements exist. -/
+theorem K5.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 5 n 3 c := sorry
+theorem K6.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 6 n 3 c := sorry
+theorem K7.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 7 n 3 c := sorry
+
+end BookCrossing
