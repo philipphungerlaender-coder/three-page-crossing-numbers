@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use these results, please cite the paper."
-title: "Three-page crossing numbers of K_{5,n} and K_{6,n}: the asymptotic constants"
+title: "Three-page crossing numbers of complete bipartite graphs"
 type: article
 authors:
   - family-names: Hungerländer
@@ -8,13 +8,14 @@ authors:
     orcid: "https://orcid.org/0000-0002-9596-1298"
     affiliation: "University of Klagenfurt; Anexia Holding GmbH"
 doi: 10.5281/zenodo.25609297
-date-released: 2026-12-24
-version: "2"
+date-released: 2026-12-25
+version: "3"
 license: CC-BY-4.0
 keywords:
   - book crossing number
   - three-page crossing number
   - complete bipartite graph
   - Zarankiewicz
+  - flag algebras
   - Lean 4
   - formal proof

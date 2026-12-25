@@ -12,6 +12,7 @@ A 3-page book drawing of `K_{m,n}` places all `m + n` vertices on a line and dra
 * `K_{6,n}`: the crossing number is asymptotically `1 / 2 * n ^ 2`.
 * `K_{7,n}`: the constant lies between `79 / 100` and `1581 / 1964`.
 * `K_{m,n}` with `m ≥ 7`: at least `m (m - 1) (79 n ^ 2 - 1050 n) / 4200` crossings.
+* `K_{m,n}` for all `m` and `n`: at least `0.0267 m ^ 2 n ^ 2 - m n (m + n) / 4` and at most `m (m - 1) n (n - 1) / 36` crossings.
 -/
 namespace BookCrossing
 
@@ -75,7 +76,16 @@ theorem K7.crossing_number_K7n (n c : Nat) (h : IsBookCrossingNumber 7 n 3 c) :
 theorem lower_bound_general (n d : Nat) (D : BookDrawing (d + 7) n 3) :
     79 * ((d + 7) * (d + 7 - 1)) * (n * n) ≤ 4200 * crossings D + 1050 * ((d + 7) * (d + 7 - 1)) * n := sorry
 
+/-- The 3-page crossing number `c` of `K_{m,n}` satisfies `0.0267 m² n² - m n (m + n) / 4 ≤ c ≤ m (m - 1) n (n - 1) / 36`. -/
+theorem crossing_number_Kmn (m n c : Nat) (h : IsBookCrossingNumber m n 3 c) :
+    267 * (m * m * (n * n)) ≤ 10000 * c + 2500 * (m * n * (m + n)) ∧ 36 * c ≤ m * (m - 1) * (n * (n - 1)) := sorry
+
+/-- For large `m` and `n`, the quotient `c / (m² n²)` lies between `0.0267 - ε` and `1 / 36 = 0.02777…`. -/
+theorem limit_Kmn (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ c : Nat, IsBookCrossingNumber m n 3 c →
+    267 / 10000 - ε < (c : Rat) / ((m : Rat) * m * ((n : Rat) * n)) ∧ (c : Rat) / ((m : Rat) * m * ((n : Rat) * n)) ≤ 1 / 36 := sorry
+
 /-- The crossing numbers in these statements exist. -/
+theorem exists_crossing_number (m n : Nat) : ∃ c, IsBookCrossingNumber m n 3 c := sorry
 theorem K5.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 5 n 3 c := sorry
 theorem K6.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 6 n 3 c := sorry
 theorem K7.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 7 n 3 c := sorry

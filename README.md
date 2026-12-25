@@ -12,9 +12,15 @@ The 3-page crossing number ν₃(G) is the least number of crossings in a drawin
 | K_{5,n} | 71n² − 1140n ≤ 228 ν₃ ≤ 71(n + 113)² | **71/228**, exact |
 | K_{6,n} | n² − 15n ≤ 2 ν₃ ≤ n² | **1/2**, exact |
 | K_{7,n} | 79n² − 1050n ≤ 100 ν₃ and 1964 ν₃ ≤ 1581(n + 981)² | between 79/100 and 1581/1964 ≈ 0.8050 |
-| K_{m,n}, m ≥ 7 | 4200 ν₃ ≥ m(m − 1)(79n² − 1050n) | at least 79/1050 of C(m,2) C(n,2) in the limit |
+| K_{m,n}, m ≥ 7 | 4200 ν₃ ≥ m(m − 1)(79n² − 1050n) | at least m(m − 1) · 79/4200 |
 
-The general construction of de Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) gives 1/3, 1/2 and 5/6 for m = 5, 6, 7. So it is asymptotically optimal for m = 6, but not for m = 5 and m = 7.
+For all m and n:
+
+> 0.0267 m²n² − mn(m + n)/4 ≤ ν₃(K_{m,n}) ≤ m(m − 1) n(n − 1)/36
+
+So for large m and n, the constant lim ν₃(K_{m,n})/(m²n²) lies between **0.0267** and **1/36 ≈ 0.0278**.
+
+The general construction of de Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) gives 1/3, 1/2 and 5/6 for m = 5, 6, 7, and 1/36 for large m and n. So it is asymptotically optimal for m = 6, but not for m = 5 and m = 7, and for large m and n the optimum is at least 96 percent of its value.
 
 The paper is in [`paper/`](paper/three-page-crossing-numbers.pdf). The results were first published on Zenodo on 24 December 2026. All versions, further certificates and all drawings are there: [10.5281/zenodo.25609297](https://doi.org/10.5281/zenodo.25609297).
 
@@ -28,7 +34,7 @@ cd three-page-crossing-numbers
 lake comparator
 ```
 
-`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. Both take about 5 minutes and up to 2.1 GB of memory per process. The library does not depend on Mathlib.
+`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. Both take about 6 minutes and up to 2.1 GB of memory per process. The library does not depend on Mathlib.
 
 To trust the results, it is enough to read `Challenge.lean`: about 35 lines of definitions, followed by the statements.
 
@@ -38,6 +44,7 @@ To trust the results, it is enough to read `Challenge.lean`: about 35 lines of d
 | `K6.crossing_number_K6n`, `K6.limit_K6n` | bounds and limit for K_{6,n} |
 | `K7.crossing_number_K7n` | bounds for K_{7,n} |
 | `lower_bound_general` | lower bound for all m ≥ 7 |
+| `crossing_number_Kmn`, `limit_Kmn` | bounds for all m and n, and for the limit m, n → ∞ |
 
 ## How the proof works
 
@@ -45,17 +52,19 @@ To trust the results, it is enough to read `Challenge.lean`: about 35 lines of d
 2. For every pair of types the number of forced crossings is compared with a sum of squares of integer functions. The functions were found by semidefinite programming. The Lean kernel evaluates the inequality for all pairs of types.
 3. For m = 5 the types in a list with the fewest forced crossings satisfy additional local conditions. A case distinction then gives the exact constant.
 4. The upper bounds come from explicit periodic drawings with period 114 for m = 5, 3 for m = 6 and 982 for m = 7.
+5. The lower bound for all m and n is a flag algebra proof. For fixed vertices of a drawing, squares of sums over all further vertices are combined such that the inequality holds for every drawing of K_{3,3}. The kernel checks all 4 · 3⁹ such drawings. The error terms disappear when every vertex is replaced by many copies.
 
-`BookCrossing/Num` and `BookCrossing/Check` contain the general part, `BookCrossing/K5`, `K6` and `K7` the certificates and main theorems. The programs that produced the certificates are in [`certificates/`](certificates/README.md). They are not needed for checking.
+`BookCrossing/Num` and `BookCrossing/Check` contain the general part, `BookCrossing/K5`, `K6` and `K7` the certificates and main theorems for fixed m, and `BookCrossing/Flag` the proof for all m and n. The programs that produced the certificates are in [`certificates/`](certificates/README.md). They are not needed for checking. `certificates/mn/pruefe_mn.py` checks the certificate for all m and n a second time without Lean.
 
 ## Open
 
 - The exact constant for K_{7,n}. Numerical results suggest 1581/1964.
 - The constants for m ≥ 8.
+- Is 1/36 the exact constant for large m and n?
 
 ## Citation
 
-> P. Hungerländer, *Three-page crossing numbers of K_{5,n} and K_{6,n}: the asymptotic constants*, Zenodo, 2026, https://doi.org/10.5281/zenodo.25609297
+> P. Hungerländer, *Three-page crossing numbers of complete bipartite graphs*, Zenodo, 2026, https://doi.org/10.5281/zenodo.25609297
 
 ## Use of AI
 

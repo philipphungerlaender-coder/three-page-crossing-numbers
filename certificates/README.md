@@ -1,6 +1,6 @@
 # Certificates of the formal proof
 
-These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K6/Data.lean` and `K7/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint and mpmath are needed.
+These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K6/Data.lean`, `K7/Data.lean` and `Flag/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint and mpmath are needed.
 
 The numerical solutions come from an ADMM iteration with a time limit in seconds, so a new run gives slightly different functions, and the parameters below are typical values. The rounding steps are deterministic.
 
@@ -32,3 +32,11 @@ The files `u64.json`, `un64.json` (u on 21 further types with sharp inequalities
     eins7.py 1.58 1500 0.0001 s158.npz               # first solution
     rang7.py 1.58 3000 0.3 r158.npz 0.0005           # solution of low rank
     fall7_fn.py r158.npz 13 36 Data.lean             # rounding, check, Lean file
+
+## All m and n (directory `mn`)
+
+    loeser.py 3 3 3 600 "[(3,1,0,1),(1,1,1,1)]" sdp.npz    # semidefinite program of the flag algebra for 3 + 3 vertices
+    runden_mn.py sdp.npz 15 zert.npz                        # integer functions (15 bits), exact check of all cases
+    lean_mn.py zert.npz Data.lean                           # Lean file
+
+`pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bound (about one second, only NumPy).
