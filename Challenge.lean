@@ -10,8 +10,8 @@ A 3-page book drawing of `K_{m,n}` places all `m + n` vertices on a line and dra
 
 * `K_{5,n}`: the crossing number is asymptotically `71 / 228 * n ^ 2`.
 * `K_{6,n}`: the crossing number is asymptotically `1 / 2 * n ^ 2`.
-* `K_{7,n}`: the constant lies between `79 / 100` and `1581 / 1964`.
-* `K_{m,n}` with `m ≥ 7`: at least `m (m - 1) (79 n ^ 2 - 1050 n) / 4200` crossings.
+* `K_{7,n}`: the crossing number is asymptotically `1581 / 1964 * n ^ 2`.
+* `K_{m,n}` with `m ≥ 7`: at least `m (m - 1) (1581 n ^ 2 - 20622 n) / 82488` crossings.
 * `K_{m,n}` for all `m` and `n`: at least `0.0267 m ^ 2 n ^ 2 - m n (m + n) / 4` and at most `m (m - 1) n (n - 1) / 36` crossings.
 -/
 namespace BookCrossing
@@ -68,13 +68,17 @@ theorem K6.crossing_number_K6n (n c : Nat) (h : IsBookCrossingNumber 6 n 3 c) :
 theorem K6.limit_K6n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 6 n 3 c →
     1 / 2 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 1 / 2 + ε := sorry
 
-/-- The 3-page crossing number `c` of `K_{7,n}` satisfies `79 n² - 1050 n ≤ 100 c` and `1964 c ≤ 1581 (n + 981)²`. -/
+/-- The 3-page crossing number `c` of `K_{7,n}` satisfies `1581 n² - 20622 n ≤ 1964 c ≤ 1581 (n + 981)²`. -/
 theorem K7.crossing_number_K7n (n c : Nat) (h : IsBookCrossingNumber 7 n 3 c) :
-    79 * (n * n) ≤ 100 * c + 1050 * n ∧ 1964 * c ≤ 1581 * ((n + 981) * (n + 981)) := sorry
+    1581 * (n * n) ≤ 1964 * c + 20622 * n ∧ 1964 * c ≤ 1581 * ((n + 981) * (n + 981)) := sorry
 
-/-- Every 3-page drawing of `K_{m,n}` with `m = d + 7` has at least `m (m - 1) (79 n² - 1050 n) / 4200` crossings. -/
+/-- `c / n²` converges to `1581 / 1964`. -/
+theorem K7.limit_K7n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 7 n 3 c →
+    1581 / 1964 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 1581 / 1964 + ε := sorry
+
+/-- Every 3-page drawing of `K_{m,n}` with `m = d + 7` has at least `m (m - 1) (1581 n² - 20622 n) / 82488` crossings. -/
 theorem lower_bound_general (n d : Nat) (D : BookDrawing (d + 7) n 3) :
-    79 * ((d + 7) * (d + 7 - 1)) * (n * n) ≤ 4200 * crossings D + 1050 * ((d + 7) * (d + 7 - 1)) * n := sorry
+    1581 * ((d + 7) * (d + 7 - 1)) * (n * n) ≤ 82488 * crossings D + 20622 * ((d + 7) * (d + 7 - 1)) * n := sorry
 
 /-- The 3-page crossing number `c` of `K_{m,n}` satisfies `0.0267 m² n² - m n (m + n) / 4 ≤ c ≤ m (m - 1) n (n - 1) / 36`. -/
 theorem crossing_number_Kmn (m n c : Nat) (h : IsBookCrossingNumber m n 3 c) :

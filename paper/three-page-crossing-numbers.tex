@@ -24,12 +24,12 @@
 \normalsize \texttt{philipp.hungerlaender@aau.at}\\[4pt]
 \normalsize Anexia Holding GmbH, Klagenfurt, Austria\\
 \normalsize \texttt{phungerlaender@anexia.com}}
-\date{Version 3, 25 December 2026}
+\date{Version 4, 25 December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent The $k$-page crossing number $\nu_k(G)$ is the minimum number of crossings in a drawing of $G$ with all vertices on a line and every edge in one of $k$ half-planes bounded by it. We prove that $\nu_3(K_{5,n})/n^2\to71/228$ and $\nu_3(K_{6,n})/n^2\to1/2$, and that $\nu_3(K_{m,n})\ge0.0267\,m^2n^2-\frac14mn(m+n)$ for all $m$ and $n$. The general construction of de Klerk, Pasechnik and Salazar gives $1/3$ and $1/2$ for $m=5$ and $m=6$, and the constant $1/36=0.0277\ldots$ for large $m$ and $n$. So it is asymptotically optimal for $m=6$ but not for $m=5$, and for large $m$ and $n$ the optimum is at least $96$ percent of its value. The lower bounds are computer-assisted. For general $m$ and $n$ we use flag algebras. All bounds in this note are proved formally in Lean~4.
+\noindent The $k$-page crossing number $\nu_k(G)$ is the minimum number of crossings in a drawing of $G$ with all vertices on a line and every edge in one of $k$ half-planes bounded by it. We prove that $\nu_3(K_{m,n})/n^2$ converges to $71/228$ for $m=5$, to $1/2$ for $m=6$ and to $1581/1964$ for $m=7$, if $n\to\infty$. We also prove that $\nu_3(K_{m,n})\ge0.0267\,m^2n^2-\frac14mn(m+n)$ for all $m$ and $n$. The general construction of de Klerk, Pasechnik and Salazar gives $1/3$, $1/2$ and $5/6$ for $m=5,6,7$, and the constant $1/36=0.0277\ldots$ for large $m$ and $n$. So it is asymptotically optimal for $m=6$, but not for $m=5$ and $m=7$, and for large $m$ and $n$ the optimum is at least $96$ percent of its value. The lower bounds are computer-assisted. For fixed $m$ we use semidefinite programming, and for general $m$ and $n$ flag algebras. All bounds in this note are proved formally in Lean~4.
 \end{abstract}
 
 \section{Results}
@@ -39,13 +39,14 @@ For two pages, the proof of the Zarankiewicz conjecture~\cite{OAI} (see also~\ci
 \[
 \nu_3(K_{m,n})\le\tfrac1{36}(m-r)(m-3+r)(n-s)(n-3+s),\qquad r=m\bmod3,\ s=n\bmod3 .
 \]
-For complete bipartite graphs and $k\ge3$, the survey~\cite{Sch} (edition of July 2026) lists no other results in its entry on book crossing numbers, and we are not aware of any.
+For complete bipartite graphs and $k\ge3$, the survey~\cite{Sch} (edition of July 2026) lists no other results in its entry on book crossing numbers. In~\cite{H} we prove a lower bound for every $k\ge2$, which is weaker than Theorem~\ref{all} below for $k=3$. We are not aware of any further results.
 
 \begin{theorem}\label{main}
 For all $n$,
 \begin{align*}
-\textup{(a)}&\quad \tfrac{71}{228}n^2-5n\le\nu_3(K_{5,n})\le\tfrac{71}{228}(n+113)^2, &&\text{so}\quad \lim_{n\to\infty}\nu_3(K_{5,n})/n^2=\tfrac{71}{228};\\
-\textup{(b)}&\quad \tfrac12n^2-\tfrac{15}2n\le\nu_3(K_{6,n})\le\tfrac12n^2, &&\text{so}\quad \lim_{n\to\infty}\nu_3(K_{6,n})/n^2=\tfrac12.
+\textup{(a)}&\quad \tfrac{71}{228}n^2-5n\le\nu_3(K_{5,n})\le\tfrac{71}{228}(n+113)^2, &&\text{so}\quad \lim_{n\to\infty}\nu_3(K_{5,n})/n^2=\tfrac{71}{228}\approx0.3114;\\
+\textup{(b)}&\quad \tfrac12n^2-\tfrac{15}2n\le\nu_3(K_{6,n})\le\tfrac12n^2, &&\text{so}\quad \lim_{n\to\infty}\nu_3(K_{6,n})/n^2=\tfrac12;\\
+\textup{(c)}&\quad \tfrac{1581}{1964}n^2-\tfrac{21}2n\le\nu_3(K_{7,n})\le\tfrac{1581}{1964}(n+981)^2, &&\text{so}\quad \lim_{n\to\infty}\nu_3(K_{7,n})/n^2=\tfrac{1581}{1964}\approx0.8050.
 \end{align*}
 \end{theorem}
 
@@ -55,23 +56,21 @@ For all $m$ and $n$,
 \tfrac{267}{10000}\,m^2n^2-\tfrac14\,mn(m+n)\ \le\ \nu_3(K_{m,n})\ \le\ \tfrac1{36}\,m(m-1)\,n(n-1).
 \]
 \end{theorem}
-The upper bound is a simplified form of the one above. The quotient $\nu_3(K_{m,n})\big/\bigl[\binom m2\binom n2\bigr]$ does not decrease when $m$ or $n$ grows, as one sees by averaging over the subgraphs $K_{m-1,n}$ and $K_{m,n-1}$. So it converges for $m,n\to\infty$, and by Theorem~\ref{all} the limit lies between $0.1068$ and $\frac19\approx0.1111$. For fixed $m\le29$ and large $n$ the following bounds are better than Theorem~\ref{all}.
+The upper bound is a simplified form of the one above. The quotient $\nu_3(K_{m,n})\big/\bigl[\binom m2\binom n2\bigr]$ does not decrease when $m$ or $n$ grows, as one sees by averaging over the subgraphs $K_{m-1,n}$ and $K_{m,n-1}$. So it converges for $m,n\to\infty$, and by Theorem~\ref{all} the limit lies between $0.1068$ and $\frac19\approx0.1111$. The lower bounds for this limit that are given in other papers or follow from them are much smaller. De Klerk, Pasechnik and Salazar gave $\frac1{75}\approx0.0133$ \cite[Section~8]{KPS}. Three pages can be drawn in two planes, so the bound of Büngener and Pfister for drawings in two planes \cite[Theorem~20]{BP} gives $\frac4{204}\approx0.0196$. The value of $\nu_3(K_{4,n})$ in~\cite{KPS} gives $\frac1{24}\approx0.0417$ by averaging, and the bound in~\cite{H} gives $\frac{11}{162}\approx0.0679$.
 
-\begin{proposition}\label{seven}
-$\tfrac{79}{100}n^2-\tfrac{21}2n\le\nu_3(K_{7,n})\le\tfrac{1581}{1964}(n+981)^2$ for all $n$, where $\tfrac{1581}{1964}\approx0.8050$.
-\end{proposition}
+For fixed $m$ with $7\le m\le30$ and large $n$, the following bound is better than Theorem~\ref{all}.
 
 \begin{corollary}\label{cor}
 For all $m\ge7$ and all $n$,
 \[
-\nu_3(K_{m,n})\ge\tbinom m2\,\tfrac{79n^2-1050n}{2100},\qquad\text{so}\quad \liminf_{n\to\infty}\nu_3(K_{m,n})\Big/\left[\tbinom m2\tbinom n2\right]\ge\tfrac{79}{1050}\approx0.0752 .
+\nu_3(K_{m,n})\ge\tbinom m2\,\tfrac{1581n^2-20622n}{41244},\qquad\text{so}\quad \liminf_{n\to\infty}\nu_3(K_{m,n})\Big/\left[\tbinom m2\tbinom n2\right]\ge\tfrac{527}{6874}\approx0.0767 .
 \]
 \end{corollary}
 \begin{proof}
-Every crossing of a drawing of $K_{m,n}$ lies in $\binom{m-2}5$ of the $\binom m7$ copies of $K_{7,n}$, so $\nu_3(K_{m,n})\ge\frac1{21}\binom m2\,\nu_3(K_{7,n})$. Now use Proposition~\ref{seven}.
+Every crossing of a drawing of $K_{m,n}$ lies in $\binom{m-2}5$ of the $\binom m7$ copies of $K_{7,n}$, so $\nu_3(K_{m,n})\ge\frac1{21}\binom m2\,\nu_3(K_{7,n})$. Now use Theorem~\ref{main}(c).
 \end{proof}
 
-For comparison, $K_{4,n}$ gives $\frac1{24}\approx0.0417$ in the same way. Table~\ref{tab} summarizes the constants for small $m$.
+Table~\ref{tab} summarizes the constants for small $m$.
 
 \begin{table}[ht]
 \centering
@@ -82,15 +81,15 @@ $m$ & construction in \cite{KPS} & best upper bound & lower bound\\
 4 & $1/6\approx0.1667$ & $1/8=0.125$ \cite{KPS} & $1/8$ \cite{KPS}\\
 5 & $1/3\approx0.3333$ & $71/228\approx0.3114$ & $71/228$ (Theorem~\ref{main})\\
 6 & $1/2=0.5$ & $1/2$ \cite{KPS} & $1/2$ (Theorem~\ref{main})\\
-7 & $5/6\approx0.8333$ & $1581/1964\approx0.8050$ & $79/100$ (Proposition~\ref{seven})\\
-8 & $7/6\approx1.1667$ & $7/6$ \cite{KPS} & $79/75\approx1.0533$ (Corollary~\ref{cor})\\
+7 & $5/6\approx0.8333$ & $1581/1964\approx0.8050$ & $1581/1964$ (Theorem~\ref{main})\\
+8 & $7/6\approx1.1667$ & $7/6$ \cite{KPS} & $527/491\approx1.0733$ (Corollary~\ref{cor})\\
 \bottomrule
 \end{tabular}
 \caption{Bounds for $\lim_{n\to\infty}\nu_3(K_{m,n})/n^2$.}\label{tab}
 \end{table}
 
 \section{Reduction to a quadratic program}
-The reduction follows the method that de Klerk, Maharry, Pasechnik, Richter and Salazar~\cite{KMPRS} introduced for ordinary crossing numbers and that de Klerk and Pasechnik~\cite{KP} used for two pages.
+The reduction follows the method that de Klerk, Maharry, Pasechnik, Richter and Salazar~\cite{KMPRS} introduced for ordinary crossing numbers and that de Klerk and Pasechnik~\cite{KP} used for two pages; see also~\cite{BrP}.
 
 Crossings depend only on the cyclic order of the vertices, so let $a_0,\dots,a_{m-1}$ be the vertices of the part of size $m$ in this order. Every vertex $b$ of the other part lies in a gap $g\in\{0,\dots,m-1\}$, where gap $g$ is the one immediately before $a_g$. Its edges define a function $f\colon\{0,\dots,m-1\}\to\{0,1,2\}$, where $f(i)$ is the page of $ba_i$. The pair $(g,f)$ is the \emph{type} of $b$, written $g\,|\,f(0)f(1)\cdots f(m-1)$. The set $\T_m$ of types has $m\,3^m$ elements.
 
@@ -138,9 +137,9 @@ $6\,|\,0120021$ & 11  & 0&1&1&1&4&5\\
 \bottomrule
 \end{tabular}
 \end{center}
-Hence $q_5\le\frac{71}{114}$ and $q_7\le\frac{1581}{982}$. A direct count of the drawings confirms $3923$ crossings for $K_{5,114}$ and $773\,816$ for $K_{7,982}$. For $m=6$ the types $0\,|\,001122$, $2\,|\,112200$ and $4\,|\,220011$ with weight $1$ each have pairwise cost $0$ and $C_{ii}=3$. This gives $q_6\le1$ and as many crossings as the construction in~\cite{KPS}, that is, at most $\frac12n^2$. For $m=5$ and $m=7$ take $\ell=\lceil n/W\rceil$ and delete $\ell W-n$ vertices. Since $\ell W\le n+W-1$, the upper bounds in Theorem~\ref{main} and Proposition~\ref{seven} follow.
+Hence $q_5\le\frac{71}{114}$ and $q_7\le\frac{1581}{982}$. A direct count of the drawings confirms $3923$ crossings for $K_{5,114}$ and $773\,816$ for $K_{7,982}$. For $m=6$ the types $0\,|\,001122$, $2\,|\,112200$ and $4\,|\,220011$ with weight $1$ each have pairwise cost $0$ and $C_{ii}=3$. This gives $q_6\le1$ and as many crossings as the construction in~\cite{KPS}, that is, at most $\frac12n^2$. For $m=5$ and $m=7$ take $\ell=\lceil n/W\rceil$ and delete $\ell W-n$ vertices. Since $\ell W\le n+W-1$, the upper bounds in Theorem~\ref{main} follow.
 
-\section{Lower bounds for \texorpdfstring{$m=6$}{m=6} and \texorpdfstring{$m=7$}{m=7}}
+\section{Lower bound for \texorpdfstring{$m=6$}{m=6}}
 A type $s=(g,f)$ determines three \emph{one-page types} $s_p=(g,f^{-1}(p))$, $p=0,1,2$. There are only $m\,2^m$ of them. For real functions $v$ and $\varphi$ on the one-page types let
 \[
 V(s)=\sum_{p}v(s_p),\qquad \Phi(s,t)=\sum_{p<q}\bigl(\varphi(s_p)-\varphi(s_q)\bigr)\bigl(\varphi(t_p)-\varphi(t_q)\bigr).
@@ -148,57 +147,61 @@ V(s)=\sum_{p}v(s_p),\qquad \Phi(s,t)=\sum_{p<q}\bigl(\varphi(s_p)-\varphi(s_q)\b
 The matrices $\bigl(V(s)V(t)\bigr)_{s,t}$ and $\bigl(\Phi(s,t)\bigr)_{s,t}$ are positive semidefinite, and so are sums of such matrices with positive weights.
 
 \begin{proposition}\label{six}
-Let $m=6$ and $\lambda=1$, or $m=7$ and $\lambda=\tfrac{79}{50}$. There are integer functions $v_1,\dots,v_a$ and $\varphi_1,\dots,\varphi_b$ on the one-page types, positive integers $c_k$, $e_l$ and $M$ with
+Let $m=6$ and $\lambda=1$. There are integer functions $v_1,\dots,v_a$ and $\varphi_1,\dots,\varphi_b$ on the one-page types, with $a=31$ and $b=28$, and positive integers $c_k$, $e_l$ and $M$ with
 \begin{equation}\label{small}
 M\,(C_{st}-\lambda)\ \ge\ \sum_{k=1}^{a}c_k\,V_k(s)V_k(t)+\sum_{l=1}^{b}e_l\,\Phi_l(s,t)\qquad\text{for all }s,t\in\T_m .
 \end{equation}
-For $m=6$ one can take $a=31$ and $b=28$, for $m=7$ one can take $a=52$ and $b=38$.
 \end{proposition}
-Multiplying~\eqref{small} by $x_sx_t$ and summing gives $x^{\mathsf T}Cx\ge\lambda$ for all $x\in\Delta$. So $q_6=1$ and $q_7\ge\tfrac{79}{50}$, and Lemma~\ref{red} yields the lower bounds in Theorem~\ref{main}(b) and Proposition~\ref{seven}. The functions were found by semidefinite programming and rounded. They are contained in the files \file{K6/Data.lean} and \file{K7/Data.lean} of the formal proof. The set $\T_m$ has $4374$ and $15\,309$ elements, while the functions $v_k$, $\varphi_l$ are given by $384$ and $896$ values.
+Multiplying~\eqref{small} by $x_sx_t$ and summing gives $x^{\mathsf T}Cx\ge\lambda$ for all $x\in\Delta$. So $q_6=1$, and Lemma~\ref{red} yields the lower bound in Theorem~\ref{main}(b). The functions were found by semidefinite programming and rounded. They are contained in the file \file{K6/Data.lean} of the formal proof. The set $\T_6$ has $4374$ elements, while each of the functions $v_k$, $\varphi_l$ is given by $384$ values.
 
-\section{Lower bound for \texorpdfstring{$m=5$}{m=5}}
-Here the analogous relaxation gives only $0.6097$ instead of $\frac{71}{114}\approx0.6228$, and a case distinction is needed. Write $\lambda=\frac{71}{114}$ and $t=0\,|\,00112$. Let $\Gamma$ be the group of order $60$ generated by the rotations and reflections of $a_0,\dots,a_4$ and the permutations of the pages. It acts on $\T_5$ and preserves $C$. The orbit $O=\Gamma t$ has $60$ elements. Call $s,s'\in\T_5$ \emph{compatible} if $2C_{ss'}\le C_{ss}+C_{s's'}$.
+\section{Lower bounds for \texorpdfstring{$m=5$}{m=5} and \texorpdfstring{$m=7$}{m=7}}\label{sec:cases}
+For $m=5$ and $m=7$ this is not enough. The upper bounds in Section~3 are $\frac{71}{114}\approx0.6228$ for $q_5$ and $\frac{1581}{982}\approx1.6100$ for $q_7$. Numerical results show that functions with property~\eqref{small} exist for $m=5$ only if $\lambda$ is at most about $0.597$. For $m=7$ we found such functions for $\lambda=1.58$, but not for $\lambda=\frac{1581}{982}$. We close this gap by a case distinction. From now on let
+\[
+\lambda=\tfrac{71}{114},\ \ t=0\,|\,00112\quad\text{for }m=5,\qquad\qquad \lambda=\tfrac{1581}{982},\ \ t=2\,|\,2001112\quad\text{for }m=7 .
+\]
+Let $\Gamma$ be the group of order $12m$ generated by the rotations and reflections of $a_0,\dots,a_{m-1}$ and the permutations of the pages. It acts on $\T_m$ and preserves $C$. The orbit $O=\Gamma t$ has $12m$ elements. Call $s,s'\in\T_m$ \emph{compatible} if $2C_{ss'}\le C_{ss}+C_{s's'}$.
 
 \begin{lemma}\label{kkt}
-Let $x$ be a minimizer of $x^{\mathsf T}Cx$ over $\Delta$. Then $(Cx)_s=q_5$ for all $s\in\supp x$, and all $s,s'\in\supp x$ are compatible.
+Let $x$ be a minimizer of $x^{\mathsf T}Cx$ over $\Delta$. Then $(Cx)_s=q_m$ for all $s\in\supp x$, and all $s,s'\in\supp x$ are compatible.
 \end{lemma}
 \begin{proof}
-The first statement is the first-order optimality condition. For $s,s'\in\supp x$ and small $\varepsilon$ the vector $x+\varepsilon(e_s-e_{s'})$ lies in $\Delta$, and its value is $q_5+\varepsilon^2(C_{ss}+C_{s's'}-2C_{ss'})$, because the linear term vanishes. This is at least $q_5$.
+The first statement is the first-order optimality condition. For $s,s'\in\supp x$ and small $\varepsilon$ the vector $x+\varepsilon(e_s-e_{s'})$ lies in $\Delta$, and its value is $q_m+\varepsilon^2(C_{ss}+C_{s's'}-2C_{ss'})$, because the linear term vanishes. This is at least $q_m$.
 \end{proof}
 
 \begin{proposition}[Case 1]\label{c1}
 If $x\in\Delta$ and $\supp x\cap O=\emptyset$, then $x^{\mathsf T}Cx>\lambda$.
 \end{proposition}
 \begin{proof}
-There are integer functions $v_1,\dots,v_{26}$ and $\varphi_1,\dots,\varphi_{17}$ on the $160$ one-page types and positive integers $c_k$, $e_l$, $M$ such that~\eqref{small} holds for all $s,t\in\T_5\setminus O$ (file \file{K5/Data1.lean}). The difference of the two sides is always larger than $M/1000$, so $x^{\mathsf T}Cx>\lambda+\frac1{1000}$.
+There are integer functions $v_1,\dots,v_a$ and $\varphi_1,\dots,\varphi_b$ on the one-page types and positive integers $c_k$, $e_l$, $M$ such that~\eqref{small} holds for all $s,t\in\T_m\setminus O$. We have $a=26$ and $b=17$ for $m=5$ (file \file{K5/Data1.lean}), and $a=58$ and $b=45$ for $m=7$ (file \file{K7/Data1.lean}). In both cases the difference of the two sides is always larger than $M/1000$, so $x^{\mathsf T}Cx>\lambda+\frac1{1000}$.
 \end{proof}
 
 \begin{proposition}[Case 2]\label{c2}
 Let $x\in\Delta$ have pairwise compatible support containing $t$, and let $(Cx)_t=x^{\mathsf T}Cx$. Then $x^{\mathsf T}Cx\ge\lambda$.
 \end{proposition}
 \begin{proof}
-The support lies in the set $T$ of the $983$ types compatible with $t$. With $v=C_{\cdot t}-\lambda\one$ there are a rational vector $u$ with entries in $(-0.55,0.63)$ and a positive semidefinite rational matrix $P$ such that
+The support lies in the set $T$ of the types compatible with $t$. It has $983$ elements for $m=5$ and $12\,553$ elements for $m=7$. With $v=C_{\cdot t}-\lambda\one$ there are a rational vector $u$ with entries in $(-0.55,0.63)$ and a positive semidefinite rational matrix $P$ such that
 \begin{equation}\label{loc}
 C_{ss'}-\lambda+\tfrac12(v_su_{s'}+u_sv_{s'})\ \ge\ P_{ss'}\qquad\text{for all compatible }s,s'\in T .
 \end{equation}
-The matrix $P$ is again given by functions on the one-page types, $P_{ss'}=\sum_{k=1}^{443}c_kW_k(s)W_k(s')$ with $c_k>0$ and $W_k(s)=\sum_pw_{k,p}(s_p)$. The functions $w_{k,p}$ now depend on the page $p$, because $t$ distinguishes the pages (files \file{K5/Data2\_1.lean} to \file{K5/Data2\_5.lean}). Let $q'=x^{\mathsf T}Cx$. Then $v^{\mathsf T}x=q'-\lambda$, and multiplying~\eqref{loc} by $x_sx_{s'}$ and summing gives
+The matrix $P$ is again given by functions on the one-page types, $P_{ss'}=\sum_kc_kW_k(s)W_k(s')$ with $c_k>0$ and $W_k(s)=\sum_pw_{k,p}(s_p)$. The functions $w_{k,p}$ now depend on the page $p$, because $t$ distinguishes the pages. There are $443$ summands for $m=5$ and $107$ summands for $m=7$ (files \file{K5/Data2\_1.lean} to \file{K5/Data2\_5.lean} and \file{K7/Data2\_1.lean} to \file{K7/Data2\_6.lean}). Let $q'=x^{\mathsf T}Cx$. Then $v^{\mathsf T}x=q'-\lambda$, and multiplying~\eqref{loc} by $x_sx_{s'}$ and summing gives
 \[
 (q'-\lambda)(1+u^{\mathsf T}x)\ge x^{\mathsf T}Px\ge0 .
 \]
 Since $1+u^{\mathsf T}x>0$, the claim follows.
 \end{proof}
-In~\eqref{loc} equality holds for $371$ ordered pairs, because $P$ annihilates the three images of the solution in Section~3 that contain $t$. The corresponding entries of $P$ were fixed exactly, and only the remaining part of $P$ was rounded.
 
-\begin{proof}[Proof of the lower bound in Theorem~\ref{main}\textup{(a)}]
-Let $x$ be a minimizer. If its support avoids $O$, Proposition~\ref{c1} contradicts $q_5\le\lambda$. Otherwise we may apply an element of $\Gamma$ and assume $t\in\supp x$, and Lemma~\ref{kkt} and Proposition~\ref{c2} give $q_5\ge\lambda$. So $q_5=\lambda$, and Lemma~\ref{red} finishes the proof.
+\begin{proof}[Proof of the lower bounds in Theorem~\ref{main}\textup{(a)} and \textup{(c)}]
+Let $x$ be a minimizer. If its support avoids $O$, Proposition~\ref{c1} contradicts $q_m\le\lambda$. Otherwise we may apply an element of $\Gamma$ and assume $t\in\supp x$, and Lemma~\ref{kkt} and Proposition~\ref{c2} give $q_m\ge\lambda$. So $q_m=\lambda$, and Lemma~\ref{red} finishes the proof.
 \end{proof}
 
+In~\eqref{loc}, equality holds for $371$ ordered pairs if $m=5$ and for $524$ ordered pairs if $m=7$, because $P$ annihilates the images of the solution in Section~3 that contain $t$. There are three of them for $m=5$ and four for $m=7$. The entries of $P$ at these pairs were fixed exactly, and only the remaining part of $P$ was rounded. For $m=7$, \eqref{loc} consists of about $72$ million inequalities. We solved this semidefinite program with a splitting method and then with a Newton method for matrices $P$ of low rank.
+
 \begin{remark}
-Case~1 shows that every asymptotically optimal drawing of $K_{5,n}$ uses the pattern $O$: two consecutive edges of a vertex on one page, the next two on a second page, the last one on the third page. The numerical optimum without this pattern is $\frac23$, which is twice the constant $\frac13$ of the construction in~\cite{KPS}. A second certificate (file \file{beweis\_fall1.npz}) proves $x^{\mathsf T}Cx>0.6664$ in Case~1.
+Case~1 shows that every asymptotically optimal drawing of $K_{5,n}$ uses the pattern $O$: two consecutive edges of a vertex on one page, the next two on a second page, the last one on the third page. The numerical optimum without this pattern is $\frac23$, which is twice the constant $\frac13$ of the construction in~\cite{KPS}. A second certificate (file \file{beweis\_fall1.npz}) proves $x^{\mathsf T}Cx>0.6664$ in Case~1. In the same way, every asymptotically optimal drawing of $K_{7,n}$ contains vertices with a type in the orbit of $2\,|\,2001112$.
 \end{remark}
 
 \section{Lower bound for all \texorpdfstring{$m$}{m} and \texorpdfstring{$n$}{n}}
-For Theorem~\ref{all} we use the method of flag algebras~\cite{Raz}: a few vertices are fixed, and squares of sums over all further vertices are combined to a lower bound. Norin and Zwols and the authors of~\cite{BLL} applied this method to the ordinary crossing number of $K_{n,n}$. We describe the proof without the general terminology.
+For Theorem~\ref{all} we use the method of flag algebras~\cite{Raz}: a few vertices are fixed, and squares of sums over all further vertices are combined to a lower bound. Norin and Zwols (unpublished, see~\cite{BLS}) and the authors of~\cite{BLL} applied this method to the ordinary crossing number of $K_{n,n}$. We describe the proof without the general terminology.
 
 Consider a 3-page drawing of $K_{m,n}$ and regard the spine as a circle. Let $x_0,x_1,x_2$ be vertices of one part and $y$ a vertex of the other part such that $x_0,x_1,x_2,y$ lie on the circle in this order. A further vertex $z$ of the part of $y$ has the \emph{flag} $\varphi(z)=(g;c_0,c_1,c_2)$, where $g\in\{0,1,2,3\}$ is the number of the arc between $x_0,x_1,x_2,y$ that contains $z$, and $c_i$ is the page of $zx_i$. For an edge $xy$, a further vertex $x'$ of the part of $x$ and a further vertex $y'$ of the part of $y$ together have the flag $\psi(x',y')=(g;c_0,c_1,c_2)$, where $g\in\{0,\dots,5\}$ is the number of the cyclic order of $x,y,x',y'$, and $c_0,c_1,c_2$ are the pages of $x'y$, $xy'$, $x'y'$. So there are $108$ flags $\varphi$ and $162$ flags $\psi$.
 
@@ -216,7 +219,7 @@ Let $A=59\,652\,324$ and $B=3\,186\,624$. There are integer functions $u_i$, $w_
 \end{multline}
 Here $\chi(e,f)$ is $1$ if $e$ and $f$ cross and $0$ otherwise, and the sum is over all $36$ ways to denote the vertices of the two parts by $a_0,a_1,a_2$ and $b_0,b_1,b_2$.
 \end{proposition}
-Only the names of the pages matter at the fixed vertices, so the pages can be renamed in the order in which they occur there. Then the functions $u_i$ have to be given for the five patterns $000,001,010,011,012$ of $x_0y,x_1y,x_2y$. Their numbers are $10,16,23,16,23$, and there are $28$ functions $w_i$. All values are at most $10\,001$ in absolute value (file \file{Flag/Data.lean}). They were found by semidefinite programming and rounded. Inequality~\eqref{point} depends only on the cyclic order of the six vertices and on the pages of the nine edges, so there are $4\cdot3^9=78\,732$ cases to check.
+The number of crossings does not change if the pages are renamed. So we name the pages in the order in which they occur at the fixed edges, and the functions $u_i$ have to be given only for the five patterns $000,001,010,011,012$ of $x_0y,x_1y,x_2y$. Their numbers are $10,16,23,16,23$, and there are $28$ functions $w_i$. All values are at most $10\,001$ in absolute value (file \file{Flag/Data.lean}). They were found by semidefinite programming and rounded. Inequality~\eqref{point} depends only on the cyclic order of the six vertices and on the pages of the nine edges, so there are $4\cdot3^9=78\,732$ cases to check.
 
 \begin{proof}[Proof of Theorem~\ref{all}]
 The upper bound follows from~\cite{KPS}. For the lower bound let $D$ be a 3-page drawing of $K_{m,n}$ with $c$ crossings. Take the sum of the brackets in~\eqref{point} over all $m^3n^3$ choices of $a_0,a_1,a_2$ and $b_0,b_1,b_2$, where a vertex may be chosen several times. The choices of different vertices contribute at least $0$ by Proposition~\ref{flags}. There are at most $3(m^2n^3+m^3n^2)$ other choices, and each of them contributes at least $-K$ for an absolute constant $K$. On the other hand, the sums of $T$ and $T'$ are nonnegative, and every crossing of $D$ occurs $2mn$ times in the sum of $\chi$. Hence
@@ -230,11 +233,11 @@ L^4\Bigl(c+\tfrac12m\tbinom n2+\tfrac12n\tbinom m2+\tfrac14mn\Bigr)\ \le\ L^4\bi
 crossings. Apply~\eqref{crude} to this drawing, divide by $L^6mn$ and let $L\to\infty$. The result is $2A\bigl(c+\frac14mn(m+n)\bigr)\ge B\,m^2n^2$, and $B/(2A)=0.026709\ldots$
 \end{proof}
 
-The optimal value of the semidefinite program for $3+3$ vertices corresponds to $0.10697$ instead of $2B/A=0.10683\ldots$, so rounding costs very little. Larger configurations give better bounds. For $3+4$ vertices the numerical value is close to $0.110$, but we have no exact certificate for it. It remains open whether the limit is $\frac19$.
+The optimal value of the semidefinite program for $3+3$ vertices corresponds to $0.10697$ instead of $2B/A=0.10683\ldots$, so rounding costs very little. Larger configurations give better bounds. For $3+4$ vertices the numerical value is close to $0.110$, but we have no exact certificate for it.
 
 \section{Verification}
 \subsection{The formal proof}
-A complete proof of Theorems~\ref{main} and~\ref{all}, Proposition~\ref{seven} and Corollary~\ref{cor} in Lean~4 (version 4.37.1, no further libraries) accompanies this note, together with all certificates, scripts and drawings. It is also available at \url{https://github.com/philipphungerlaender-coder/three-page-crossing-numbers}. The main statements are
+A complete proof of Theorems~\ref{main} and~\ref{all} and Corollary~\ref{cor} in Lean~4 (version 4.37.1, no further libraries) accompanies this note, together with all certificates, scripts and drawings. It is also available at \url{https://github.com/philipphungerlaender-coder/three-page-crossing-numbers}. The main statements are
 \begin{center}\small
 \begin{tabular}{@{}l@{}}
 \file{theorem K5.crossing\_number\_K5n (n c : Nat) (h : IsBookCrossingNumber 5 n 3 c) :}\\
@@ -242,21 +245,23 @@ A complete proof of Theorems~\ref{main} and~\ref{all}, Proposition~\ref{seven} a
 \file{theorem K6.crossing\_number\_K6n (n c : Nat) (h : IsBookCrossingNumber 6 n 3 c) :}\\
 \file{\ \ n * n $\le$ 2 * c + 15 * n $\land$ 2 * c $\le$ n * n}\\[2pt]
 \file{theorem K7.crossing\_number\_K7n (n c : Nat) (h : IsBookCrossingNumber 7 n 3 c) :}\\
-\file{\ \ 79 * (n * n) $\le$ 100 * c + 1050 * n $\land$ 1964 * c $\le$ 1581 * ((n + 981) * (n + 981))}\\[2pt]
+\file{\ \ 1581 * (n * n) $\le$ 1964 * c + 20622 * n $\land$ 1964 * c $\le$ 1581 * ((n + 981) * (n + 981))}\\[2pt]
 \file{theorem lower\_bound\_general (n d : Nat) (D : BookDrawing (d + 7) n 3) :}\\
-\file{\ \ 79 * ((d + 7) * (d + 7 - 1)) * (n * n)}\\
-\file{\ \ \ \ $\le$ 4200 * crossings D + 1050 * ((d + 7) * (d + 7 - 1)) * n}\\[2pt]
+\file{\ \ 1581 * ((d + 7) * (d + 7 - 1)) * (n * n)}\\
+\file{\ \ \ \ $\le$ 82488 * crossings D + 20622 * ((d + 7) * (d + 7 - 1)) * n}\\[2pt]
 \file{theorem crossing\_number\_Kmn (m n c : Nat) (h : IsBookCrossingNumber m n 3 c) :}\\
 \file{\ \ 267 * (m * m * (n * n)) $\le$ 10000 * c + 2500 * (m * n * (m + n))}\\
 \file{\ \ \ \ $\land$ 36 * c $\le$ m * (m - 1) * (n * (n - 1))}
 \end{tabular}
 \end{center}
-and \file{K5.limit\_K5n}, \file{K6.limit\_K6n} and \file{limit\_Kmn} state the limits. The file \file{Challenge.lean} contains only the definitions (about 35 lines) and the statements, and the tool \file{lake comparator} confirms that the library proves exactly these statements. The proofs use no axioms except \file{propext}, \file{Classical.choice} and \file{Quot.sound}, which are the standard axioms of Lean.
+and \file{K5.limit\_K5n}, \file{K6.limit\_K6n}, \file{K7.limit\_K7n} and \file{limit\_Kmn} state the limits. The file \file{Challenge.lean} contains only the definitions (about 35 lines) and the statements, and the tool \file{lake comparator} confirms that the library proves exactly these statements. The proofs use no axioms except \file{propext}, \file{Classical.choice} and \file{Quot.sound}, which are the standard axioms of Lean.
 
-The Lean kernel itself evaluates~\eqref{small} and~\eqref{loc} for all pairs of types and~\eqref{point} for all pages. To make this fast, the values for a fixed $s$ and all $t$ in one gap are packed into the digits of one large integer. In the same way, one integer contains the values of~\eqref{point} for all $3^6$ choices of six pages. Formal proofs of flag algebra bounds for graphs were given before in~\cite{JPH}. For $m=5$ the formal proof replaces the minimizer $x\in\Delta$ by a list of $n$ types with the least possible sum $\sum_{i,j}C_{t_it_j}$. Exchanging one element of such a list shows that its elements are pairwise compatible and that the sums $\sum_jC_{t_it_j}$ differ by at most $10$. The resulting bound $\frac{71}{114}n^2-O(n)$ for this sum becomes exact by repeating a given list many times.
+The Lean kernel itself evaluates~\eqref{small} and~\eqref{loc} for all pairs of types and~\eqref{point} for all pages. To make this fast, the values for a fixed $s$ and all $t$ in one gap are packed into the digits of one large integer. In the same way, one integer contains the values of~\eqref{point} for all $3^6$ choices of six pages. Formal proofs of flag algebra bounds for graphs were given before in~\cite{JPH}. For $m=5$ and $m=7$ the formal proof replaces the minimizer $x\in\Delta$ by a list of $n$ types with the least possible sum $\sum_{i,j}C_{t_it_j}$. Exchanging one element of such a list shows that its elements are pairwise compatible and that the sums $\sum_jC_{t_it_j}$ differ by at most $\binom m2$. The resulting bound $\lambda n^2-O(n)$ for this sum becomes exact by repeating a given list many times.
 
 \subsection{Independent integer checks}
-The first version of this note was based on other certificates. They are still included and give a second verification that does not use Lean. For~\eqref{point} the script \file{pruefe\_mn.py} recomputes all cases from the definitions. The scripts \file{beweis\_pruefen.py} ($m=5$), \file{beweis\_K6n\_pruefen.py} ($m=6$) and \file{beweis\_K7n\_pruefen.py} ($m=7$) recompute $C$ from the definition of a crossing and check dense matrices $P$ in exact integer arithmetic. A matrix $A$ is shown to be positive semidefinite by an identity $A=LL^{\mathsf T}+R$ over the integers (after scaling), where $R$ is diagonally dominant with positive diagonal. For $m=5$ these certificates use compatibility in a stricter sense ($s=s'$ or $2C_{ss'}<C_{ss}+C_{s's'}$, which leaves $761$ types). This is sufficient, because a minimizer with the smallest possible support has this stronger property.
+Two scripts check certificates of the formal proof a second time without Lean. They read the integer functions from the Lean files, recompute all numbers of crossings from the definition and test the inequalities in exact integer arithmetic. The script \file{pruefe\_k7.py} does this for~\eqref{small} and~\eqref{loc} with $m=7$, and \file{pruefe\_mn.py} for~\eqref{point}.
+
+Our first proofs for $m=5$ and $m=6$ were based on other certificates. They are still included and give a second proof that does not use Lean. The scripts \file{beweis\_pruefen.py} ($m=5$) and \file{beweis\_K6n\_pruefen.py} ($m=6$) recompute $C$ from the definition of a crossing and check dense matrices $P$ in exact integer arithmetic. A matrix $A$ is shown to be positive semidefinite by an identity $A=LL^{\mathsf T}+R$ over the integers (after scaling), where $R$ is diagonally dominant with positive diagonal. For $m=5$ these certificates use compatibility in a stricter sense ($s=s'$ or $2C_{ss'}<C_{ss}+C_{s's'}$, which leaves $761$ types). This is sufficient, because a minimizer with the smallest possible support has this stronger property.
 
 \section{Exact values for small \texorpdfstring{$n$}{n}}
 An exhaustive enumeration of type multisets up to symmetry, combined with the counting bound $\nu(n)\ge\lceil n\,\nu(n-1)/(n-2)\rceil$, gives the following values. This part relies on the correctness of the enumeration program. For $K_{5,n}$ with $n\le10$ and $K_{6,n}$ with $n\le7$ the values were confirmed independently with a SAT solver. All drawings were recounted from the definition.
@@ -275,27 +280,37 @@ $\nu_3(K_{5,n})$&92&103&115&127&140&153&168&183&198&214&231&248&266&284&304&323&
 \end{center}
 With $n=8a+r$, $0\le r\le7$, and $(e_0,\dots,e_7)=(0,0,0,0,1,3,5,8)$, the formula $20a^2-9a+5ar+e_r$ agrees with $\nu_3(K_{5,n})$ for $2\le n\le33$. It fails for the first time at $n=34$, where it gives $324$ and the true value is $323$. The formula belongs to a second stationary point of $x^{\mathsf T}Cx$ with value $\frac58=0.625$, slightly above $\frac{71}{114}$.
 
+\section{Open questions}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item What is the limit of $\nu_3(K_{m,n})\big/\bigl[\binom m2\binom n2\bigr]$ for $m,n\to\infty$? By Theorem~\ref{all} it lies between $0.1068$ and $\frac19$.
+\item For which $m$ is the construction in~\cite{KPS} asymptotically optimal for $n\to\infty$? It is optimal for $m=6$, but not for $m=4,5,7$. For $m=8$ and $m=9$, a local search for solutions of the quadratic program in Section~2 found nothing better than this construction.
+\end{enumerate}
+
 \section*{Tool and computational resource disclosure}
 This section follows the recommendation of the Leiden Declaration on Artificial Intelligence and Mathematics~\cite{LD}.
 
 \paragraph{Use of AI.} This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus~5.6 at the effort level Max as the main model. It was carried out in an interactive session with code execution. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs and certificates, the formal proof, the literature search and the text.
 
-\paragraph{Status of verification.} Theorems~\ref{main} and~\ref{all}, Proposition~\ref{seven} and Corollary~\ref{cor} are proved formally in Lean~4. For these results it remains to check that the definitions in \file{Challenge.lean} describe the intended objects. The values in Section~8 rely on the enumeration program. The written proofs in this note have not yet been checked independently by a human.
+\paragraph{Status of verification.} Theorems~\ref{main} and~\ref{all} and Corollary~\ref{cor} are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them and confirmed this. The values in Section~8 rely on the enumeration program. The written proofs in this note have not yet been checked independently by a human.
 
-\paragraph{Software and resources.} Lean~4.37.1, Python with NumPy, SciPy, Clarabel, python-flint, PySAT and OR-Tools, and a C++ program for the enumeration, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes about 5 minutes. Computing the certificates of the formal proof takes about one hour for each of $m=5,6,7$ and about 10 minutes for Theorem~\ref{all}.
+\paragraph{Software and resources.} Lean~4.37.1, Python with NumPy, SciPy, Clarabel, python-flint, PySAT and OR-Tools, and C++ programs for the enumeration and for the semidefinite program with $m=7$, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes about 4 minutes. Computing the certificates of the formal proof takes about one hour for each of $m=5,6,7$ and about 10 minutes for Theorem~\ref{all}.
 
-\paragraph{Changes since version 2.} Theorem~\ref{all} and Section~6 are new, and the title was changed accordingly. The other results are unchanged.
+\paragraph{Changes since version 3.} The lower bound in Theorem~\ref{main}(c) is new. In version~3 its constant was $79/100$, so the limit for $m=7$ was not determined. Corollary~\ref{cor} was improved accordingly. Comparisons with earlier results were added in Section~1. The other results are unchanged.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt plus 1pt}
-\bibitem{BLL} J.~Balogh, N.~Layman, B.~Lidick\'y, F.~Pfender, G.~Salazar, S.~Spiro, J.~Volec, \emph{Crossing numbers of complete bipartite graphs}, arXiv:2610.25204.
-\bibitem{JPH} G.~Jeong, S.~Park, J.~Hyun, S.~Oum, H.~Yang, \emph{Formalizing flag algebras in Lean}, arXiv:2607.23500.
-\bibitem{KMPRS} E.~de~Klerk, J.~Maharry, D.~V.~Pasechnik, R.~B.~Richter, G.~Salazar, \emph{Improved bounds for the crossing numbers of $K_{m,n}$ and $K_n$}, arXiv:math/0404142.
-\bibitem{KP} E.~de~Klerk, D.~V.~Pasechnik, \emph{Improved lower bounds for the 2-page crossing numbers of $K_{m,n}$ and $K_n$ via semidefinite programming}, arXiv:1110.4824.
+\bibitem{BLL} J.~Balogh, N.~Layman, B.~Lidick\'y, F.~Pfender, G.~Salazar, S.~Spiro, J.~Volec, \emph{Crossing numbers of complete bipartite graphs}, arXiv:2610.25204, 2026.
+\bibitem{BLS} J.~Balogh, B.~Lidick\'y, G.~Salazar, \emph{Closing in on Hill's conjecture}, SIAM Journal on Discrete Mathematics 33 (2019), 1261--1276, arXiv:1711.08958.
+\bibitem{BrP} D.~Brosch, S.~C.~Polak, \emph{New lower bounds on crossing numbers of $K_{m,n}$ from semidefinite programming}, Mathematical Programming 207 (2024), 693--715, arXiv:2206.02755.
+\bibitem{BP} A.~B\"ungener, M.~Pfister, \emph{On the edge density of bipartite $3$-planar and bipartite gap-planar graphs}, in: 32nd International Symposium on Graph Drawing and Network Visualization (GD 2024), LIPIcs 320, 2024, paper~28, doi:10.4230/LIPIcs.GD.2024.28.
+\bibitem{KMPRS} E.~de~Klerk, J.~Maharry, D.~V.~Pasechnik, R.~B.~Richter, G.~Salazar, \emph{Improved bounds for the crossing numbers of $K_{m,n}$ and $K_n$}, SIAM Journal on Discrete Mathematics 20 (2006), 189--202, arXiv:math/0404142.
+\bibitem{KP} E.~de~Klerk, D.~V.~Pasechnik, \emph{Improved lower bounds for the 2-page crossing numbers of $K_{m,n}$ and $K_n$ via semidefinite programming}, SIAM Journal on Optimization 22 (2012), 581--595, arXiv:1110.4824.
 \bibitem{KPS} E.~de~Klerk, D.~V.~Pasechnik, G.~Salazar, \emph{Book drawings of complete bipartite graphs}, Discrete Applied Mathematics 167 (2014), 80--93, arXiv:1210.2918.
+\bibitem{H} P.~Hungerländer, \emph{The $k$-page crossing number of the complete graph}, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25621739}.
+\bibitem{JPH} G.~Jeong, S.~Park, J.~Hyun, S.~Oum, H.~Yang, \emph{Formalizing flag algebras in Lean}, arXiv:2607.23500, 2026.
 \bibitem{LD} \emph{Leiden Declaration on Artificial Intelligence and Mathematics}, June 2026, arXiv:2609.35334.
 \bibitem{OAI} OpenAI, \emph{The crossing number of complete bipartite graphs}, preprint, 23 September 2026, \url{https://github.com/openai/math}.
 \bibitem{Raz} A.~A.~Razborov, \emph{Flag algebras}, Journal of Symbolic Logic 72 (2007), 1239--1282.
 \bibitem{Sch} M.~Schaefer, \emph{The graph crossing number and its variants: a survey}, Electronic Journal of Combinatorics, Dynamic Survey DS21, ninth edition (2026).
-\bibitem{SS} M.~Schaefer, D.~\v{S}tefankovi\v{c}, arXiv:2611.21516 (exposition and extension of~\cite{OAI}).
+\bibitem{SS} M.~Schaefer, D.~\v{S}tefankovi\v{c}, \emph{Crossing numbers of complete graphs: the independent odd crossing number}, arXiv:2611.21516, 2026.
 \end{thebibliography}
 \end{document}

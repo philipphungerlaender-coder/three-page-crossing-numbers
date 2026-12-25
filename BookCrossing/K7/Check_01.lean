@@ -1,6 +1,0 @@
-import BookCrossing.K7.Data
-/-! Kernel check for `m = 7`: gaps 0 and 1. -/
-namespace BookCrossing.K7
-open BookCrossing.Check
-theorem k_01 : C7.check 0 1 = true := by decide +kernel
-end BookCrossing.K7

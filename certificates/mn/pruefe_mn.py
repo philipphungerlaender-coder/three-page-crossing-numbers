@@ -1,4 +1,4 @@
-"""Second check of the certificate for all m and n, without Lean (NumPy, exact 64-bit integers, about 10 seconds).
+"""Second check of the certificate for all m and n, without Lean (NumPy, exact 64-bit integers, about one second).
 
 Reads the integer vectors from BookCrossing/Flag/Data.lean and tests for all 20 orders of three vertices a and three vertices b
 and all 3^9 choices of the pages of the nine edges that
