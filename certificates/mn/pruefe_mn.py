@@ -3,10 +3,11 @@
 Reads the integer functions from BookCrossing/Flag/Data.lean and tests for all cyclic orders of three vertices a and four vertices b
 and all 3^12 choices of the pages of the twelve edges that
 
-    sum over all 144 ways to name the vertices of  [ A * crossing(a0 b0, a1 b1) - P * same(a0 b0, a0 b1) - Q * same(a0 b0, a1 b0) - B - T1 - T2 - T3 ]  >= 0,
+    sum over all 144 ways to name the vertices of
+        [ A * crossing(a0 b0, a1 b1) - A / 18 - K * (3 * same(a0 b0, a0 b1) - 1) * (3 * same(a1 b2, a1 b3) - 1) - T1 - T2 - T3 ]  >= 0,
 
 where same(...) is 1 if the two edges are on the same page, and T1, T2, T3 are the products of the functions for two further vertices or pairs
-of vertices (see Section 8 of the paper).
+of vertices (see Section 8 of the paper). In the Lean files the product with K is multiplied out: B = A / 18 + K, P = 6 K, Q = 9 K.
 The names of the pages do not matter, so the page of the first edge can be 0 and the first other page can be 1.
 Call: python3 pruefe_mn.py [path of Data.lean]"""
 import itertools, os, re, sys, time
@@ -19,6 +20,8 @@ A = int(re.search(r"def cA : Nat := (\d+)", text).group(1))
 B = int(re.search(r"def cB : Nat := (\d+)", text).group(1))
 P = int(re.search(r"def cP : Nat := (\d+)", text).group(1))
 Q = int(re.search(r"def cQ : Nat := (\d+)", text).group(1))
+K = int(re.search(r"def cK : Nat := (\d+)", text).group(1))
+assert 18 * B == A + 18 * K and P == 6 * K and Q == 9 * K
 start = time.time()
 
 # the functions: rows of numbers with 16 bits, u + 2^15
@@ -113,6 +116,7 @@ def add(total, grams, root, g, left, h, right, npages):
 
 
 worst = None
+tight, positive = 0, None
 for X in ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 2, 4)):            # up to rotation, all positions of three vertices on seven places
     Y = [p for p in range(7) if p not in X]
     total = np.full(len(F), -144 * B, np.int64)
@@ -121,7 +125,7 @@ for X in ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 2, 4)):            # u
             x, y, c = [X[k] for k in i], [Y[k] for k in j], F[:, i][:, :, j]
             if cyc(x[0], x[1], y[0]) != cyc(x[0], y[1], y[0]):
                 total += A * (c[:, 0, 0] == c[:, 1, 1])
-            total -= P * (c[:, 0, 0] == c[:, 0, 1]) + Q * (c[:, 0, 0] == c[:, 1, 0])
+            total += P * (c[:, 0, 0] == c[:, 0, 1]) - Q * ((c[:, 0, 0] == c[:, 0, 1]) & (c[:, 1, 2] == c[:, 1, 3]))
             for o in (0, 1):
                 for w, pts in enumerate(([x[0], x[1], x[2], y[0], y[1]], [x[0], x[1], y[0], x[2], y[1]])):
                     if order(pts, o):
@@ -135,8 +139,10 @@ for X in ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 2, 4)):            # u
                     add(total, GRAM3, c[:, 0, :2], gap2(pts, o, x[1], y[2]), pages(1, 2), gap2(pts, o, x[2], y[3]), pages(2, 3), 81)
     m = int(total.min())
     worst = m if worst is None else min(worst, m)
+    tight += int((total == 0).sum())
+    positive = min([int(total[total > 0].min())] + ([positive] if positive is not None else []))
     print("a at", X, " smallest sum:", m, " time:", round(time.time() - start, 1), "s", flush=True)
 print("All sums nonnegative:", worst >= 0)
-print("Bound: (3 B + P + Q) / (6 A) =", (3 * B + P + Q) / (6 * A), "  fraction of C(m,2) C(n,2):", 4 * (3 * B + P + Q) / (6 * A))
-print("Better error term for m >=", -(-A // (2 * P)) if P else None, "and n >=", -(-A // (2 * Q)) if Q else None)
+print("cases with equality:", tight, "  smallest positive sum:", positive)
+print("kappa = 18 K / A =", 18 * K / A, "  lower bound: (m^2 - 3 m)(n^2 - 3 n) / 36 - (m + n)^2 *", A / (288 * K))
 sys.exit(0 if worst >= 0 else 1)

@@ -49,7 +49,7 @@ section
 variable (v : Nat → Nat) (hv : ∀ e, v e < 3)
 include hv
 /-- the packed values of `t1` -/
-theorem M1_eq (T : List (List (List (List Nat)))) (hT : ∀ i j, (gl [] (gl [] T i) j).length ≤ 128) (S : List Step) (o : Bool) (r0 r1 r2 r3 r4 z z' e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 : Nat)
+theorem M1_eq (T : List (List (List (List Nat)))) (hT : ∀ i j, (gl [] (gl [] T i) j).length ≤ 1024) (S : List Step) (o : Bool) (r0 r1 r2 r3 r4 z z' e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 : Nat)
     (hS : okSched 6 [e11, e10, e9, e8, e7, e6] S = true) (hp : (down 12).Perm [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11]) :
     ((M1 S (T.map fun l => l.map gt3) o r0 r1 r2 r3 r4 z z' e0 e1 e2 e3 e4 e5 v : Nat) : Int) =
       PS (down 12) (fun f => t1 T o r0 r1 r2 r3 r4 (f e0) (f e1) (f e2) (f e3) (f e4) (f e5) z (f e6) (f e7) (f e8) z' (f e9) (f e10) (f e11) + bif srt o r0 r1 r2 r3 r4 then 2 * (Kg : Int) else 0) v := by
@@ -114,7 +114,7 @@ theorem M1_eq (T : List (List (List (List Nat)))) (hT : ∀ i j, (gl [] (gl [] T
     simp only [Φ, tb6, ren]
     omega
 /-- the packed values of `t2` -/
-theorem M2_eq (T : List (List (List Nat))) (hT : ∀ i, (gl [] T i).length ≤ 128) (S : List Step) (o : Bool) (r0 r1 r2 r3 r4 z z' e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 : Nat)
+theorem M2_eq (T : List (List (List Nat))) (hT : ∀ i, (gl [] T i).length ≤ 1024) (S : List Step) (o : Bool) (r0 r1 r2 r3 r4 z z' e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 : Nat)
     (hS : okSched 8 [e11, e10, e9, e8, e7, e6, e5, e4] S = true) (hp : (down 12).Perm [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11]) :
     ((M2 S (T.map gt4) o r0 r1 r2 r3 r4 z z' e0 e1 e2 e3 v : Nat) : Int) =
       PS (down 12) (fun f => t2 T o r0 r1 r2 r3 r4 (f e0) (f e1) (f e2) (f e3) z (f e4) (f e5) (f e6) (f e7) z' (f e8) (f e9) (f e10) (f e11) + bif srt o r0 r1 r2 r3 r4 then 2 * (Kg : Int) else 0) v := by

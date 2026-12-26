@@ -1,15 +1,14 @@
 import BookCrossing.Cyclic.Local
 /-!
-The short list for `m = 8`, computed by a program: in a long list of types with the least number of crossings all types belong to this list, up to a rotation and a permutation of the pages.
+The base cluster and the short list for `m = 8`, computed by a program.
 
-* `reps`: twelve optimal page functions with the distances of their gaps from a common gap.
-* `F`: the 249 types of the list, each with the distance of its gap from this gap and the index of its page function.
+* `base`: the three parts of a cluster of optimal types, given by the indices of the page functions. The gaps of the parts have the distances 0, 3 and 6 from the gap of the first part.
+* `F`: 249 types, each with the distance of its gap from this gap and the index of its page function. All types that have exactly 7 crossings with a triple from the base cluster are in this list (`Triples.lean`).
 -/
 namespace BookCrossing.K8
 open BookCrossing.Cyclic
 
-def reps : List (Nat × Nat) := [(6183, 0), (1811, 0), (6185, 0), (3183, 3), (5370, 3), (997, 3),
-  (5371, 3), (998, 3), (3185, 3), (2424, 6), (238, 6), (2425, 6)]
+def base : List (List Nat) := [[6183, 1811, 6185], [3183, 5370, 997, 5371, 998, 3185], [2424, 238, 2425]]
 def F : List Ent := [⟨0, 324, []⟩, ⟨0, 326, []⟩, ⟨0, 351, []⟩, ⟨0, 353, []⟩, ⟨0, 1053, []⟩, ⟨0, 1055, []⟩, ⟨0, 1080, []⟩, ⟨0, 1082, []⟩, ⟨0, 1782, []⟩, ⟨0, 1784, []⟩, ⟨0, 1809, []⟩, ⟨0, 1810, []⟩,
   ⟨0, 1811, []⟩, ⟨0, 1817, []⟩, ⟨0, 2511, []⟩, ⟨0, 2513, []⟩, ⟨0, 2538, []⟩, ⟨0, 2540, []⟩, ⟨0, 3240, []⟩, ⟨0, 3242, []⟩, ⟨0, 3267, []⟩, ⟨0, 3269, []⟩, ⟨0, 3969, []⟩, ⟨0, 3971, []⟩,
   ⟨0, 3996, []⟩, ⟨0, 3998, []⟩, ⟨0, 4004, []⟩, ⟨0, 4698, []⟩, ⟨0, 4700, []⟩, ⟨0, 4725, []⟩, ⟨0, 4727, []⟩, ⟨0, 5427, []⟩, ⟨0, 5429, []⟩, ⟨0, 5454, []⟩, ⟨0, 5456, []⟩, ⟨0, 6156, []⟩,

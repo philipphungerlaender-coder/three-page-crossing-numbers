@@ -2,7 +2,7 @@ import BookCrossing.Flag.Word
 import BookCrossing.Flag.Reduce
 /-! The inequality for the cyclic order number 3: one evaluation in the kernel for every choice of the pages of four edges. -/
 namespace BookCrossing.Flag
--- one after the other, because every evaluation needs up to 1 GB of memory
+-- one after the other, because every evaluation needs up to 2 GB of memory
 set_option Elab.async false
 theorem c3_000 : okV (ent (wa 3)) (ent (wb 3)) 0 0 0 = true := by decide +kernel
 theorem c3_001 : okV (ent (wa 3)) (ent (wb 3)) 0 0 1 = true := by decide +kernel

@@ -1,4 +1,4 @@
-import BookCrossing.Cyclic.Weights
+import BookCrossing.Cyclic.Forms
 /-! Compact storage of the tables: numbers with short digits, which the kernel expands to digits of `b` bits.
 Nothing has to be proved about these functions; the checks only use the expanded numbers. -/
 namespace BookCrossing.Cyclic

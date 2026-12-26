@@ -1,6 +1,6 @@
 # Certificates of the formal proof
 
-These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data.lean`, `K9/Data.lean`, `K9/Exact/` and `Flag/Data.lean`, and the lists in `K6/Exact/`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 9, Clarabel are needed.
+These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data.lean`, `K9/Data.lean`, `K9/Exact/` and `Flag/Data.lean`, and the lists in `K6/Exact/`, `K5/Core.lean` and `K7/Core.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 9, Clarabel are needed.
 
 A new run gives slightly different functions, and the parameters below are typical values. The rounding steps are deterministic.
 
@@ -90,11 +90,17 @@ After every call of `nlsa.py`, `nlsb.py` and `nlsc.py` the last line of the outp
 
 `pruefe_k7.py` is independent of these programs. It reads `BookCrossing/K7/Data1.lean` and `Data2*.lean`, recomputes the numbers of crossings from the positions of the vertices and tests both inequalities for all pairs of types in exact integers (about one minute, only NumPy).
 
+## m = 5 and m = 7, exact values for large n (directory `m57`)
+
+`python3 mkcore.py` and then `python3 schreibe.py 5` and `python3 schreibe.py 7` write the lists in `K5/Core.lean` and `K7/Core.lean`: the types with equality in the inequality of case 2, the images of the six types of the drawings, and the maps that replace all other types.
+
+`pruefe_werte.py` and `pruefe_k57.py` are independent of these programs and of each other. They read the Lean files, recompute the numbers of crossings from the positions of the vertices and check all finite statements in the proof of the exact values in exact integers. `pruefe_werte.py` also computes the least cost of a list of the six types for every remainder of n modulo 114 and 982, compares it with the formulas for f₅(n) and f₇(n), and counts the crossings of the drawings for n ≤ 40.
+
 ## m = 8 (directory `m8`)
 
-The value 7/3 of q_8 is attained by many solutions with three types, so equality is forced at many pairs of types. The certificate consists of weights for the pairs of types, which use the optimality conditions of first and second order, and a sum of squares. The programs for the numerical solution are in `m8/numerik`, the ones for the exact certificate and the Lean file in `m8/exakt`. The steps are described in [`m8/README.md`](m8/README.md).
+The programs for the certificate are in `m8/suche`, the ones for the short list in `m8/genau`. The steps are described in [`m8/README.md`](m8/README.md).
 
-`m8/pruefe_k8.py` is independent of these programs. It reads `BookCrossing/K8/Data.lean`, recomputes the numbers of crossings from the positions of the vertices and tests the inequality for all 57,421,872 pairs of types in exact integers. It also checks the twelve optimal types and the short list of 249 types in `BookCrossing/K8/Short.lean` (about 15 seconds, only NumPy). `m8/genau/pruefe_genau.py` checks all finite computations for the exact value for large n: the short list, the 145 types that remain, the three products, the 27 quadratic forms and the searches (about 10 seconds, only NumPy).
+`m8/pruefe_k8.py` is independent of these programs. It reads `BookCrossing/K8/Data.lean`, recomputes the numbers of crossings from the positions of the vertices and tests the inequality for all pairs of types in exact integers. It also checks the good triples, the crossings of every type with them, and the number 198 (a few seconds, only NumPy). `m8/genau/pruefe_genau.py` checks the finite computations for the short list: the 145 types that remain, the three products, the 27 quadratic forms and the searches (about 10 seconds, only NumPy).
 
 ## m = 4, 7, 10, 13, … (directory `one`)
 
@@ -102,24 +108,6 @@ The better drawings for these m do not need a certificate. `pruefe_familie.py` c
 
 ## All m and n (directory `mn`)
 
-About two and a half hours in total on two processor cores, with up to 8 GB of memory. In the directory `mn`:
+The programs are in `mn/programme`. The steps are described in [`mn/README.md`](mn/README.md).
 
-    g++ -O3 -march=native -fopenmp -shared -fPIC sp.cpp -o sp.so
-    g++ -O3 -march=native -fopenmp pruefe_schnell.cpp -o pruefe_schnell
-
-    bau.py                                                        # drawings of K_{3,4} up to symmetry and the matrices of the semidefinite program
-    objekt.py                                                     # flags of the drawings of de Klerk, Pasechnik and Salazar in the limit
-    SKAL=0.004 nlp.py 0.109 3e-4 50 16,40,100 a.npz               # Newton method for matrices of low rank, from a random start
-    DELTA=0.05 SIG=0 nlp.py 0.109 3e-4 3000 16,40,100 b.npz a.npz
-    DELTA=0.05 SIG=0 nlp.py 0.110 2e-4 3000 16,40,100 c.npz b.npz # until no inequality is violated (`neg 0`)
-    GA=1/600 GB=1/600 DELTA=0.01 SIG=1e-3 HALT=2e-6 nlp3.py 0.110 2e-4 25 16,40,100 d.npz c.npz
-                                                                  # with the terms for two edges on the same page with a common vertex
-    runden_mn.py d.npz 11/100 100000000 1/600 tabellen.txt        # rounding to integers, A = 10^8, B = 5166666, E = 500001
-    ./pruefe_schnell tabellen.txt 100000000 5166666 500001 500001 # exact check of all cases
-    lean_mn.py tabellen.txt 100000000 5166666 500001 500001 ../../BookCrossing/Flag     # Data.lean
-    tab_lean.py ../../BookCrossing/Flag                           # files with the names of the tables of products
-    steps_lean.py ../../BookCrossing/Flag                         # Steps.lean: short ways to rearrange the digits of the tables
-
-GA and GB are E/(3A). The bound with the smaller error term holds for m, n ≥ A/(2E), that is, for m, n ≥ 100.
-
-`pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bounds (about 15 seconds, only NumPy).
+`mn/pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bound (less than half a minute, only NumPy).

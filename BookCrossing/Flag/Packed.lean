@@ -54,7 +54,7 @@ section
 variable {v : Nat → Nat} (hv : ∀ e, v e < 3)
 include hv
 theorem bk_int3 {S : List Step} {e0 e1 e2 e3 e4 e5 : Nat} (h : okSched 6 [e5, e4, e3, e2, e1, e0] S = true) (hL : [e0, e1, e2, e3, e4, e5].Nodup)
-    {T : List (List Nat)} (hT : T.length ≤ 128) (a b : Nat) {B : List (List Nat)} {g g' : Nat} (hB : ix 0 (ix [] B g) g' = gram3 T g g') :
+    {T : List (List Nat)} (hT : T.length ≤ 1024) (a b : Nat) {B : List (List Nat)} {g g' : Nat} (hB : ix 0 (ix [] B g) g' = gram3 T g g') :
     ((bk S v a b B g g' : Nat) : Int) = PS [e0, e1, e2, e3, e4, e5] (fun f => sq3 T (rn a b) g (f e0) (f e1) (f e2) g' (f e3) (f e4) (f e5) + Kg) v := by
   unfold bk
   rw [frc3 a b fun p0 p1 p2 => run S (pk p0 p1 p2) v (ix 0 (ix [] B g) g'), hB]
@@ -66,7 +66,7 @@ theorem bk_int3 {S : List Step} {e0 e1 e2 e3 e4 e5 : Nat} (h : okSched 6 [e5, e4
   show sq3 T nid g (pk _ _ _ (f e0)) (pk _ _ _ (f e1)) (pk _ _ _ (f e2)) g' (pk _ _ _ (f e3)) (pk _ _ _ (f e4)) (pk _ _ _ (f e5)) + _ = _
   simp only [pk_eq (rn a b) (hf _), sq3_nid]
 theorem bk_int4 {S : List Step} {e0 e1 e2 e3 e4 e5 e6 e7 : Nat} (h : okSched 8 [e7, e6, e5, e4, e3, e2, e1, e0] S = true) (hL : [e0, e1, e2, e3, e4, e5, e6, e7].Nodup)
-    {T : List (List Nat)} (hT : T.length ≤ 128) (a b : Nat) {B : List (List Nat)} {g g' : Nat} (hB : ix 0 (ix [] B g) g' = gram4 T g g') :
+    {T : List (List Nat)} (hT : T.length ≤ 1024) (a b : Nat) {B : List (List Nat)} {g g' : Nat} (hB : ix 0 (ix [] B g) g' = gram4 T g g') :
     ((bk S v a b B g g' : Nat) : Int) = PS [e0, e1, e2, e3, e4, e5, e6, e7] (fun f => sq4 T (rn a b) g (f e0) (f e1) (f e2) (f e3) g' (f e4) (f e5) (f e6) (f e7) + Kg) v := by
   unfold bk
   rw [frc3 a b fun p0 p1 p2 => run S (pk p0 p1 p2) v (ix 0 (ix [] B g) g'), hB]
@@ -88,7 +88,7 @@ theorem kb_int {n : Nat} {S : List Step} {es L : List Nat} (h : okSched n es S =
     rw [mulN_cast, h2, PS_const (Kg : Int) (down n) v, ← h3]; rfl
   exact run_intZ h hL hLe (D := fun _ => (Kg : Int)) (fun _ => by decide) (fun _ => by decide) (fun _ _ _ => rfl) (fun _ h => h) hv h1
 theorem bl_int3 {S : List Step} {e0 e1 e2 e3 e4 e5 : Nat} (h : okSched 6 [e5, e4, e3, e2, e1, e0] S = true) (hL : [e0, e1, e2, e3, e4, e5].Nodup)
-    {T : List (List Nat)} (hT : T.length ≤ 128) (a b : Nat) {g g' : Nat} (hg : g < 5) (hg' : g' < 5) :
+    {T : List (List Nat)} (hT : T.length ≤ 1024) (a b : Nat) {g g' : Nat} (hg : g < 5) (hg' : g' < 5) :
     ((bl S v kb3 a b (gt3 T) g g' : Nat) : Int) = PS [e0, e1, e2, e3, e4, e5] (fun f => sq3 T (rn a b) g (f e0) (f e1) (f e2) g' (f e3) (f e4) (f e5) + Kg) v := by
   cases T with
   | nil =>
@@ -97,7 +97,7 @@ theorem bl_int3 {S : List Step} {e0 e1 e2 e3 e4 e5 : Nat} (h : okSched 6 [e5, e4
     exact PS_congr (fun f => (Int.zero_add _).symm) _ _
   | cons R T => exact bk_int3 hv h hL hT a b (tab5_get _ hg hg')
 theorem bl_int4 {S : List Step} {e0 e1 e2 e3 e4 e5 e6 e7 : Nat} (h : okSched 8 [e7, e6, e5, e4, e3, e2, e1, e0] S = true) (hL : [e0, e1, e2, e3, e4, e5, e6, e7].Nodup)
-    {T : List (List Nat)} (hT : T.length ≤ 128) (a b : Nat) {g g' : Nat} (hg : g < 5) (hg' : g' < 5) :
+    {T : List (List Nat)} (hT : T.length ≤ 1024) (a b : Nat) {g g' : Nat} (hg : g < 5) (hg' : g' < 5) :
     ((bl S v kb4 a b (gt4 T) g g' : Nat) : Int) = PS [e0, e1, e2, e3, e4, e5, e6, e7] (fun f => sq4 T (rn a b) g (f e0) (f e1) (f e2) (f e3) g' (f e4) (f e5) (f e6) (f e7) + Kg) v := by
   cases T with
   | nil =>

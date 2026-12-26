@@ -1,5 +1,6 @@
 import BookCrossing.Flag.EvalSound
 import BookCrossing.Flag.Rows
+import BookCrossing.Flag.Fast
 /-! The numbers `gram3`, `gram4`, `symA`, `symB` have the sums of products as digits, and the terms are obtained from them by rearrangements of the digits. -/
 namespace BookCrossing.Flag
 open BookCrossing BookCrossing.Num
@@ -68,11 +69,11 @@ theorem PS_const (r : Int) (L : List Nat) (f : Nat → Nat) : PS L (fun _ => r) 
   simpa using h
 
 /-! ## The products of the rows -/
-theorem Kg_int : (Kg : Int) = 137438953472 := rfl
-theorem sq3_K {T : List (List Nat)} (hT : T.length ≤ 128) (p : Nat → Nat) (g a b c g' a' b' c' : Nat) : 0 ≤ sq3 T p g a b c g' a' b' c' + Kg ∧ sq3 T p g a b c g' a' b' c' + Kg ≤ 2 * Kg := by
+theorem Kg_int : (Kg : Int) = 1099511627776 := rfl
+theorem sq3_K {T : List (List Nat)} (hT : T.length ≤ 1024) (p : Nat → Nat) (g a b c g' a' b' c' : Nat) : 0 ≤ sq3 T p g a b c g' a' b' c' + Kg ∧ sq3 T p g a b c g' a' b' c' + Kg ≤ 2 * Kg := by
   have h := sq3_bound hT p g a b c g' a' b' c'
   rw [Kg_int]; omega
-theorem sq4_K {T : List (List Nat)} (hT : T.length ≤ 128) (p : Nat → Nat) (g a b c d g' a' b' c' d' : Nat) : 0 ≤ sq4 T p g a b c d g' a' b' c' d' + Kg ∧ sq4 T p g a b c d g' a' b' c' d' + Kg ≤ 2 * Kg := by
+theorem sq4_K {T : List (List Nat)} (hT : T.length ≤ 1024) (p : Nat → Nat) (g a b c d g' a' b' c' d' : Nat) : 0 ≤ sq4 T p g a b c d g' a' b' c' d' + Kg ∧ sq4 T p g a b c d g' a' b' c' d' + Kg ≤ 2 * Kg := by
   have h := sq4_bound hT p g a b c d g' a' b' c' d'
   rw [Kg_int]; omega
 /-- parts of parts -/
@@ -133,15 +134,15 @@ theorem add_off (P C K J Q : Nat) : Nat.sub (Nat.add P (Nat.mul (Nat.add C K) J)
 theorem gram3_eq (T : List (List Nat)) (g g' : Nat) (f : Nat → Nat) :
     gram3 T g g' = Nat.sub (Nat.add (fA3 T nid g g' 5 4 3 2 1 0 (f 5) (f 4) (f 3) (f 2) (f 1) (f 0)) (Nat.mul Kg (Nat.mul (one3 5 4 3) (one3 2 1 0)))) (fB3 T nid g g' 5 4 3 2 1 0 (f 5) (f 4) (f 3) (f 2) (f 1) (f 0)) := by
   unfold gram3 fA3 fB3
-  simp only [nsumK_eq, ix_ent, spr3_eq (e0 := 5) (e1 := 4) (e2 := 3) (by decide) (by decide) (by decide) _ (f 5) (f 4) (f 3), spr3_eq (e0 := 2) (e1 := 1) (e2 := 0) (by decide) (by decide) (by decide) _ (f 2) (f 1) (f 0)]
+  simp only [nsumK_eq, ix_ent, sf3_eq (e0 := 5) (e1 := 4) (e2 := 3) (by decide) (by decide) (by decide), sf3_eq (e0 := 2) (e1 := 1) (e2 := 0) (by decide) (by decide) (by decide), spr3_eq (e0 := 5) (e1 := 4) (e2 := 3) (by decide) (by decide) (by decide) _ (f 5) (f 4) (f 3), spr3_eq (e0 := 2) (e1 := 1) (e2 := 0) (by decide) (by decide) (by decide) _ (f 2) (f 1) (f 0)]
   exact add_off _ _ _ _ _
 theorem gram4_eq (T : List (List Nat)) (g g' : Nat) (f : Nat → Nat) :
     gram4 T g g' = Nat.sub (Nat.add (fA4 T nid g g' 7 6 5 4 3 2 1 0 (f 7) (f 6) (f 5) (f 4) (f 3) (f 2) (f 1) (f 0)) (Nat.mul Kg (Nat.mul (one4 7 6 5 4) (one4 3 2 1 0))))
       (fB4 T nid g g' 7 6 5 4 3 2 1 0 (f 7) (f 6) (f 5) (f 4) (f 3) (f 2) (f 1) (f 0)) := by
   unfold gram4 fA4 fB4
-  simp only [nsumK_eq, ix_ent, spr4_eq (e0 := 7) (e1 := 6) (e2 := 5) (e3 := 4) (by decide) (by decide) (by decide) (by decide) _ (f 7) (f 6) (f 5) (f 4), spr4_eq (e0 := 3) (e1 := 2) (e2 := 1) (e3 := 0) (by decide) (by decide) (by decide) (by decide) _ (f 3) (f 2) (f 1) (f 0)]
+  simp only [nsumK_eq, ix_ent, sf4_eq (e0 := 7) (e1 := 6) (e2 := 5) (e3 := 4) (by decide) (by decide) (by decide) (by decide) (by decide), sf4_eq (e0 := 3) (e1 := 2) (e2 := 1) (e3 := 0) (by decide) (by decide) (by decide) (by decide) (by decide), spr4_eq (e0 := 7) (e1 := 6) (e2 := 5) (e3 := 4) (by decide) (by decide) (by decide) (by decide) _ (f 7) (f 6) (f 5) (f 4), spr4_eq (e0 := 3) (e1 := 2) (e2 := 1) (e3 := 0) (by decide) (by decide) (by decide) (by decide) _ (f 3) (f 2) (f 1) (f 0)]
   exact add_off _ _ _ _ _
-theorem gram3_int {T : List (List Nat)} (hT : T.length ≤ 128) (g g' : Nat) (f : Nat → Nat) :
+theorem gram3_int {T : List (List Nat)} (hT : T.length ≤ 1024) (g g' : Nat) (f : Nat → Nat) :
     ((gram3 T g g' : Nat) : Int) = PS (down 6) (fun u => sq3 T nid g (u 5) (u 4) (u 3) g' (u 2) (u 1) (u 0) + Kg) f := by
   have h1 := fA_fB3 T nid g g' 5 4 3 2 1 0 (f 5) (f 4) (f 3) (f 2) (f 1) (f 0)
   rw [← pv3_mul T nid g g' 5 4 3 2 1 0 (by decide) f] at h1
@@ -162,7 +163,7 @@ theorem gram3_int {T : List (List Nat)} (hT : T.length ≤ 128) (g g' : Nat) (f 
   generalize Nat.mul Kg (Nat.mul (one3 5 4 3) (one3 2 1 0)) = c at *
   show ((a + c - b : Nat) : Int) = _
   omega
-theorem gram4_int {T : List (List Nat)} (hT : T.length ≤ 128) (g g' : Nat) (f : Nat → Nat) :
+theorem gram4_int {T : List (List Nat)} (hT : T.length ≤ 1024) (g g' : Nat) (f : Nat → Nat) :
     ((gram4 T g g' : Nat) : Int) = PS (down 8) (fun u => sq4 T nid g (u 7) (u 6) (u 5) (u 4) g' (u 3) (u 2) (u 1) (u 0) + Kg) f := by
   have h1 := fA_fB4 T nid g g' 7 6 5 4 3 2 1 0 (f 7) (f 6) (f 5) (f 4) (f 3) (f 2) (f 1) (f 0)
   rw [← pv4_mul T nid g g' 7 6 5 4 3 2 1 0 (by decide) f] at h1

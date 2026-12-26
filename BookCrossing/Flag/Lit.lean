@@ -38,14 +38,16 @@ def valMk : List Nat → Nat
 def valRun (S : List Step) (a b c X : Nat) : Nat := S.foldl (fun X s => match s with
   | .f i e M => fr a b c i e (valMk M) X
   | .m i j M => fr 0 1 2 i j (valMk M) X) X
-/-- the rows `g` and `rfl12 g` of the table for both directions -/
-def valA (T : List (List Nat)) (g : Nat) : List (List Nat) :=
-  let G := (valGram [g, rfl12 g] gap_12 81 T).toArray.map List.toArray
-  [0, 1].map fun i => gap_12.map fun g' => G[i]![g']! + valRun sSame 0 2 1 G[i]![g']! + (valRun sRef 0 1 2 G[1 - i]![rfl12 g']! + valRun sRef 0 2 1 G[1 - i]![rfl12 g']!)
-def valB (T : List (List Nat)) (g : Nat) : List (List Nat) :=
-  let G := (valGram [g, rfl12 g] gap_12 81 T).toArray.map List.toArray
+/-- the rows `g` and `rfl12 g` of the table for both directions and the gaps in `L`; with a gap, `L` also contains its number for the opposite direction -/
+def valA (T : List (List Nat)) (g : Nat) (L : List Nat) : List (List Nat) :=
+  let G := (valGram [g, rfl12 g] L 81 T).toArray.map List.toArray
+  let e := fun i g' => G[i]![L.idxOf g']!
+  [0, 1].map fun i => L.map fun g' => e i g' + valRun sSame 0 2 1 (e i g') + (valRun sRef 0 1 2 (e (1 - i) (rfl12 g')) + valRun sRef 0 2 1 (e (1 - i) (rfl12 g')))
+def valB (T : List (List Nat)) (g : Nat) (L : List Nat) : List (List Nat) :=
+  let G := (valGram [g, rfl12 g] L 81 T).toArray.map List.toArray
+  let e := fun i g' => G[i]![L.idxOf g']!
   let c := 2 * Kg * valOn 48 6561
-  [0, 1].map fun i => gap_12.map fun g' => G[i]![g']! + valRun sRef 1 0 2 G[1 - i]![rfl12 g']! + c
+  [0, 1].map fun i => L.map fun g' => e i g' + valRun sRef 1 0 2 (e (1 - i) (rfl12 g')) + c
 
 /-! ## The command -/
 /-- a number from its parts of `w` bits, for the evaluation in the kernel -/

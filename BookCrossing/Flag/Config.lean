@@ -13,8 +13,10 @@ def T0 (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (i0 i1 : ι) (j
 /-- two edges with a common vertex are on the same page (`t0` with chords that cross) -/
 def Pa (c : ι → κ → Nat) (i : ι) (j j' : κ) : Int := t0 0 2 1 3 (c i j) (c i j')
 def Pb (c : ι → κ → Nat) (i i' : ι) (j : κ) : Int := t0 0 2 1 3 (c i j) (c i' j)
-/-- the terms that depend on two vertices in both parts -/
-def E0 (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (i0 i1 : ι) (j0 j1 : κ) : Int := (cA : Int) * T0 x y c i0 i1 j0 j1 - cP * Pa c i0 j0 j1 - cQ * Pb c i0 i1 j0
+/-- two edges at `i` are on the same page, and two edges at `i'` as well -/
+def Pp (c : ι → κ → Nat) (i i' : ι) (j0 j1 j2 j3 : κ) : Int := Pa c i j0 j1 * Pa c i' j2 j3
+/-- the terms without the functions in the tables -/
+def E0 (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (i0 i1 : ι) (j0 j1 j2 j3 : κ) : Int := (cA : Int) * T0 x y c i0 i1 j0 j1 + cP * Pa c i0 j0 j1 - cQ * Pp c i0 i1 j0 j1 j2 j3
 /-- roots `i0, i1, i2, j0, j1`; `w` tells whether `j0` or `i2` comes third in the cyclic order -/
 def T1 (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (w o : Bool) (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : Int :=
   t1 (tab1 w) o (x i0) (x i1) (bif w then y j0 else x i2) (bif w then x i2 else y j0) (y j1) (c i0 j0) (c i0 j1) (c i1 j0) (c i1 j1) (c i2 j0) (c i2 j1)
@@ -26,7 +28,7 @@ def T2 (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (o : Bool) (i0 
 def T3 (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (o : Bool) (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : Int :=
   t3 tab3 o (x i0) (y j0) (y j1) (c i0 j0) (c i0 j1) (x i1) (y j2) (c i1 j0) (c i1 j1) (c i0 j2) (c i1 j2) (x i2) (y j3) (c i2 j0) (c i2 j1) (c i0 j3) (c i2 j3)
 def G (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : Int :=
-  E0 x y c i0 i1 j0 j1 - cB - bs (fun w => bs fun o => T1 x y c w o i0 i1 i2 j0 j1 j2 j3) - bs (fun o => T2 x y c o i0 i1 i2 j0 j1 j2 j3) - bs (fun o => T3 x y c o i0 i1 i2 j0 j1 j2 j3)
+  E0 x y c i0 i1 j0 j1 j2 j3 - cB - bs (fun w => bs fun o => T1 x y c w o i0 i1 i2 j0 j1 j2 j3) - bs (fun o => T2 x y c o i0 i1 i2 j0 j1 j2 j3) - bs (fun o => T3 x y c o i0 i1 i2 j0 j1 j2 j3)
 end
 
 /-- sum over the six orders of `a, b, c` -/
@@ -99,7 +101,7 @@ theorem T3_comm (o : Bool) (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : T3 x y c o i0 i2
   rw [sq4_comm, sq4_comm (sel _ _)]
 /-- The products are symmetric, so half of the orders are enough. -/
 theorem H_half (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : H x y c i0 i1 i2 j0 j1 j2 j3 =
-    sym3 (fun i0 i1 _ => sym4 (fun j0 j1 _ _ => E0 x y c i0 i1 j0 j1) j0 j1 j2 j3) i0 i1 i2 - 144 * cB
+    sym3 (fun i0 i1 _ => sym4 (E0 x y c i0 i1) j0 j1 j2 j3) i0 i1 i2 - 144 * cB
       - 2 * (bs (fun w => bs fun o => sym3 (fun i0 i1 i2 => half4 (T1 x y c w o i0 i1 i2) j0 j1 j2 j3) i0 i1 i2)
         + bs (fun o => half3 (fun i0 i1 i2 => sym4 (T2 x y c o i0 i1 i2) j0 j1 j2 j3) i0 i1 i2)
         + bs (fun o => half3 (fun i0 i1 i2 => sym4 (T3 x y c o i0 i1 i2) j0 j1 j2 j3) i0 i1 i2)) := by
@@ -114,10 +116,10 @@ theorem H_half (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : H x y c i0 i1 i2 j0 j1 j2 j3
     intro o
     refine sym3_half _ (fun i0 i1 i2 => ?_) _ _ _
     rw [sym4_ext (T3_comm x y c o i0 i1 i2), sym4_swap]
-  have e : ∀ i0 i1 i2, sym4 (G x y c i0 i1 i2) j0 j1 j2 j3 = sym4 (fun j0 j1 _ _ => E0 x y c i0 i1 j0 j1) j0 j1 j2 j3 - 24 * cB
+  have e : ∀ i0 i1 i2, sym4 (G x y c i0 i1 i2) j0 j1 j2 j3 = sym4 (E0 x y c i0 i1) j0 j1 j2 j3 - 24 * cB
       - bs (fun w => bs fun o => sym4 (T1 x y c w o i0 i1 i2) j0 j1 j2 j3) - bs (fun o => sym4 (T2 x y c o i0 i1 i2) j0 j1 j2 j3) - bs (fun o => sym4 (T3 x y c o i0 i1 i2) j0 j1 j2 j3) := by
     intro i0 i1 i2
-    show sym4 (fun j0 j1 j2 j3 => E0 x y c i0 i1 j0 j1 - cB - bs (fun w => bs fun o => T1 x y c w o i0 i1 i2 j0 j1 j2 j3) - bs (fun o => T2 x y c o i0 i1 i2 j0 j1 j2 j3)
+    show sym4 (fun j0 j1 j2 j3 => E0 x y c i0 i1 j0 j1 j2 j3 - cB - bs (fun w => bs fun o => T1 x y c w o i0 i1 i2 j0 j1 j2 j3) - bs (fun o => T2 x y c o i0 i1 i2 j0 j1 j2 j3)
       - bs (fun o => T3 x y c o i0 i1 i2 j0 j1 j2 j3)) j0 j1 j2 j3 = _
     rw [sym4_sub, sym4_sub, sym4_sub, sym4_sub, sym4_const,
       sym4_bs (fun w j0 j1 j2 j3 => bs fun o => T1 x y c w o i0 i1 i2 j0 j1 j2 j3), sym4_bs (fun o => T2 x y c o i0 i1 i2), sym4_bs (fun o => T3 x y c o i0 i1 i2)]

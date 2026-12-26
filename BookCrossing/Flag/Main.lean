@@ -2,7 +2,7 @@ import BookCrossing.Flag.BlowUp
 import BookCrossing.Check.Drawing
 /-! # A lower bound for all `m` and `n`
 
-Every 3-page drawing of `K_{m,n}` has at least `0.0275 m² n² - m n (m + n) / 4` crossings. -/
+Every 3-page drawing of `K_{m,n}` has at least `m² n² / 36 - m n (m + n) / 12 + m n / 4 - 5 (m + n)² / 12` crossings. -/
 namespace BookCrossing.Flag
 open BookCrossing BookCrossing.Num
 
@@ -109,18 +109,6 @@ theorem sa_copies : SA (bc D L) (prodL (List.finRange m) (List.finRange L)) (pro
     rw [lsum_ext fun Q : Fin n × Fin L => e1 i Q.1, lsum_fst (fun p => (L : Int) * lsum (fun q => t0 0 2 1 3 (D.page i p).val (D.page i q).val) (List.finRange n)), List.length_finRange, lsum_smul]
   rw [lsum_ext fun P : Fin m × Fin L => e2 P.1, lsum_fst (fun i => (L : Int) * (L * lsum (fun p => lsum (fun q => t0 0 2 1 3 (D.page i p).val (D.page i q).val) (List.finRange n)) (List.finRange n))), List.length_finRange, lsum_smul, lsum_smul]
   rfl
-theorem sb_copies : SB (bc D L) (prodL (List.finRange m) (List.finRange L)) (prodL (List.finRange n) (List.finRange L)) = L * (L * (L * sb D)) := by
-  have e1 : ∀ i j : Fin m, lsum (fun Q : Fin n × Fin L => t0 0 2 1 3 (D.page i Q.1).val (D.page j Q.1).val) (prodL (List.finRange n) (List.finRange L)) =
-      L * lsum (fun q => t0 0 2 1 3 (D.page i q).val (D.page j q).val) (List.finRange n) := by
-    intro i j; rw [lsum_fst (fun q => t0 0 2 1 3 (D.page i q).val (D.page j q).val), List.length_finRange]
-  show lsum (fun P : Fin m × Fin L => lsum (fun P' : Fin m × Fin L => lsum (fun Q : Fin n × Fin L => t0 0 2 1 3 (D.page P.1 Q.1).val (D.page P'.1 Q.1).val) (prodL (List.finRange n) (List.finRange L))) (prodL (List.finRange m) (List.finRange L))) (prodL (List.finRange m) (List.finRange L)) = _
-  have e2 : ∀ i : Fin m, lsum (fun P' : Fin m × Fin L => lsum (fun Q : Fin n × Fin L => t0 0 2 1 3 (D.page i Q.1).val (D.page P'.1 Q.1).val) (prodL (List.finRange n) (List.finRange L))) (prodL (List.finRange m) (List.finRange L)) =
-      L * (L * lsum (fun j => lsum (fun q => t0 0 2 1 3 (D.page i q).val (D.page j q).val) (List.finRange n)) (List.finRange m)) := by
-    intro i
-    rw [lsum_ext fun P' : Fin m × Fin L => e1 i P'.1, lsum_fst (fun j => (L : Int) * lsum (fun q => t0 0 2 1 3 (D.page i q).val (D.page j q).val) (List.finRange n)), List.length_finRange, lsum_smul]
-  rw [lsum_ext fun P : Fin m × Fin L => e2 P.1, lsum_fst (fun i => (L : Int) * (L * lsum (fun j => lsum (fun q => t0 0 2 1 3 (D.page i q).val (D.page j q).val) (List.finRange n)) (List.finRange m))), List.length_finRange, lsum_smul, lsum_smul]
-  rfl
-
 /-- twice the number of crossings -/
 theorem two_crossings : lsum (fun i => lsum (fun j => lsum (fun p => lsum (fun q => kr D i j p q) (List.finRange n)) (List.finRange n)) (List.finRange m)) (List.finRange m) = 2 * (crossings D : Int) := by
   have h1 : ∀ p q, (cr D p q : Int) = lsum (fun i => lsum (fun j => kr D i j p q) (List.finRange m)) (List.finRange m) := by
@@ -221,7 +209,8 @@ theorem KS_le : 2 * KS (bx D L) (bw D L) (bc D L) (prodL (List.finRange m) (List
 
 /-- the inequality for `L` copies of every vertex, divided by the common factor -/
 theorem copies (hm : 0 < m) (hn : 0 < n) (hL : 0 < L) :
-    (L : Int) * (2 * cB * (m * m * (n * n)) + 2 * (cP * (m * sa D) + cQ * (n * sb D)) - cA * (4 * (crossings D : Int) + (sa D + sb D - m * n))) ≤ 12000000000000 * (m * (n * n) + m * m * n) := by
+    (L : Int) * (2 * cB * (m * m * (n * n * (n * n))) + 2 * (cQ * (sa D * sa D)) - 2 * (cP * (m * (n * n) * sa D)) - cA * (n * n * (4 * (crossings D : Int) + (sa D + sb D - m * n)))) ≤
+      12000000000000 * (m * (n * n * (n * n)) + m * m * (n * (n * n))) := by
   have h1 := crude (bx D L) (bw D L) (bc D L) (prodL (List.finRange m) (List.finRange L)) (prodL (List.finRange n) (List.finRange L))
     (by
       intro P Q
@@ -236,15 +225,14 @@ theorem copies (hm : 0 < m) (hn : 0 < n) (hL : 0 < L) :
   have e2 : ties (bw D L) (prodL (List.finRange n) (List.finRange L)) = n * L := ties_copies L D.b D.b_inj
   have e3 : (((prodL (List.finRange m) (List.finRange L)).length : Nat) : Int) = m * L := by rw [length_prod, List.length_finRange, List.length_finRange, Int.natCast_mul]
   have e4 : (((prodL (List.finRange n) (List.finRange L)).length : Nat) : Int) = n * L := by rw [length_prod, List.length_finRange, List.length_finRange, Int.natCast_mul]
-  rw [e1, e2, e3, e4, sa_copies, sb_copies] at h1
+  rw [e1, e2, e3, e4, sa_copies] at h1
   have hm' : (0 : Int) < m := by omega
   have hn' : (0 : Int) < n := by omega
   have hL' : (0 : Int) < L := by omega
   have hA : (0 : Int) ≤ cA := Int.natCast_nonneg _
   generalize KS (bx D L) (bw D L) (bc D L) (prodL (List.finRange m) (List.finRange L)) (prodL (List.finRange n) (List.finRange L)) = k at *
-  generalize (crossings D : Int) = w at *
+  generalize 4 * (crossings D : Int) + (sa D + sb D - m * n) = z at *
   generalize sa D = u at *
-  generalize sb D = v at *
   generalize (cA : Int) = A at *
   generalize (cB : Int) = B at *
   generalize (cP : Int) = P at *
@@ -253,20 +241,20 @@ theorem copies (hm : 0 < m) (hn : 0 < n) (hL : 0 < L) :
   generalize (n : Int) = b at *
   generalize (L : Int) = l at *
   have hl2 : 0 < l * l := Int.mul_pos hL' hL'
-  have hp : 0 < a * (b * b) * (l * l * (l * l) * (l * l)) := Int.mul_pos (Int.mul_pos hm' (Int.mul_pos hn' hn')) (Int.mul_pos (Int.mul_pos hl2 hl2) hl2)
+  have hp : 0 < a * (l * l * (l * l) * (l * l)) := Int.mul_pos hm' (Int.mul_pos (Int.mul_pos hl2 hl2) hl2)
   have hal : 0 ≤ a * l := Int.mul_nonneg (by omega) (by omega)
   have hbl : 0 ≤ b * l := Int.mul_nonneg (by omega) (by omega)
-  have hab : 0 ≤ a * a * b := Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
-  have hab' : 0 ≤ a * (b * b) := Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (by omega))
-  have h3 : A * (a * l * (b * l * (b * l))) * (2 * k) ≤ A * (a * l * (b * l * (b * l))) * (l * l * (l * l) * (4 * w + (u + v - a * b))) :=
+  have hbb : 0 ≤ b * b := Int.mul_nonneg (by omega) (by omega)
+  have hab : 0 ≤ a * a * (b * (b * b)) := Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (Int.mul_nonneg (by omega) hbb)
+  have hab' : 0 ≤ a * (b * b * (b * b)) := Int.mul_nonneg (by omega) (Int.mul_nonneg hbb hbb)
+  have h3 : A * (a * l * (b * l * (b * l))) * (2 * k) ≤ A * (a * l * (b * l * (b * l))) * (l * l * (l * l) * z) :=
     Int.mul_le_mul_of_nonneg_left h2 (Int.mul_nonneg hA (Int.mul_nonneg hal (Int.mul_nonneg hbl hbl)))
-  have key : l * (2 * B * (a * a * (b * b)) + 2 * (P * (a * u) + Q * (b * v)) - A * (4 * w + (u + v - a * b))) ≤ 6000000000000 * (a * (b * b)) + 12000000000000 * (a * a * b) := by
+  have key : l * (2 * B * (a * a * (b * b * (b * b))) + 2 * (Q * (u * u)) - 2 * (P * (a * (b * b) * u)) - A * (b * b * z)) ≤ 6000000000000 * (a * (b * b * (b * b))) + 12000000000000 * (a * a * (b * (b * b))) := by
     apply Int.le_of_mul_le_mul_left _ hp
-    have i1 : a * (b * b) * (l * l * (l * l) * (l * l)) * (l * (2 * B * (a * a * (b * b)) + 2 * (P * (a * u) + Q * (b * v)) - A * (4 * w + (u + v - a * b)))) =
-        2 * (B * (a * l * (a * l) * (a * l) * (b * l * (b * l) * (b * l) * (b * l)))) +
-          2 * (P * (a * l * (a * l) * (b * l * (b * l)) * (l * (l * (l * u)))) + Q * (a * l * (b * l * (b * l) * (b * l)) * (l * (l * (l * v))))) -
-          A * (a * l * (b * l * (b * l))) * (l * l * (l * l) * (4 * w + (u + v - a * b))) := by grind
-    have i2 : a * (b * b) * (l * l * (l * l) * (l * l)) * (6000000000000 * (a * (b * b)) + 12000000000000 * (a * a * b)) =
+    have i1 : a * (l * l * (l * l) * (l * l)) * (l * (2 * B * (a * a * (b * b * (b * b))) + 2 * (Q * (u * u)) - 2 * (P * (a * (b * b) * u)) - A * (b * b * z))) =
+        2 * (B * (a * l * (a * l) * (a * l) * (b * l * (b * l) * (b * l) * (b * l)))) + 2 * (Q * (a * l * (l * (l * (l * u)) * (l * (l * (l * u)))))) -
+          2 * (P * (a * l * (a * l) * (b * l * (b * l)) * (l * (l * (l * u))))) - A * (a * l * (b * l * (b * l))) * (l * l * (l * l) * z) := by grind
+    have i2 : a * (l * l * (l * l) * (l * l)) * (6000000000000 * (a * (b * b * (b * b))) + 12000000000000 * (a * a * (b * (b * b)))) =
         2 * (1000000000000 * (3 * (a * l * (a * l)) * (b * l * (b * l) * (b * l) * (b * l)) + 6 * (b * l * (b * l) * (b * l)) * (a * l * (a * l) * (a * l)))) := by grind
     have i3 : A * (a * l * (b * l * (b * l))) * (2 * k) = 2 * (A * (a * l * (b * l * (b * l)) * k)) := by grind
     rw [i1, i2]
@@ -277,198 +265,138 @@ end
 
 /-- The lower bound with the exact numbers of pairs of edges on the same page at the vertices. -/
 theorem lower_bound_exact {m n : Nat} (D : BookDrawing m n 3) :
-    2 * (cB : Int) * (m * m * (n * n)) + 2 * (cP * (m * sa D) + cQ * (n * sb D)) ≤ cA * (4 * (crossings D : Int) + (sa D + sb D - m * n)) := by
+    2 * (cB : Int) * (m * m * (n * n * (n * n))) + 2 * (cQ * (sa D * sa D)) ≤ cA * (n * n * (4 * (crossings D : Int) + (sa D + sb D - m * n))) + 2 * (cP * (m * (n * n) * sa D)) := by
   rcases Nat.eq_zero_or_pos m with hm | hm
   · subst hm
     have h1 : sa D = 0 := rfl
     have h2 : sb D = 0 := rfl
     rw [h1, h2]
-    have : 0 ≤ (cA : Int) * (4 * (crossings D : Int) + (0 + 0)) := Int.mul_nonneg (Int.natCast_nonneg _) (by omega)
+    have : 0 ≤ (cA : Int) * (n * n * (4 * (crossings D : Int) + (0 + 0))) := Int.mul_nonneg (Int.natCast_nonneg _) (Int.mul_nonneg (Int.mul_nonneg (Int.natCast_nonneg _) (Int.natCast_nonneg _)) (by omega))
     simpa using this
   rcases Nat.eq_zero_or_pos n with hn | hn
   · subst hn
     have h1 : sa D = 0 := by
       show lsum (fun _ => (0 : Int)) (List.finRange m) = 0
       rw [lsum_const]; simp
-    have h2 : sb D = 0 := by
-      show lsum (fun _ => lsum (fun _ => (0 : Int)) (List.finRange m)) (List.finRange m) = 0
-      rw [lsum_const]; simp [lsum_const]
-    rw [h1, h2]
-    have : 0 ≤ (cA : Int) * (4 * (crossings D : Int) + (0 + 0)) := Int.mul_nonneg (Int.natCast_nonneg _) (by omega)
-    simpa using this
-  let Y : Nat := 12000000000000 * (m * (n * n) + m * m * n)
+    rw [h1]
+    simp
+  let Y : Nat := 12000000000000 * (m * (n * n * (n * n)) + m * m * (n * (n * n)))
   have h := copies D (Y + 1) hm hn (Nat.succ_pos _)
-  have eY : (Y : Int) = 12000000000000 * (m * (n * n) + m * m * n) := by
-    show ((12000000000000 * (m * (n * n) + m * m * n) : Nat) : Int) = _
+  have eY : (Y : Int) = 12000000000000 * (m * (n * n * (n * n)) + m * m * (n * (n * n))) := by
+    show ((12000000000000 * (m * (n * n * (n * n)) + m * m * (n * (n * n))) : Nat) : Int) = _
     simp only [Int.natCast_add, Int.natCast_mul]; rfl
   rw [← eY] at h
-  generalize 2 * (cB : Int) * (m * m * (n * n)) + 2 * (cP * (m * sa D) + cQ * (n * sb D)) = p at *
-  generalize (cA : Int) * (4 * (crossings D : Int) + (sa D + sb D - m * n)) = q at *
+  generalize 2 * (cB : Int) * (m * m * (n * n * (n * n))) + 2 * (cQ * (sa D * sa D)) = p at *
+  generalize 2 * ((cP : Int) * (m * (n * n) * sa D)) = p' at *
+  generalize (cA : Int) * (n * n * (4 * (crossings D : Int) + (sa D + sb D - m * n))) = q at *
   apply Int.le_of_not_gt
   intro hgt
-  have h2 := Int.mul_le_mul_of_nonneg_left (show 1 ≤ p - q by omega) (Int.natCast_nonneg (Y + 1))
+  have h2 := Int.mul_le_mul_of_nonneg_left (show 1 ≤ p - p' - q by omega) (Int.natCast_nonneg (Y + 1))
   rw [Int.mul_one] at h2
   have := Int.le_trans h2 h
   omega
 
-/-! ## Pairs of edges on the same page -/
-/-- `1` if `u = p` -/
-def is (p u : Nat) : Int := if u = p then 1 else 0
-theorem is_sum {u : Nat} (h : u < 3) : is 0 u + is 1 u + is 2 u = 1 := by
-  match u, h with | 0, _ | 1, _ | 2, _ => decide
-theorem same_is {u v : Nat} (h : u < 3) : t0 0 2 1 3 u v = is 0 u * is 0 v + is 1 u * is 1 v + is 2 u * is 2 v := by
-  rw [t0_same]
-  unfold sm
-  match u, h with
-  | 0, _ | 1, _ | 2, _ => simp only [is]; by_cases h0 : v = 0 <;> by_cases h1 : v = 1 <;> by_cases h2 : v = 2 <;> simp_all <;> omega
-theorem lsum_prod2 {α : Type} (f : α → Int) (J : List α) : lsum (fun a => lsum (fun b => f a * f b) J) J = lsum f J * lsum f J := by
-  rw [lsum_ext fun a => lsum_smul (f a) f J, lsum_smul_right]
-theorem lsum_len {α : Type} (g : α → Nat) (hg : ∀ a, g a < 3) (J : List α) : lsum (fun a => is 0 (g a)) J + lsum (fun a => is 1 (g a)) J + lsum (fun a => is 2 (g a)) J = J.length := by
-  rw [← lsum_add, ← lsum_add, lsum_ext fun a => is_sum (hg a), lsum_const]; omega
-theorem lsum_is {α : Type} (g : α → Nat) (hg : ∀ a, g a < 3) (J : List α) : lsum (fun a => lsum (fun b => t0 0 2 1 3 (g a) (g b)) J) J =
-    lsum (fun a => is 0 (g a)) J * lsum (fun a => is 0 (g a)) J + lsum (fun a => is 1 (g a)) J * lsum (fun a => is 1 (g a)) J + lsum (fun a => is 2 (g a)) J * lsum (fun a => is 2 (g a)) J := by
-  rw [lsum_ext fun a => lsum_ext (fun b => same_is (hg a)) J]
-  simp only [lsum_add]
-  rw [lsum_prod2, lsum_prod2, lsum_prod2]
-theorem mul_self (a : Int) : 0 ≤ a * a := by
-  rcases Int.le_total 0 a with h | h
-  · exact Int.mul_nonneg h h
-  · exact Int.mul_nonneg_of_nonpos_of_nonpos h h
-theorem is_nonneg (p u : Nat) : 0 ≤ is p u := by unfold is; split <;> omega
-/-- The number of pairs of edges on the same page at one vertex is at least a third of all pairs, and at most the number of all pairs. -/
-theorem same_bound {α : Type} (g : α → Nat) (hg : ∀ a, g a < 3) (J : List α) :
-    (J.length : Int) * J.length ≤ 3 * lsum (fun a => lsum (fun b => t0 0 2 1 3 (g a) (g b)) J) J ∧ lsum (fun a => lsum (fun b => t0 0 2 1 3 (g a) (g b)) J) J ≤ (J.length : Int) * J.length := by
-  rw [lsum_is g hg, ← lsum_len g hg J]
-  have h0 : 0 ≤ lsum (fun a => is 0 (g a)) J := lsum_nonneg (fun a => is_nonneg 0 (g a)) J
-  have h1 : 0 ≤ lsum (fun a => is 1 (g a)) J := lsum_nonneg (fun a => is_nonneg 1 (g a)) J
-  have h2 : 0 ≤ lsum (fun a => is 2 (g a)) J := lsum_nonneg (fun a => is_nonneg 2 (g a)) J
-  generalize lsum (fun a => is 0 (g a)) J = x at *
-  generalize lsum (fun a => is 1 (g a)) J = y at *
-  generalize lsum (fun a => is 2 (g a)) J = z at *
-  constructor
-  · have k1 := mul_self (x - y)
-    have k2 := mul_self (y - z)
-    have k3 := mul_self (x - z)
-    have e : 3 * (x * x + y * y + z * z) = (x + y + z) * (x + y + z) + ((x - y) * (x - y) + (y - z) * (y - z) + (x - z) * (x - z)) := by grind
-    omega
-  · have k1 := Int.mul_nonneg h0 h1
-    have k2 := Int.mul_nonneg h1 h2
-    have k3 := Int.mul_nonneg h0 h2
-    have e : (x + y + z) * (x + y + z) = x * x + y * y + z * z + 2 * (x * y + y * z + x * z) := by grind
-    omega
+/-! ## The two parts exchanged -/
+/-- the same drawing with the names of the two parts exchanged -/
+def other {m n k : Nat} (D : BookDrawing m n k) : BookDrawing n m k where
+  a := D.b
+  b := D.a
+  a_inj := D.b_inj
+  b_inj := D.a_inj
+  ab := fun p i h => D.ab i p h.symm
+  page := fun p i => D.page i p
+theorem alternate_other (x y u v : Nat) : Alternate y x v u ↔ Alternate x y u v := by unfold Alternate; omega
+theorem kr_other {m n : Nat} (D : BookDrawing m n 3) (i j : Fin m) (p q : Fin n) : kr (other D) p q i j = kr D i j p q := by
+  unfold kr ch
+  simp only [other, alternate_other]
+theorem crossings_other {m n : Nat} (D : BookDrawing m n 3) : crossings (other D) = crossings D := by
+  have h1 := two_crossings D
+  have h2 := two_crossings (other D)
+  simp only [kr_other] at h2
+  rw [lsum_ext fun p => lsum_comm (fun q i => lsum (fun j => kr D i j p q) (List.finRange m)) (List.finRange m) (List.finRange n),
+    lsum_comm (fun p i => lsum (fun q => lsum (fun j => kr D i j p q) (List.finRange m)) (List.finRange n)) (List.finRange m) (List.finRange n)] at h2
+  have h3 : ∀ i, lsum (fun p => lsum (fun q => lsum (fun j => kr D i j p q) (List.finRange m)) (List.finRange n)) (List.finRange n) =
+      lsum (fun j => lsum (fun p => lsum (fun q => kr D i j p q) (List.finRange n)) (List.finRange n)) (List.finRange m) := by
+    intro i
+    rw [lsum_ext fun p => lsum_comm (fun q j => kr D i j p q) (List.finRange m) (List.finRange n),
+      lsum_comm (fun p j => lsum (fun q => kr D i j p q) (List.finRange n)) (List.finRange m) (List.finRange n)]
+  rw [lsum_ext h3, h1] at h2
+  omega
+theorem sb_eq {m n : Nat} (D : BookDrawing m n 3) : sb D = sa (other D) := by
+  show lsum (fun i => lsum (fun j => lsum (fun p => t0 0 2 1 3 (D.page i p).val (D.page j p).val) (List.finRange n)) (List.finRange m)) (List.finRange m) =
+    lsum (fun p => lsum (fun i => lsum (fun j => t0 0 2 1 3 (D.page i p).val (D.page j p).val) (List.finRange m)) (List.finRange m)) (List.finRange n)
+  rw [lsum_ext fun i => lsum_comm (fun j p => t0 0 2 1 3 (D.page i p).val (D.page j p).val) (List.finRange n) (List.finRange m),
+    lsum_comm (fun i p => lsum (fun j => t0 0 2 1 3 (D.page i p).val (D.page j p).val) (List.finRange m)) (List.finRange n) (List.finRange m)]
+theorem sa_eq {m n : Nat} (D : BookDrawing m n 3) : sa D = sb (other D) := (sb_eq (other D)).symm
+
+/-! ## The lower bound -/
 section
 variable {m n : Nat} (D : BookDrawing m n 3)
-theorem sa_bound : (m : Int) * (n * n) ≤ 3 * sa D ∧ sa D ≤ m * (n * n) := by
-  have h := fun i => same_bound (fun p => (D.page i p).val) (fun p => (D.page i p).isLt) (List.finRange n)
-  have h1 := lsum_mono (L := List.finRange m) fun i _ => (h i).1
-  have h2 := lsum_mono (L := List.finRange m) fun i _ => (h i).2
-  simp only [lsum_smul, lsum_const, List.length_finRange] at h1 h2
-  have e : (m : Int) * (n * n) = n * (n * m) := by grind
-  rw [e]
-  exact ⟨h1, h2⟩
-theorem sb_bound : (m : Int) * m * n ≤ 3 * sb D ∧ sb D ≤ m * m * n := by
-  have e : sb D = lsum (fun p => lsum (fun i => lsum (fun j => t0 0 2 1 3 (D.page i p).val (D.page j p).val) (List.finRange m)) (List.finRange m)) (List.finRange n) := by
-    show lsum (fun i => lsum (fun j => lsum (fun p => t0 0 2 1 3 (D.page i p).val (D.page j p).val) (List.finRange n)) (List.finRange m)) (List.finRange m) = _
-    rw [lsum_ext fun i => lsum_comm (fun j p => t0 0 2 1 3 (D.page i p).val (D.page j p).val) (List.finRange n) (List.finRange m),
-      lsum_comm (fun i p => lsum (fun j => t0 0 2 1 3 (D.page i p).val (D.page j p).val) (List.finRange m)) (List.finRange n) (List.finRange m)]
-  have h := fun p => same_bound (fun i => (D.page i p).val) (fun i => (D.page i p).isLt) (List.finRange m)
-  have h1 := lsum_mono (L := List.finRange n) fun p _ => (h p).1
-  have h2 := lsum_mono (L := List.finRange n) fun p _ => (h p).2
-  simp only [lsum_smul, lsum_const, List.length_finRange] at h1 h2
-  rw [e, Int.mul_assoc]
-  exact ⟨h1, h2⟩
-/-- The lower bound for all `m` and `n`. -/
-theorem lower_bound_all : (6 * (cB : Int) + 2 * cP + 2 * cQ) * (m * m * (n * n)) + 3 * (cA * (m * n)) ≤ cA * (12 * (crossings D : Int) + 3 * (m * n * (m + n))) := by
+/-- The certificate as an inequality with a square. The number `3 * sa D - m * n * n` measures how far the pages at the vertices of the first part are from being used equally often. -/
+theorem lower_bound_square : 120 * ((m : Int) * m * (n * n * (n * n))) + 18 * ((3 * sa D - m * (n * n)) * (3 * sa D - m * (n * n))) ≤ 1080 * (n * n * (4 * (crossings D : Int) + (sa D + sb D - m * n))) := by
   have h := lower_bound_exact D
-  obtain ⟨a1, a2⟩ := sa_bound D
-  obtain ⟨b1, b2⟩ := sb_bound D
-  have hA : (0 : Int) ≤ cA := Int.natCast_nonneg _
-  have hP : (0 : Int) ≤ cP := Int.natCast_nonneg _
-  have hQ : (0 : Int) ≤ cQ := Int.natCast_nonneg _
-  have hm : (0 : Int) ≤ m := Int.natCast_nonneg _
-  have hn : (0 : Int) ≤ n := Int.natCast_nonneg _
-  have k1 := Int.mul_le_mul_of_nonneg_left (Int.mul_le_mul_of_nonneg_left a1 hm) hP
-  have k2 := Int.mul_le_mul_of_nonneg_left (Int.mul_le_mul_of_nonneg_left b1 hn) hQ
-  have k3 := Int.mul_le_mul_of_nonneg_left (Int.add_le_add a2 b2) hA
+  have eA : (cA : Int) = 120 * cK := by decide
+  have eB : 18 * (cB : Int) = 138 * cK := by decide
+  have eP : (cP : Int) = 6 * cK := by decide
+  have eQ : (cQ : Int) = 9 * cK := by decide
+  have hK : (0 : Int) < cK := by decide
+  rw [eA, eP, eQ] at h
+  generalize 4 * (crossings D : Int) + (sa D + sb D - m * n) = z at *
   generalize sa D = u at *
-  generalize sb D = v at *
-  generalize (crossings D : Int) = w at *
-  generalize (cA : Int) = A at *
   generalize (cB : Int) = B at *
-  generalize (cP : Int) = P at *
-  generalize (cQ : Int) = Q at *
+  generalize (cK : Int) = K at *
   generalize (m : Int) = a at *
   generalize (n : Int) = b at *
-  have e1 : (6 * B + 2 * P + 2 * Q) * (a * a * (b * b)) = 3 * (2 * B * (a * a * (b * b))) + 2 * (P * (a * (a * (b * b)))) + 2 * (Q * (b * (a * a * b))) := by grind
-  have e2 : A * (12 * w + 3 * (a * b * (a + b))) = 3 * (A * (4 * w)) + 3 * (A * (a * (b * b) + a * a * b)) := by grind
-  have e3 : P * (a * (3 * u)) = 3 * (P * (a * u)) := by grind
-  have e4 : Q * (b * (3 * v)) = 3 * (Q * (b * v)) := by grind
-  have e5 : A * (4 * w + (u + v - a * b)) = A * (4 * w) + A * (u + v) - A * (a * b) := by grind
-  rw [e3] at k1
-  rw [e4] at k2
-  rw [e5] at h
-  rw [e1, e2]
+  apply Int.le_of_mul_le_mul_left _ hK
+  have e1 : K * (120 * (a * a * (b * b * (b * b))) + 18 * ((3 * u - a * (b * b)) * (3 * u - a * (b * b)))) = 138 * K * (a * a * (b * b * (b * b))) + 162 * (K * (u * u)) - 108 * (K * (a * (b * b) * u)) := by grind
+  have e2 : 9 * (2 * B * (a * a * (b * b * (b * b)))) = 18 * B * (a * a * (b * b * (b * b))) := by grind
+  rw [eB] at e2
+  have e4 : 120 * K * (b * b * z) = 120 * (K * (b * b * z)) := by grind
+  have e5 : 9 * K * (u * u) = 9 * (K * (u * u)) := by grind
+  have e6 : 6 * K * (a * (b * b) * u) = 6 * (K * (a * (b * b) * u)) := by grind
+  have e7 : K * (1080 * (b * b * z)) = 1080 * (K * (b * b * z)) := by grind
+  rw [e4, e5, e6] at h
+  rw [e1, e7, ← e2]
   omega
-/-- A better error term if `m` and `n` are not too small. -/
-theorem lower_bound_large (h1 : cA ≤ 2 * cP * m) (h2 : cA ≤ 2 * cQ * n) :
-    (6 * (cB : Int) + 2 * cP + 2 * cQ) * (m * m * (n * n)) + 3 * (cA * (m * n)) ≤ cA * (12 * (crossings D : Int) + m * n * (m + n)) := by
-  have h := lower_bound_exact D
-  have a1 := (sa_bound D).1
-  have b1 := (sb_bound D).1
-  have g1 : (0 : Int) ≤ 2 * cP * m - cA := by
-    have : (cA : Int) ≤ 2 * cP * m := by exact_mod_cast h1
+/-- a linear inequality that follows from the one with the square, for `x = 3 * sa D - m * n * n` and `s = m + n` -/
+theorem tangent {a b x z s : Int} (hb : 0 < b) (h : 120 * (a * a * (b * b * (b * b))) + 18 * (x * x) ≤ 1080 * (b * b * z)) : a * a * (b * (b * b)) + 3 * (s * x) - 15 * (s * s * b) ≤ 9 * (b * z) := by
+  have h1 := mul_self_nonneg (12 * x - 120 * (s * b))
+  have e1 : (12 * x - 120 * (s * b)) * (12 * x - 120 * (s * b)) = 144 * (x * x) - 2880 * (b * (s * x)) + 14400 * (b * (s * s * b)) := by grind
+  apply Int.le_of_mul_le_mul_left _ hb
+  have e2 : b * (a * a * (b * (b * b)) + 3 * (s * x) - 15 * (s * s * b)) = a * a * (b * b * (b * b)) + 3 * (b * (s * x)) - 15 * (b * (s * s * b)) := by grind
+  have e3 : b * (9 * (b * z)) = 9 * (b * b * z) := by grind
+  rw [e2, e3]
+  rw [e1] at h1
+  omega
+/-- `(m² - 3 m) (n² - 3 n) / 36 - 5 (m + n)² / 12 ≤ c` for all `m` and `n` -/
+theorem lower_bound : m * m * (n * n) + 9 * (m * n) ≤ 36 * crossings D + 3 * (m * n * (m + n)) + 15 * ((m + n) * (m + n)) := by
+  rcases Nat.eq_zero_or_pos m with hm | hm
+  · subst hm; simp
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn; simp
+  have h1 := lower_bound_square D
+  have h2 := lower_bound_square (other D)
+  rw [← sb_eq, ← sa_eq, crossings_other] at h2
+  have hm' : (0 : Int) < m := by omega
+  have hn' : (0 : Int) < n := by omega
+  have k1 := tangent (s := m + n) hn' h1
+  have e0 : 4 * (crossings D : Int) + (sb D + sa D - n * m) = 4 * (crossings D : Int) + (sa D + sb D - m * n) := by rw [Int.add_comm (sb D), Int.mul_comm (n : Int)]
+  rw [e0] at h2
+  have k2 := tangent (s := m + n) hm' h2
+  have key : (m : Int) * m * (n * n) + 9 * (m * n) ≤ 36 * crossings D + 3 * (m * n * (m + n)) + 15 * ((m + n) * (m + n)) := by
+    generalize sa D = u at *
+    generalize sb D = v at *
+    generalize (crossings D : Int) = w at *
+    generalize (m : Int) = a at *
+    generalize (n : Int) = b at *
+    have hs : 0 < a + b := by omega
+    apply Int.le_of_mul_le_mul_left _ hs
+    have e1 : (a + b) * (a * a * (b * b) + 9 * (a * b)) = a * a * (b * (b * b)) + b * b * (a * (a * a)) + 9 * ((a + b) * (a * b)) := by grind
+    have e2 : (a + b) * (36 * w + 3 * (a * b * (a + b)) + 15 * ((a + b) * (a + b))) = 36 * ((a + b) * w) + 3 * ((a + b) * (a * (b * b) + b * (a * a))) + 15 * ((a + b) * (a + b) * b + (a + b) * (a + b) * a) := by grind
+    have e3 : b * (4 * w + (u + v - a * b)) + a * (4 * w + (u + v - a * b)) = 4 * ((a + b) * w) + ((a + b) * u + (a + b) * v) - (a + b) * (a * b) := by grind
+    have e4 : (a + b) * (3 * u - a * (b * b)) + (a + b) * (3 * v - b * (a * a)) = 3 * ((a + b) * u + (a + b) * v) - (a + b) * (a * (b * b) + b * (a * a)) := by grind
+    rw [e1, e2]
     omega
-  have g2 : (0 : Int) ≤ 2 * cQ * n - cA := by
-    have : (cA : Int) ≤ 2 * cQ * n := by exact_mod_cast h2
-    omega
-  have k1 := Int.mul_nonneg g1 (Int.sub_nonneg_of_le a1)
-  have k2 := Int.mul_nonneg g2 (Int.sub_nonneg_of_le b1)
-  generalize sa D = u at *
-  generalize sb D = v at *
-  generalize (crossings D : Int) = w at *
-  generalize (cA : Int) = A at *
-  generalize (cB : Int) = B at *
-  generalize (cP : Int) = P at *
-  generalize (cQ : Int) = Q at *
-  generalize (m : Int) = a at *
-  generalize (n : Int) = b at *
-  have e1 : (2 * P * a - A) * (3 * u - a * (b * b)) = 6 * (P * (a * u)) - 2 * (P * (a * a * (b * b))) - 3 * (A * u) + A * (a * (b * b)) := by grind
-  have e2 : (2 * Q * b - A) * (3 * v - a * a * b) = 6 * (Q * (b * v)) - 2 * (Q * (a * a * (b * b))) - 3 * (A * v) + A * (a * a * b) := by grind
-  have e3 : (6 * B + 2 * P + 2 * Q) * (a * a * (b * b)) = 3 * (2 * B * (a * a * (b * b))) + 2 * (P * (a * a * (b * b))) + 2 * (Q * (a * a * (b * b))) := by grind
-  have e4 : A * (12 * w + a * b * (a + b)) = 3 * (A * (4 * w)) + A * (a * (b * b)) + A * (a * a * b) := by grind
-  have e5 : A * (4 * w + (u + v - a * b)) = A * (4 * w) + A * u + A * v - A * (a * b) := by grind
-  rw [e1] at k1
-  rw [e2] at k2
-  rw [e5] at h
-  rw [e3, e4]
-  omega
-/-- `0.0275 m² n² - m n (m + n) / 4 + m n / 4 ≤ c` for all `m` and `n` -/
-theorem lower_bound : 11 * (m * m * (n * n)) + 100 * (m * n) ≤ 400 * crossings D + 100 * (m * n * (m + n)) := by
-  have h := lower_bound_all D
-  have e1 : (6 * (cB : Int) + 2 * cP + 2 * cQ) = 33000000 := by decide
-  have e2 : (cA : Int) = 100000000 := by decide
-  have hX : (m : Int) * m * (n * n) = ((m * m * (n * n) : Nat) : Int) := by simp only [Int.natCast_mul]
-  have hY : (m : Int) * n * (m + n) = ((m * n * (m + n) : Nat) : Int) := by simp only [Int.natCast_mul, Int.natCast_add]
-  have hZ : (m : Int) * n = ((m * n : Nat) : Int) := (Int.natCast_mul m n).symm
-  rw [e1, e2, hX, hY, hZ] at h
-  generalize m * m * (n * n) = u at *
-  generalize m * n * (m + n) = w at *
-  generalize m * n = z at *
-  omega
-/-- `0.0275 m² n² - m n (m + n) / 12 + m n / 4 ≤ c` for `m, n ≥ 100` -/
-theorem lower_bound_100 (hm : 100 ≤ m) (hn : 100 ≤ n) : 33 * (m * m * (n * n)) + 300 * (m * n) ≤ 1200 * crossings D + 100 * (m * n * (m + n)) := by
-  have p1 : cA ≤ 2 * cP * 100 := by decide
-  have p2 : cA ≤ 2 * cQ * 100 := by decide
-  have h := lower_bound_large D (Nat.le_trans p1 (Nat.mul_le_mul_left _ hm)) (Nat.le_trans p2 (Nat.mul_le_mul_left _ hn))
-  have e1 : (6 * (cB : Int) + 2 * cP + 2 * cQ) = 33000000 := by decide
-  have e2 : (cA : Int) = 100000000 := by decide
-  have hX : (m : Int) * m * (n * n) = ((m * m * (n * n) : Nat) : Int) := by simp only [Int.natCast_mul]
-  have hY : (m : Int) * n * (m + n) = ((m * n * (m + n) : Nat) : Int) := by simp only [Int.natCast_mul, Int.natCast_add]
-  have hZ : (m : Int) * n = ((m * n : Nat) : Int) := (Int.natCast_mul m n).symm
-  rw [e1, e2, hX, hY, hZ] at h
-  generalize m * m * (n * n) = u at *
-  generalize m * n * (m + n) = w at *
-  generalize m * n = z at *
-  omega
+  exact_mod_cast key
 end
 end BookCrossing.Flag

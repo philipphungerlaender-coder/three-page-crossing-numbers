@@ -21,7 +21,7 @@ theorem PS_down8 {F : (Nat → Nat) → Int} (hF : ∀ f f' : Nat → Nat, (∀ 
     rw [blt_true.2 hi] at this
     exact elt_mem.1 this, hi⟩
 section
-variable {T : List (List Nat)} (hT : T.length ≤ 128) (g g' : Nat)
+variable {T : List (List Nat)} (hT : T.length ≤ 1024) (g g' : Nat)
 include hT
 theorem gram4_run {es : List Nat} {S : List Step} (hS : okSched 8 es S = true) (he : ∀ j, elt j (down 8) = elt j es) {q : Nat → Nat} (hq : ∀ a, a < 3 → q a < 3) :
     ((run S q zero (gram4 T g g') : Nat) : Int) = PS (down 8) (fun f => sq4 T q g (f (es.getD 7 0)) (f (es.getD 6 0)) (f (es.getD 5 0)) (f (es.getD 4 0))
@@ -92,7 +92,7 @@ theorem gap33_lt (o : Bool) (r0 r1 r2 a b : Nat) : gap33 o r0 r1 r2 a b < 12 := 
 theorem rn_self (a b : Nat) : rn a b a = 0 := by unfold rn; rw [Nat.beq_refl]; rfl
 theorem rn_snd {a b : Nat} (h : b ≠ a) : rn a b b = 1 := by unfold rn; rw [beq_ne h, Nat.beq_refl]; rfl
 
-theorem M3_eq (v : Nat → Nat) (hv : ∀ e, v e < 3) (T : List (List (List Nat))) (hT : ∀ i, (gl [] T i).length ≤ 128) (S : List Step) (r0 r1 r2 u z u' z' e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 : Nat)
+theorem M3_eq (v : Nat → Nat) (hv : ∀ e, v e < 3) (T : List (List (List Nat))) (hT : ∀ i, (gl [] T i).length ≤ 1024) (S : List Step) (r0 r1 r2 u z u' z' e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 : Nat)
     (hS : okSched 8 [e11, e10, e9, e8, e7, e6, e5, e4] S = true) (hp : (down 12).Perm [e2, e3, e0, e1, e4, e5, e6, e7, e8, e9, e10, e11])
     (hr : cy false r0 r1 r2 = true → gap33 true r0 r2 r1 u z = rfl12 (gap33 false r0 r1 r2 u z) ∧ gap33 true r0 r2 r1 u' z' = rfl12 (gap33 false r0 r1 r2 u' z')) :
     ((M3 S (tab (symA (gl [] T 0)) gap_12) (tab (symB (gl [] T 1)) gap_12) r0 r1 r2 u z u' z' e0 e1 e2 e3 v : Nat) : Int) =

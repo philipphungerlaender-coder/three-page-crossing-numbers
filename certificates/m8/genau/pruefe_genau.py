@@ -1,14 +1,11 @@
-"""Second check of the finite computations behind the exact value of nu_3(K_{8,n}) for large n, without Lean (NumPy, exact integers, about ten seconds).
+"""Second check of the finite computations behind the exact value of nu_3(K_{8,n}) for n >= 198, without Lean (NumPy, exact integers, about ten seconds).
 
-Reads K8/Data.lean, K8/Short.lean, K8/Exact/Data.lean and K8/Exact/Forms*.lean and tests:
-  1. slack(s, t) = M W(s, t) (3 C(s, t) - 7) - squares is positive for s = t, except for the 72 images of the twelve page functions `reps` under permutations of the pages;
-     at these the weight is 2^32 and all functions of second order are 0
-  2. every type that has slack 0 with one of the twelve types is in the list F (249 types)
-  3. a map from F to 145 types that never increases the number of crossings
-  4. three products X x Y x Z of types whose crossings with every type add up to at least 7
-  5. 27 quadratic forms for the lists that contain no type of one factor of every product
-  6. the least costs of 4, 5, 6, 7 and 8 types (all multisets of small cost, level by level, duplicates are removed)
-Crossings are computed from the positions of the vertices on the line.
+Reads K8/Short.lean, K8/Exact/Data.lean and K8/Exact/Forms*.lean and tests:
+  1. a map from the list F of 249 types to 145 types that never increases the number of crossings
+  2. three products X x Y x Z of types whose crossings with every type add up to at least 7
+  3. 27 quadratic forms for the lists that contain no type of one factor of every product
+  4. the least costs of 4, 5, 6, 7 and 8 types (all multisets of small cost, level by level, duplicates are removed)
+Crossings are computed from the positions of the vertices on the line. The other parts of the proof are tested by ../pruefe_k8.py.
 Call: python3 pruefe_genau.py [directory BookCrossing/K8]"""
 import itertools, os, re, sys, time
 import numpy as np
@@ -30,67 +27,12 @@ def fields(x, v, n):
     return [(int.from_bytes(b[(v * i) // 8:(v * i) // 8 + 8 + v // 8], "little") >> ((v * i) % 8)) & ((1 << v) - 1) for i in range(n)]
 
 
-# ---------------------------------------------------------------- the certificate with weights
-text = read("Data.lean")
-k, _, M, a, l, wm = map(int, re.search(r"def Q8 : WC := ⟨(\d+), (\d+), rT, rS, (\d+), (\d+), (\d+), (\d+), wt, gs⟩", text).groups())
-m = k + 4; N2, N3 = 2 ** m, 3 ** m
-assert (m, a, l) == (8, 3, 7)
-def functions(name):
-    out = []
-    for line in re.search(r"def " + name + r" : List CFn := \[\n(.*?)\]\n(?=noncomputable|def|end|/--)", text, re.S).group(1).split("\n"):
-        if line.strip():
-            e, o, v = map(int, re.match(r"\s*⟨(\d+), (\d+), tab (\d+) \[", line).groups())
-            out.append((e, o, np.array([fields(int(x, 16), v, N2) for x in re.findall(r"0x[0-9a-f]+", line)], dtype=np.int64)))
-    return out
+m = 8
 F3 = np.array([f[::-1] for f in itertools.product(range(3), repeat=m)], dtype=np.int64)
-SETS = [((F3 == p) << np.arange(m)).sum(1) for p in range(3)]
-MEMBER = (np.arange(N2)[:, None] >> np.arange(m)) & 1
-v, _, x = re.search(r"def wt : Nat := wide3 (\d+) (\d+) 8 0 (0x[0-9a-f]+)", text).groups(); w = np.array(fields(int(x, 16), int(v), N3), dtype=np.int64)
-block = re.search(r"def gs : List \(Nat × Nat\) := \[\n(.*?)\]\n(?=noncomputable|def|end|/--)", text, re.S).group(1)
-g = np.array([np.array(fields(int(x, 16), int(v), N3), dtype=np.int64) - int(o) for o, v, x in re.findall(r"\((\d+), wide3 (\d+) \d+ 8 0 (0x[0-9a-f]+)\)", block)])
 def alternate(x, y, u, v): return (min(x, y) < u < max(x, y)) != (min(x, y) < v < max(x, y))
-def cross(g, h, shift):
-    pos = [10 * i for i in range(m)]; b, d = 10 * g - 5, 10 * h - 5 + shift
-    return np.array([[(g + i - h - j) % m != 0 and alternate(b, pos[(g + i) % m], d, pos[(h + j) % m]) for j in range(m)] for i in range(m)], dtype=np.int64)
-def crossings(h, rows, cols):
-    """C(s, t) for the types s = (0, F3[rows]) and t = (h, F3[cols])"""
-    def total(x): table = MEMBER @ x @ MEMBER.T; return sum(table[SETS[p][rows]][:, SETS[p][cols]] for p in range(3))
-    return total(cross(0, h, 0)) if h else np.minimum(total(cross(0, 0, 1)), total(cross(0, 0, -1)))
-FUN = {name: functions(name) for name in ("rT", "rS")}
-def squares(h, rows, cols):
-    """sum of squares at the types (0, F3[rows]) and (h, F3[cols])"""
-    P = np.zeros((len(rows), len(cols)), dtype=np.int64)
-    for name, L in FUN.items():
-        for e, o, t in L:
-            for r in range(m):
-                x = [t[r][SETS[p][rows]] for p in range(3)]; y = [t[(r + h) % m][SETS[p][cols]] for p in range(3)]
-                if name == "rT": P += e * np.outer(x[0] + x[1] + x[2] - 3 * o, y[0] + y[1] + y[2] - 3 * o)
-                else:
-                    for p, q in ((0, 1), (0, 2), (1, 2)): P += e * np.outer(x[p] - x[q], y[p] - y[q])
-    return P
-def slack(h, rows, cols): return M * (w[rows][:, None] + w[cols][None] - g[:, rows].T @ g[:, cols]) * (a * crossings(h, rows, cols) - l) - squares(h, rows, cols)
-
 short = read("Short.lean")
-reps = [(int(x), int(y)) for x, y in re.findall(r"\((\d+), (\d+)\)", short[short.index("def reps"):short.index("def F")])]
 F = [(int(d), int(c)) for d, c in re.findall(r"⟨(\d+), (\d+), \[\]⟩", short[short.index("def F"):])]
-code = {tuple(f): i for i, f in enumerate(F3.tolist())}
-optimal = sorted({code[tuple(p[x] for x in F3[c])] for c, _ in reps for p in itertools.permutations(range(3))})
-report(f"{len(reps)} page functions with {len(optimal)} images, weight 2^32, functions of second order 0", len(reps) == 12 and len(optimal) == 72 and (w[optimal] == 2 ** 32).all() and (g[:, optimal] == 0).all())
-# slack of every type with itself (the gap does not matter)
-own = np.zeros(N3, dtype=np.int64)
-for name, L in FUN.items():
-    for e, o, t in L:
-        for r in range(m):
-            x = [t[r][SETS[p]] for p in range(3)]; own += e * ((x[0] + x[1] + x[2] - 3 * o) ** 2 if name == "rT" else (x[0] - x[1]) ** 2 + (x[0] - x[2]) ** 2 + (x[1] - x[2]) ** 2)
-T1 = MEMBER @ cross(0, 0, 1) @ MEMBER.T; Cself = sum(T1[SETS[p], SETS[p]] for p in range(3)); own = M * (2 * w - (g * g).sum(0)) * (a * Cself - l) - own
-rest = np.setdiff1d(np.arange(N3), optimal)
-report(f"slack of the other {len(rest)} page functions with themselves at least {own[rest].min()}", own[rest].min() > 0)
-FS, found, least = set(F), set(), None
-rows = np.array([c for c, _ in reps])
-for h in range(m):
-    d = slack(h, rows, np.arange(N3)); least = int(d.min()) if least is None else min(least, int(d.min()))
-    for i, j in zip(*np.nonzero(d <= 0)): found.add(((h + reps[i][1]) % m, int(j)))
-report(f"types with slack 0 to one of the twelve types: {len(found)}, all in the list F ({len(F)} types); least slack {least}", found <= FS and least == 0)
+report(f"the list F contains {len(F)} types", len(F) == len(set(F)) == 249)
 
 # ---------------------------------------------------------------- the short list
 def cost(s, t):
