@@ -13,6 +13,12 @@ The 3-page crossing number ν₃(G) is the least number of crossings in a drawin
 
 So ν₃(K_{m,n})/(m²n²) converges to **1/36** for m, n → ∞. A drawing in which every vertex has the same number of edges on each of the three pages has at least U(m,n) crossings.
 
+**For which m and n is the drawing optimal?** There is a number N such that for all m, n ≥ N
+
+> ν₃(K_{m,n}) = U(m,n) if and only if neither m nor n leaves the remainder 1 modulo 3, or exactly one of them leaves the remainder 1 and the other one is divisible by 3 and smaller.
+
+The proof gives no useful value of N.
+
 **K_{6,n}:** ν₃(K_{6,n}) = 3⌊(n − 1)(n − 2)/6⌋ − e(n) with e(n) = 2 for n = 10, 11, e(n) = 1 for n = 4, …, 9, 13, 14, 16, 17, and e(n) = 0 for all other n. So the value is known for every n.
 
 **K_{9,n}:** ν₃(K_{9,n}) = 9⌊(n − 1)(n − 2)/6⌋ for all n ≥ 1443, and 3/2 · n(n − 3) − 9 ≤ ν₃(K_{9,n}) ≤ 9⌊(n − 1)(n − 2)/6⌋ for all n.
@@ -53,7 +59,7 @@ cd three-page-crossing-numbers
 lake comparator
 ```
 
-`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. On two processor cores, `lake build` takes about 30 minutes and `lake comparator` about 75 minutes, with up to 3.5 GB of memory per process. On a computer with 8 GB of memory, build with at most two processes at a time (`LEAN_NUM_THREADS=2 lake build`). The library does not depend on Mathlib.
+`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. On two processor cores, `lake build` takes about 30 minutes and `lake comparator` about 80 minutes, with up to 3.5 GB of memory per process. On a computer with 8 GB of memory, build with at most two processes at a time (`LEAN_NUM_THREADS=2 lake build`). The library does not depend on Mathlib.
 
 To trust the results, it is enough to read `Challenge.lean`: about 45 lines of definitions, followed by the statements.
 
@@ -68,6 +74,7 @@ To trust the results, it is enough to read `Challenge.lean`: about 45 lines of d
 | `K9.lower_bound_general` | lower bound for all m ≥ 9 |
 | `crossing_number_one_mod_three`, `crossing_number_one_mod_three_lt` | better upper bounds for m = 4, 7, 10, 13, …, for n → ∞ and for finite n |
 | `crossing_number_Kmn`, `limit_Kmn` | bounds for all m and n, and the limit 1/36 for m, n → ∞ |
+| `crossing_number_Kmn_eq_iff` | for all sufficiently large m and n: the crossing number is U(m,n) if and only if the condition above holds |
 | `crossings_balanced` | lower bound U(m,n) for all drawings with the same number of edges on each page at every vertex |
 
 ## How the proof works
@@ -78,14 +85,14 @@ To trust the results, it is enough to read `Challenge.lean`: about 45 lines of d
 4. For m = 6 the kernel searches through all small lists of types with few crossings. Longer lists either contain three types that can be removed, or a small list with fewer crossings than expected, and an induction gives the value for every n. For m = 9 the inequality in step 2 is sharp enough to show that the types of a drawing with few crossings lie close to one of two optimal types if n is large. For the types close to them the kernel searches through all lists of up to 7 types, and an induction with three small sums of squares gives the exact value.
 5. The upper bounds come from explicit drawings: drawings with six types for m = 5 and m = 7, drawings with seven types for m = 8 and with five types for m = 4, 7, 10, 13, …, and the construction of de Klerk, Pasechnik and Salazar otherwise.
 6. The lower bound for all m and n is a flag algebra proof. For fixed vertices of a drawing, squares of sums over all further vertices are combined such that the inequality holds for every drawing of K_{3,4}. The kernel checks all 5 · 3¹² such drawings. Equality holds for the subdrawings of the drawing of de Klerk, Pasechnik and Salazar. Most of the error terms disappear when every vertex is replaced by many copies. A further term measures how far the edges at the vertices are from being distributed evenly among the three pages, and it bounds the remaining error by (m + n)²/2.
+7. The theorem for large m and n is a stability argument. By step 6, almost all subdrawings of K_{3,4} in a drawing with at most U(m,n) crossings satisfy the inequality with equality. Doubling a vertex and a second, small certificate show that almost all of them are subdrawings of the drawing of de Klerk, Pasechnik and Salazar. So the whole drawing is close to it, and an optimal drawing is close to it at every vertex. An inequality for four vertices, which the kernel checks in 65,124 cases, then shows that such a drawing has at least U(m,n) crossings if the condition holds. If it does not hold, the drawings in step 5 have fewer crossings.
 
-`BookCrossing/Num` and `BookCrossing/Check` contain the general part, `BookCrossing/K5` to `K9` the certificates, searches and main theorems for fixed m, `BookCrossing/One` the drawings for m = 4, 7, 10, 13, …, `BookCrossing/Cyclic` the evaluation for m = 8 and m = 9 and the removal of optimal triples for m = 8, `BookCrossing/Finite` the search and the induction for m = 8 and m = 9, and `BookCrossing/Flag` the proof for all m and n. The programs that produced the certificates are in [`certificates/`](certificates/README.md). They are not needed for checking. `certificates/m9/pruefe_exakt.py` and `certificates/m9/pruefe_kurz.py` (K_{9,n}), `certificates/m7/pruefe_k7.py` (K_{7,n}), `certificates/m57/pruefe_werte.py` and `certificates/m57/pruefe_k57.py` (exact values for m = 5 and m = 7), `certificates/m8/pruefe_k8.py` (K_{8,n}) and `certificates/mn/pruefe_mn.py` (all m and n) check the certificates a second time without Lean, and `certificates/m8/genau/pruefe_genau.py` checks the searches and the short list for m = 8. `certificates/one/pruefe_familie.py` counts the crossings of the drawings for m = 8 and m = 4, 7, 10, 13, …
+`BookCrossing/Num` and `BookCrossing/Check` contain the general part, `BookCrossing/K5` to `K9` the certificates, searches and main theorems for fixed m, `BookCrossing/One` the drawings for m = 4, 7, 10, 13, …, `BookCrossing/Cyclic` the evaluation for m = 8 and m = 9 and the removal of optimal triples for m = 8, `BookCrossing/Finite` the search and the induction for m = 8 and m = 9, `BookCrossing/Flag` the proof for all m and n, and `BookCrossing/Stable`, `Near`, `Optimal`, `Any`, `Full` and `Large.lean` the theorem for large m and n. The programs that produced the certificates are in [`certificates/`](certificates/README.md). They are not needed for checking. `certificates/m9/pruefe_exakt.py` and `certificates/m9/pruefe_kurz.py` (K_{9,n}), `certificates/m7/pruefe_k7.py` (K_{7,n}), `certificates/m57/pruefe_werte.py` and `certificates/m57/pruefe_k57.py` (exact values for m = 5 and m = 7), `certificates/m8/pruefe_k8.py` (K_{8,n}) and `certificates/mn/pruefe_mn.py` (all m and n) check the certificates a second time without Lean, and `certificates/m8/genau/pruefe_genau.py` checks the searches and the short list for m = 8. `certificates/stable/pruefe_stable.py` and `certificates/stable/pruefe_lokal.py` check the finite computations for the theorem about large m and n. `certificates/one/pruefe_familie.py` counts the crossings of the drawings for m = 8 and m = 4, 7, 10, 13, …
 
 ## Open
 
-- How large is U(m,n) − ν₃(K_{m,n}) for large m and n? Is it 0 for all large m and n that are divisible by 3?
-- Is the construction of de Klerk, Pasechnik and Salazar optimal for every m divisible by 3 and all large n?
-- Is it asymptotically optimal for n → ∞ and every fixed m ≥ 6 with m ≢ 1 (mod 3)?
+- What is ν₃(K_{m,n}) for large m and n if it is not U(m,n)? If the larger number is at most twice the smaller one, it seems to be the least value of formula (4) of the paper. A local search confirms this in all cases that we tested (`certificates/stable/search`).
+- For all but finitely many m that are divisible by 3, the construction of de Klerk, Pasechnik and Salazar is optimal for all large n. For all but finitely many m that do not leave the remainder 1 modulo 3, it is asymptotically optimal for n → ∞. Which m are exceptions?
 
 ## Citation
 

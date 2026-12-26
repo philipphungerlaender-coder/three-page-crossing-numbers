@@ -1,6 +1,6 @@
 # Certificates of the formal proof
 
-These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data.lean`, `K9/Data.lean`, `K9/Exact/` and `Flag/Data.lean`, and the lists in `K6/Exact/`, `K5/Core.lean` and `K7/Core.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 9, Clarabel are needed.
+These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data.lean`, `K9/Data.lean`, `K9/Exact/`, `Flag/Data.lean` and `Stable/SmallData.lean`, and the lists in `K6/Exact/`, `K5/Core.lean`, `K7/Core.lean` and `Stable/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 9, Clarabel are needed.
 
 A new run gives slightly different functions, and the parameters below are typical values. The rounding steps are deterministic.
 
@@ -111,3 +111,7 @@ The better drawings for these m do not need a certificate. `pruefe_familie.py` c
 The programs are in `mn/programme`. The steps are described in [`mn/README.md`](mn/README.md).
 
 `mn/pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bound (less than half a minute, only NumPy).
+
+## Large m and n (directory `stable`)
+
+The independent checks (`pruefe_stable.py`, `pruefe_lokal.py`, `pruefe_stern.py`, `pruefe_rest.py`) and the programs that write the data in `BookCrossing/Stable` are described in [`stable/README.md`](stable/README.md).

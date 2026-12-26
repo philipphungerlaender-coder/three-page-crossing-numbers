@@ -21,6 +21,7 @@
     "BookCrossing.crossing_number_one_mod_three",
     "BookCrossing.crossing_number_one_mod_three_lt",
     "BookCrossing.crossing_number_Kmn",
+    "BookCrossing.crossing_number_Kmn_eq_iff",
     "BookCrossing.limit_Kmn",
     "BookCrossing.crossings_balanced",
     "BookCrossing.exists_crossing_number",
