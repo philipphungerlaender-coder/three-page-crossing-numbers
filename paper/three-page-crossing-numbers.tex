@@ -24,12 +24,12 @@
 \normalsize \texttt{philipp.hungerlaender@aau.at}\\[4pt]
 \normalsize Anexia Holding GmbH, Klagenfurt, Austria\\
 \normalsize \texttt{phungerlaender@anexia.com}}
-\date{Version 9, 26 December 2026}
+\date{Version 10, 26 December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent The $k$-page crossing number $\nu_k(G)$ is the minimum number of crossings in a drawing of $G$ with all vertices on a line and every edge in one of $k$ half-planes bounded by it. De Klerk, Pasechnik and Salazar gave a drawing of $K_{m,n}$ on three pages with $U(m,n)=\bigl\lfloor\frac{(m-1)(m-2)}6\bigr\rfloor\bigl\lfloor\frac{(n-1)(n-2)}6\bigr\rfloor$ crossings. We prove that for all sufficiently large $m$ and $n$ this drawing is optimal if and only if neither $m$ nor $n$ is congruent to $1$ modulo~$3$, or exactly one of them is congruent to $1$ and the other one is divisible by $3$ and smaller. For all $m$ and $n$ it is optimal up to at most $\frac12(m+n)^2$ crossings. In particular, $\nu_3(K_{m,n})/(m^2n^2)$ converges to $\frac1{36}$ for $m,n\to\infty$. We also determine $\nu_3(K_{m,n})$ for all $m\le9$ and all sufficiently large $n$. The drawing is optimal for $m=6$ and all $n\ge18$ and for $m=9$ and all $n\ge1443$. For $m=8$ and all $n\ge198$ the minimum is $U(8,n)$ minus $1$, $3$ or $2$ for $n\equiv0,1,2\pmod3$. For $m=5$ and $m=7$ the drawing is not even asymptotically optimal for $n\to\infty$: $\nu_3(K_{m,n})/n^2$ converges to $71/228$ and to $1581/1964$, and for all large $n$ the minimum is given by explicit formulas. We also give better drawings for every $m\equiv1\pmod3$ with $m\ge4$. The lower bounds are computer-assisted. We use exhaustive searches, semidefinite programming and, for general $m$ and $n$, flag algebras. The main results (Theorems~\ref{all} to~\ref{one} and Corollary~\ref{cor}) are proved formally in Lean~4.
+\noindent The $k$-page crossing number $\nu_k(G)$ is the minimum number of crossings in a drawing of $G$ with all vertices on a line and every edge in one of $k$ half-planes bounded by it. De Klerk, Pasechnik and Salazar gave a drawing of $K_{m,n}$ on three pages with $U(m,n)=\bigl\lfloor\frac{(m-1)(m-2)}6\bigr\rfloor\bigl\lfloor\frac{(n-1)(n-2)}6\bigr\rfloor$ crossings. We prove that for all sufficiently large $m$ and $n$ this drawing is optimal if and only if neither $m$ nor $n$ is congruent to $1$ modulo~$3$, or exactly one of them is congruent to $1$ and the other one is divisible by $3$ and smaller. We also determine the exact value of $\nu_3(K_{m,n})$ for all large $m\le n$. Only if $m\equiv1\pmod3$ we need a condition on the ratio, namely $n\le(2-\varepsilon)m$, or $n\le(3-\varepsilon)m$ if $n$ is divisible by~$3$, and up to $\varepsilon$ this condition is best possible for our formula. For all $m$ and $n$ the drawing is optimal up to at most $\frac12(m+n)^2$ crossings, so $\nu_3(K_{m,n})/(m^2n^2)$ converges to $\frac1{36}$ for $m,n\to\infty$. Moreover, we determine $\nu_3(K_{m,n})$ for all $m\le9$ and all sufficiently large $n$. The drawing is optimal for $m=6$ and all $n\ge18$ and for $m=9$ and all $n\ge1443$. For $m=8$ and all $n\ge198$ the minimum is $U(8,n)$ minus $1$, $3$ or $2$ for $n\equiv0,1,2\pmod3$. For $m=5$ and $m=7$ the drawing is not even asymptotically optimal for $n\to\infty$: $\nu_3(K_{m,n})/n^2$ converges to $71/228$ and to $1581/1964$, and for all large $n$ the minimum is given by explicit formulas. For fixed $m\equiv1\pmod3$ with $m\ge4$ we also give drawings that are better by a constant factor. The lower bounds are computer-assisted. We use exhaustive searches, semidefinite programming and, for general $m$ and $n$, flag algebras. The main results (Theorems~\ref{all} to~\ref{one} and Corollary~\ref{cor}) are proved formally in Lean~4.
 \end{abstract}
 
 \section{Results}
@@ -43,7 +43,7 @@ For this drawing, both parts are divided into three classes of almost equal size
 
 For complete bipartite graphs and $k\ge3$, the survey~\cite{Sch} (edition of July 2026) lists no other results in its entry on book crossing numbers. In~\cite[Theorem~15]{H} we prove a lower bound for every $k\ge2$, which for $k=3$ and large $m$ and $n$ is weaker than Theorem~\ref{all} below. We are not aware of any further results.
 
-Our first theorem shows that the drawing in~\cite{KPS} is always optimal up to at most $\frac12(m+n)^2$ crossings, and it determines for which large $m$ and $n$ the drawing is optimal.
+Our first theorem shows that the drawing in~\cite{KPS} is always optimal up to at most $\frac12(m+n)^2$ crossings, and it determines for which large $m$ and $n$ the drawing is optimal. The second theorem gives the exact value of $\nu_3(K_{m,n})$ for large $m$ and~$n$.
 
 \begin{theorem}\label{all}
 \begin{enumerate}\setlength{\itemsep}{2pt}
@@ -52,9 +52,32 @@ Our first theorem shows that the drawing in~\cite{KPS} is always optimal up to a
 \item[\textup{(c)}] There is a number $N$ such that for all $m,n\ge N$ we have $\nu_3(K_{m,n})=U(m,n)$ if and only if neither $m$ nor $n$ is congruent to $1$ modulo~$3$, or exactly one of them is congruent to $1$ and the other one is divisible by $3$ and smaller.
 \end{enumerate}
 \end{theorem}
-Since $U(m,n)$ is about $\frac1{36}m^2n^2$, the error $\frac12(m+n)^2$ is small if both $m$ and $n$ are large. If $m$ and $n$ are divisible by $3$, the drawing in~\cite{KPS} has the property in~(b), so it is optimal among all drawings with this property. Part~(c) is about all drawings. Our proof gives no useful value of~$N$. For small $m$ and $n$ the drawing in~\cite{KPS} may fail to be optimal even if the condition in~(c) holds, for example for $m=n=6$ (see Theorem~\ref{exact}(a) and Figure~\ref{fig}). If the condition does not hold, then there are better drawings for all $m,n\ge4$, see Theorem~\ref{one}(b). Part~(a) also says that $\nu_3(K_{m,n})\big/\bigl[\binom m2\binom n2\bigr]$ converges to $\frac19$. This quotient does not decrease when $m$ or $n$ grows, as one sees by averaging over the subgraphs $K_{m-1,n}$ and $K_{m,n-1}$. The lower bounds for this limit that are given in other papers or follow from them are much smaller. Three pages can be drawn in two planes, so lower bounds for drawings in two planes apply. The bound of Shahrokhi, S\'ykora, Sz\'ekely and Vr\v{t}o~\cite{SSSV} gives $\frac1{75}\approx0.0133$ in this way, as noted in \cite[Sections~1.3 and~8]{KPS}, and the bound of Büngener and Pfister \cite[Theorem~20]{BP} gives $\frac4{204}\approx0.0196$. The value of $\nu_3(K_{4,n})$ in~\cite{KPS} gives $\frac1{24}\approx0.0417$ by averaging, and the bound in~\cite{H} gives $\frac{11}{162}\approx0.0679$.
+Since $U(m,n)$ is about $\frac1{36}m^2n^2$, the error $\frac12(m+n)^2$ is small if both $m$ and $n$ are large. If $m$ and $n$ are divisible by $3$, the drawing in~\cite{KPS} has the property in~(b), so it is optimal among all drawings with this property. Part~(c) is about all drawings. Our proof gives no useful value of~$N$. For small $m$ and $n$ the drawing in~\cite{KPS} may fail to be optimal even if the condition in~(c) holds, for example for $m=n=6$ (see Theorem~\ref{exact}(a) and Figure~\ref{fig}). If the condition does not hold, then there are better drawings for all $m,n\ge4$, see Theorem~\ref{values}(a). Part~(a) also says that $\nu_3(K_{m,n})\big/\bigl[\binom m2\binom n2\bigr]$ converges to $\frac19$. This quotient does not decrease when $m$ or $n$ grows, as one sees by averaging over the subgraphs $K_{m-1,n}$ and $K_{m,n-1}$. The lower bounds for this limit that are given in other papers or follow from them are much smaller. Three pages can be drawn in two planes, so lower bounds for drawings in two planes apply. The bound of Shahrokhi, S\'ykora, Sz\'ekely and Vr\v{t}o~\cite{SSSV} gives $\frac1{75}\approx0.0133$ in this way, as noted in \cite[Sections~1.3 and~8]{KPS}, and the bound of Büngener and Pfister \cite[Theorem~20]{BP} gives $\frac4{204}\approx0.0196$. The value of $\nu_3(K_{4,n})$ in~\cite{KPS} gives $\frac1{24}\approx0.0417$ by averaging, and the bound in~\cite{H} gives $\frac{11}{162}\approx0.0679$.
 
-For fixed $m$ the situation is different. The next two theorems determine $\nu_3(K_{m,n})$ for $5\le m\le9$ and all large $n$. For $m=6$ and $m=9$ the drawing in~\cite{KPS} is optimal, for $m=8$ it is almost optimal, and for $m=5$ and $m=7$ it is not even asymptotically optimal.
+To state the exact value, we put for $4\le m\le n$
+\[
+g(m,n)=\begin{cases}
+\max\bigl(\lfloor\frac n3\rfloor,\;2\lfloor\frac n3\rfloor-\lfloor\frac m3\rfloor-1\bigr)&\text{if }m\equiv1,\ n\equiv1\pmod3,\\
+2\lfloor\frac n3\rfloor-1&\text{if }m\equiv1,\ n\equiv2\pmod3,\\
+2\lfloor\frac n3\rfloor-2\lfloor\frac m3\rfloor-1&\text{if }m\equiv1,\ n\equiv0\pmod3,\\
+2\lfloor\frac m3\rfloor-1&\text{if }m\equiv2,\ n\equiv1\pmod3,\\
+0&\text{otherwise.}
+\end{cases}
+\]
+
+\begin{theorem}\label{values}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item[\textup{(a)}] For all $4\le m\le n$ we have $\nu_3(K_{m,n})\le U(m,n)-g(m,n)$.
+\item[\textup{(b)}] For every $\varepsilon>0$ there is a number $N$ such that $\nu_3(K_{m,n})=U(m,n)-g(m,n)$ for all $m,n$ with $N\le m\le n$ that satisfy at least one of the conditions $m\not\equiv1\pmod3$, or $n\le(2-\varepsilon)m$, or $n\equiv0\pmod3$ and $n\le(3-\varepsilon)m$.
+\end{enumerate}
+\end{theorem}
+Because of $\nu_3(K_{m,n})=\nu_3(K_{n,m})$ the assumption $m\le n$ is no restriction. If $m\not\equiv1\pmod3$, there is no condition on $n/m$. So for every sufficiently large $m\not\equiv1\pmod3$ we know $\nu_3(K_{m,n})$ for all $n\ge m$, and the drawing in~\cite{KPS} is asymptotically optimal for $n\to\infty$. For $m\equiv1\pmod3$ the factors $2$ and $3$ are best possible. Let $m=3a+1$ and $b=\lfloor\frac n3\rfloor$. Then the multiplicities
+\[
+(b,b-1,1,2,b-2),\quad(b,b-1,2,1,b-1)\quad\text{and}\quad(b,b-1,2,2,b-1)
+\]
+in~\eqref{five} for $n=3b$, $3b+1$ and $3b+2$ give drawings with $U(m,n)$ minus $3b-5a-2$, $3b-3a-2$ and $4b-4a-4$ crossings. This is less than $U(m,n)-g(m,n)$ for $n\ge3m+3$, $n\ge2m+5$ and $n\ge2m+6$, respectively.
+
+Theorems~\ref{all}(c) and~\ref{values}(b) say nothing about a given small number~$m$. The next two theorems determine $\nu_3(K_{m,n})$ for $5\le m\le9$ and all large $n$. For $m=6$ and $m=9$ the drawing in~\cite{KPS} is optimal, for $m=8$ it is almost optimal, and for $m=5$ and $m=7$ it is not even asymptotically optimal.
 
 \begin{theorem}\label{exact}
 \begin{enumerate}\setlength{\itemsep}{2pt}
@@ -95,25 +118,14 @@ In particular, $\nu_3(K_{5,n})/n^2$ converges to $\frac{71}{228}\approx0.3114$ a
 De Klerk, Pasechnik and Salazar~\cite{KPS} determined $\nu_3(K_{4,n})$ for all $n$, and $K_{3,n}$ can be drawn without crossings. So $\nu_3(K_{m,n})$ is now known for all $m\le9$ and all large $n$. For $m\equiv1\pmod3$ the general drawing in~\cite{KPS} can always be improved.
 
 \begin{theorem}\label{one}
-Let $m=3a+1$ with $a\ge1$.
-\begin{enumerate}\setlength{\itemsep}{2pt}
-\item[\textup{(a)}] Put $D=3a^3-\frac12(5a^2-7a)-2$. Then for all $n$
+Let $m=3a+1$ with $a\ge1$, and put $D=3a^3-\frac12(5a^2-7a)-2$. Then for all $n$
 \[
 \nu_3(K_{m,n})\ \le\ \frac{3D}{3D+2}\cdot\frac{a(3a-1)}{12}\,(n+3D+1)^2 .
 \]
-\item[\textup{(b)}] Let $n\ge4$ and $b=\lfloor\frac n3\rfloor$. Then
-\[
-\nu_3(K_{m,n})\ \le\ \begin{cases}
-U(m,n)-b&\text{if }n=3b+1,\\
-U(m,n)-(2b-1)&\text{if }n=3b+2,\\
-U(m,n)-(2b-2a-1)&\text{if }n=3b\text{ and }b>a.
-\end{cases}
-\]
-\end{enumerate}
 \end{theorem}
-Since $U(m,n)$ grows like $\frac{a(3a-1)}{12}n^2$ if $m$ is fixed, part~(a) shows that~\eqref{kps} is not asymptotically optimal for any $m\equiv1\pmod3$ with $m\ge4$. For $m=4$ part~(a) gives the optimal constant $\frac18$. For $m=7$ it gives $\frac{95}{118}\approx0.8051$, which is only slightly larger than the limit in Theorem~\ref{main}(b), and for $m=10$ it gives $\frac{402}{203}\approx1.9803$ instead of~$2$.
+Since $U(m,n)$ grows like $\frac{a(3a-1)}{12}n^2$ if $m$ is fixed, this shows that~\eqref{kps} is not asymptotically optimal for any $m\equiv1\pmod3$ with $m\ge4$. For $m=4$ the theorem gives the optimal constant $\frac18$. For $m=7$ it gives $\frac{95}{118}\approx0.8051$, which is only slightly larger than the limit in Theorem~\ref{main}(b), and for $m=10$ it gives $\frac{402}{203}\approx1.9803$ instead of~$2$.
 
-Part~(b) is about finite $n$. Because $\nu_3(K_{m,n})=\nu_3(K_{n,m})$, it also applies to $m\equiv2\pmod3$: if $m\ge4$ is not divisible by $3$, then~\eqref{kps} is not optimal for any $n\ge4$ with $n\equiv1\pmod3$. So~\eqref{kps} can be optimal for all large $n$ only if $m$ is divisible by $3$ or $m\le2$. By Theorem~\ref{all}(c) this is indeed the case for all large $m$ that are divisible by~$3$. For $m=8$ and $n\equiv1\pmod3$, part~(b) gives the value $U(8,n)-3$, which is optimal for large $n$ by Theorem~\ref{exact}(c).
+For $m\equiv2\pmod3$ the drawing in~\cite{KPS} is not optimal for all large $n$ either: by Theorem~\ref{values}(a) it is not optimal for any $n\ge4$ with $n\equiv1\pmod3$ if $m\ge4$ is not divisible by~$3$. So~\eqref{kps} can be optimal for all large $n$ only if $m$ is divisible by $3$ or $m\le2$. By Theorem~\ref{all}(c) this is indeed the case for all large $m$ that are divisible by~$3$. For $m=8$ and $n\equiv1\pmod3$, Theorem~\ref{values}(a) gives the value $U(8,n)-3$, which is optimal for large $n$ by Theorem~\ref{exact}(c).
 
 For fixed $m$ with $10\le m\le13$ and large $n$, the following bound is better than Theorem~\ref{all}.
 
@@ -395,7 +407,8 @@ This form is positive semidefinite, and again $R(x+w)=R(x)$. We put
 For every $n$ there is a vector $x$ with nonnegative entries, $\sum_ix_i=n$ and $R(x)<1964\,(1+\varepsilon_7(n))$. So the least value of $c(x)$ is $f_7(n)$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{one}]
+\begin{proof}[Proof of Theorem~\ref{values}\textup{(a)} and of Theorem~\ref{one}]
+Let $m=3a+1$ with $a\ge1$.
 Put $c=\frac12a(3a-1)$. Then $U(m,n)=c\,\bigl\lfloor\frac{(n-1)(n-2)}6\bigr\rfloor$. We divide $a_0,\dots,a_{m-1}$ into seven blocks of consecutive vertices and use five types for which all edges to a block lie on the same page. In the following table the first row contains the sizes of the blocks, and a vertical line marks the gap of a type.
 \begin{center}
 \small
@@ -422,13 +435,9 @@ With $y_0=x_0$, $y_1=x_1+x_2$ and $y_2=x_3+x_4$ this is equal to
 \[
 c\sum_{i=0}^2\tbinom{y_i}2-a(x_1x_2+x_3x_4)+(a-1)x_0(x_2+x_3)+x_2x_3 .
 \]
-If the numbers $y_0,y_1,y_2$ differ by at most $1$, the first term is $U(m,n)$. For part~(b) we take
-\[
-(x_0,\dots,x_4)=(b,b,1,0,b),\quad(b,b,1,1,b)\quad\text{and}\quad(b,b-1,1,1,b-1)
-\]
-for $n=3b+1$, $3b+2$ and $3b$. The other terms add up to $-b$, $-(2b-1)$ and $-(2b-2a-1)$.
+If the numbers $y_0,y_1,y_2$ differ by at most $1$, the first term is $U(m,n)$. Let $b=\lfloor\frac n3\rfloor\ge1$. For $n=3b+1$ the choices $(x_0,\dots,x_4)=(b,b,1,0,b)$ and $(b,b,1,1,b-1)$ are possible, and the other terms add up to $-b$ and $-(2b-a-1)$. For $n=3b+2$ we take $(b,b,1,1,b)$, and for $n=3b$ we take $(b,b-1,1,1,b-1)$. Then the other terms add up to $-(2b-1)$ and $-(2b-2a-1)$. This proves Theorem~\ref{values}(a) for $m\equiv1\pmod3$. For $m\equiv2$ and $n\equiv1\pmod3$ we exchange the roles of $m$ and $n$, and otherwise $g(m,n)=0$, so the claim is~\eqref{kps}.
 
-For part~(a) we use the weights $w=(D-2a+2,\,D-c+a,\,c,\,c,\,D-c+a)$. They are positive, and because of $D=(2a+1)c-a^2-2(a-1)^2$ we have $(Cw)_i=cD$ for all $i$ and $\sum_iw_i=3D+2$. By~\eqref{cx} with $W=3D+2$ and $x=\ell w$ there is a drawing of $K_{m,\ell W}$ with at most $\frac12\ell^2w^{\mathsf T}Cw=\frac{cD}{2(3D+2)}(\ell W)^2$ crossings. For given $n$ we take $\ell=\lceil n/W\rceil$ and delete $\ell W-n$ vertices. Since $\ell W\le n+W-1$, the claim follows.
+For Theorem~\ref{one} we use the weights $w=(D-2a+2,\,D-c+a,\,c,\,c,\,D-c+a)$. They are positive, and because of $D=(2a+1)c-a^2-2(a-1)^2$ we have $(Cw)_i=cD$ for all $i$ and $\sum_iw_i=3D+2$. By~\eqref{cx} with $W=3D+2$ and $x=\ell w$ there is a drawing of $K_{m,\ell W}$ with at most $\frac12\ell^2w^{\mathsf T}Cw=\frac{cD}{2(3D+2)}(\ell W)^2$ crossings. For given $n$ we take $\ell=\lceil n/W\rceil$ and delete $\ell W-n$ vertices. Since $\ell W\le n+W-1$, the claim follows.
 \end{proof}
 
 \begin{proof}[Proof of the upper bound in Theorem~\ref{exact}\textup{(c)}]
@@ -905,10 +914,57 @@ c-U(m,n)\ \ge\ \gamma\bigl(a^2Y^2+b^2X^2+LM^2\bigr)-\tfrac1\gamma M(aY+bX)-O\big
 with an absolute constant $\gamma>0$, where $M$ is the number of all edges in $P$. Here the last term in~\eqref{quad} is $0$ if $X=0$ and $d\le1$ or if $Y=0$ and $d'\le1$. By (ii) and the inequality of arithmetic and geometric means the right-hand side is nonnegative if $L$, $K$, $a$ and $b$ are large. In the formal proof we take $L=10^6$.
 
 \begin{proof}[Proof of Theorem~\ref{all}\textup{(c)}]
-By \eqref{kps} an optimal drawing has at most $U(m,n)$ crossings. For large $m$ and $n$ it has a $K$-regular division by Lemma~\ref{frame}, and Lemma~\ref{single} applies. Under the condition in the theorem we have just seen that $c\ge U(m,n)$. Otherwise we have, possibly after exchanging $m$ and $n$, $m\equiv1\pmod3$ and either $n\not\equiv0\pmod3$ or $n>m$, and Theorem~\ref{one} gives $\nu_3(K_{m,n})<U(m,n)$.
+By \eqref{kps} an optimal drawing has at most $U(m,n)$ crossings. For large $m$ and $n$ it has a $K$-regular division by Lemma~\ref{frame}, and Lemma~\ref{single} applies. Under the condition in the theorem we have just seen that $c\ge U(m,n)$. Otherwise we have, possibly after exchanging $m$ and $n$, $m\equiv1\pmod3$ and either $n\not\equiv0\pmod3$ or $n>m$, and Theorem~\ref{values}(a) gives $\nu_3(K_{m,n})<U(m,n)$, because $g$ is positive in all these cases.
 \end{proof}
 
 The optimal drawings are not unique. If $m$ and $n$ are divisible by $3$, then in the drawing of~\cite{KPS} the last vertex of $A_0$ and the first vertex of $A_1$ can exchange the pages of their edges to $B_0$ without changing the number of crossings.
+
+\section{Exact values for large \texorpdfstring{$m$}{m} and \texorpdfstring{$n$}{n}}\label{sec:values}
+In this section we prove Theorem~\ref{values}(b). The upper bound is part~(a). For the lower bound we use the notation of Section~\ref{sec:div}. So let $m=3a-d$ and $n=3b-d'$ be large with $m\le n$ and hence $a\le b$, where $a$ and $b$ are now $\lceil\frac m3\rceil$ and $\lceil\frac n3\rceil$. If $d=2$, we also have $b\le(2-\varepsilon)a$, or $b\le(3-\varepsilon)a$ if $d'=0$, after making $\varepsilon$ a little smaller. Let $P$ again be the set of the wrong edges between opposite classes in a division of an optimal drawing as in Lemma~\ref{single}, where the constant $L$ is large compared with $1/\varepsilon$. The constants in $O(1)$ may depend on $L$. We call an edge $xy\in P$ on page $2i$ with $x\in A_i$ and $y\in B_{i+1}$ a \emph{corner} if $x$ and $y$ are the first vertices of their classes. If it is on page $2i+2$, we call it a corner if $x$ and $y$ are the last vertices of their classes.
+
+\paragraph{There are only few wrong edges.}
+In Section~\ref{sec:div} no edge of $P$ had a negative value~\eqref{value}. Now this is possible. But suppose that no class is larger than $a$ or $b$. Then~\eqref{value} is always at least $-3a$, because $b(1-\alpha_{i+1})$ can only be negative if $d=2$. Moreover, it is at least $\gamma a$ with a constant $\gamma>0$ for all but a bounded number of edges. So as in Section~\ref{sec:div} we get $c\ge U(m,n)+\gamma a|P|-O(a)$. Since $c\le U(m,n)$, the set $P$ has bounded size. A class larger than $a$ or $b$ or an inverted pair would give at least $\gamma a^2$ additional crossings. Hence there are none, and all $\alpha_i$ and $\beta_j$ are in $\{0,1,2\}$.
+
+If $P$ is small, we lose less in the words. Let $x$ be before $x'$ in $A_i$, and put $\lambda^+=\max(\lambda_{x'}-\beta_{i+1},0)$ and $\rho^+=\max(\rho_x-\beta_{i+1},0)$. Then $D_{xx'}\ge z(z+1)$ with $z=\rho_x+\lambda_{x'}-\beta_{i+1}$ gives
+\[
+E_x\lambda_{x'}+E'_{x'}\rho_x\ \le\ \tfrac12D_{xx'}+(E_x+E'_{x'})\beta_{i+1}+\bigl[E_x\lambda^+-\tfrac12\lambda^+(\lambda^++1)\bigr]+\bigl[E'_{x'}\rho^+-\tfrac12\rho^+(\rho^++1)\bigr] .
+\]
+For fixed $x'$ the numbers $E_x$ add up to at most $|P|$. So the first brackets for all $x$ before $x'$ have a sum of at most $0$ if there are at least $|P|$ such vertices $x$, and otherwise a sum of $O(1)$. The same holds for the second brackets and fixed $x$, so all brackets together are $O(1)$. As in Section~\ref{sec:div} it follows that
+\begin{equation}\label{few}
+c\ \ge\ U(m,n)+\sum_{e\in P}V(e)-O(1) .
+\end{equation}
+Here $V(e)$ is the value~\eqref{value} with $l=l'=0$ if $e$ is a corner. For the other edges between the same two classes on the same page, $V(e)$ is larger by at least $(2-O(\frac1L))\min(a,b)-O(1)$.
+
+If $P$ is empty or consists only of corners on the same page, then all $E_x$ and $E'_x$ are at most $1$, and the calculation in Section~\ref{sec:div} gives~\eqref{few} without an error term, except for the last term in~\eqref{quad}. Moreover, the finite check for~\eqref{local} shows that the right-hand side of~\eqref{local} can be increased by $1$ in two cases: if $Q$ contains two disjoint edges of $P$ on the same page whose $a$-vertices are in different classes, and if $Q$ is \emph{free}. By this we mean that $Q$ contains no inverted pair and consists of $x$ before $x'$ in a class $A_i$ and $y$ before $y'$ in a neighbouring class such that the page of the outer edge ($xy'$ for $B_i$, $x'y$ for $B_{i-1}$) is different from the pages of $xy$ and $x'y'$.
+
+\paragraph{At most one vertex is missing in every class.}
+Suppose first that all $\alpha_i$ and $\beta_j$ are at most $1$. If $d=0$ or $d'=0$, then every $V(e)$ is at least $a-1$, so $c\ge U(m,n)$, no matter whether $P$ is empty. If $d=d'=1$, the claim is Theorem~\ref{all}(c). In the other cases all $V(e)$ are nonnegative and $c\ge U(m,n)-O(1)$, whereas $g(m,n)\ge a-1$.
+
+\paragraph{Two vertices are missing in one class.}
+Now let $\alpha_{i+1}=2$ for some $i$, so $\alpha_i=\alpha_{i+2}=0$, and suppose that all $\beta_j$ are at most $1$. In this paragraph we use only $b\le(2-\varepsilon)a$, or $b\le(3-\varepsilon)a$ if $d'=0$, but not $a\le b$. We show that $c\ge U(m,n)-h$ with
+\begin{equation}\label{hbound}
+h=\max(0,2b-2a+1),\quad h=2b-3,\quad h=\max(b-1,2b-a-2)\qquad\text{for }d'=0,1,2 .
+\end{equation}
+For $m\le n$ this is $g(m,n)$. If some $\beta_j$ is $2$ and all $\alpha_i$ are at most $1$, we exchange the roles of $m$ and $n$. Because of $a\le b$ this is always possible, and we get the same bounds with $a$ and $b$ exchanged and $d$ instead of $d'$. They are at most $0$, $2a-3$ and $b-1$, so again at most $g(m,n)$.
+
+Two corners on page $2i$ are \emph{special}: the edge $e=xy$ between the first vertex $x$ of $A_i$ and the first vertex $y$ of $B_{i+1}$, and the edge $e'$ between the last vertices of $A_{i+2}$ and $B_i$. We have
+\[
+V(e)=V(e')=v:=\begin{cases}-(b-1)&\text{if }\beta_{i+2}=1,\\a-b-1&\text{if }\beta_{i+2}=0.\end{cases}
+\]
+All other corners have a value of at least $b-1$. For $d'=0$ we have $v=a-b-1$. So by the condition on $b$ every edge of $P$ except $e$ and $e'$ has $V\ge\eta\min(a,b)$ with a constant $\eta>0$ that depends only on $\varepsilon$. So if $P$ contains such an edge, then \eqref{few} gives $c\ge U(m,n)+\min(0,2v)+\frac\eta2\min(a,b)$. Otherwise we have $c\ge U(m,n)+\min(0,v,2v+1)$. This proves~\eqref{hbound} if $d'\le1$ or $\beta_{i+2}=0$, and also if at most one of the edges $e$ and $e'$ is in $P$.
+
+Now let $d'=2$, $\beta_{i+2}=1$ and $e,e'\in P$. We show that there are at least $\min(a,b)-1$ further crossings. Then $c\ge U(m,n)-(2b-2-\min(a,b))$, and \eqref{hbound} follows. We may assume that $P=\{e,e'\}$, since for other sets $P$ the following arguments have only $O(1)$ exceptions, and we have the additional term $\frac\eta2\min(a,b)$. One of $\beta_i$ and $\beta_{i+1}$ is $1$ and the other one is $0$. If we reverse the order of the vertices, $e$ and $e'$ change their roles. So we may assume $\beta_{i+1}=1$ and $\beta_i=0$. In $V(e)$ we have subtracted $r\beta_{i+1}=a-1$ because of the estimate $\lambda_{x'}\le\frac12D_{xx'}+1$ for the $a-1$ vertices $x'$ after $x$ in $A_i$. Let $\kappa$ be the number of edges from $x$ to $B_i$ on page $2i+2$. Then the letter $2i+2$ occurs at most $b-1-\lambda_{x'}+\kappa$ times in $W_{xx'}$.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item If $\kappa=0$, then $D_{xx'}\ge\lambda_{x'}(\lambda_{x'}+1)$ because of this letter. If $\rho_x\ge1$, then the same is true because of the letter $2i+1$. In both cases $\lambda_{x'}\le\frac12D_{xx'}$ for all $x'$, and we gain $a-1$ crossings.
+\item Otherwise let $y_1\in B_i$ such that $xy_1$ is on page $2i+2$. We gain a crossing for every other vertex $y'$ of $B_i$. If $y'$ is before $y_1$, then the letter $2i+2$ occurs at least $a+1$ times in $W_{y'y_1}$, because $\alpha_{i+2}=0$. If $y'$ is after $y_1$ and $xy'$ is on page $2i+2$, the same holds for $W_{y_1y'}$. In both cases $\frac12D$ is larger by at least $1$ than what we need for $e'$. If $y'$ is after $y_1$ and no edge from $y'$ to $A_i$ is on page $2i+1$, then the letter $2i+1$ occurs at most $a-2$ times in $W_{y_1y'}$, and this contributes at least $1$ to $\frac12D_{y_1y'}$. In the remaining case $xy'$ is on page $2i$ because of $\rho_x=0$, and some $x'y'$ with $x'\in A_i$ is on page $2i+1$. Then $\{x,x',y_1,y'\}$ is free. Since $|B_i|=b$, we gain at least $b-1$ crossings.
+\end{itemize}
+
+\paragraph{Two vertices are missing in a class of each part.}
+Finally let $\alpha_h=2$ and $\beta_k=2$, so $a\le b\le2a$. All $V(e)$ are at least $-3a$, so it suffices to find $\gamma ab$ further crossings with a constant $\gamma>0$. Suppose that there are fewer. Then $D=0$ for almost all pairs of vertices of the same class. For $y$ before $y'$ in $B_h$ the letter $2h$ occurs in $W_{yy'}$ at most $a-2$ times plus the number of wrong edges from $y$ to the right neighbour $A_{h+1}$. So almost every $y\in B_h$ has a wrong edge to $A_{h+1}$. In the same way almost every vertex of $B_{h-1}$ has a wrong edge to the left neighbour $A_{h-1}$, and at least a third of the vertices of $B_{h+1}$ have a wrong edge to $A_{h+1}$, or at least a third have one to $A_{h+2}$. Because of $\beta_k=2$ we get the same statements for $A_k$ and $B_{k-1}$, for $A_{k+1}$ and $B_{k+1}$, and for $A_{k+2}$ and one of its neighbours $B_{k+1}$ and $B_{k+2}$.
+
+It follows that there are two neighbouring classes such that at least a third of the vertices of each of them have a wrong edge to the other one. For $k=h+1$ these are $B_h$ and $A_{h+1}$. For $k=h$ they are $A_{h+2}$ and $B_{h+2}$, or $B_{h+1}$ and one of its neighbours. For $k=h+2$ they are $A_{h+1}$ and $B_h$, or $B_{h+1}$ and one of its neighbours.
+
+Let $A_i$ and $B_i$ be such classes. The case of $B_{i-1}$ and $A_i$ is the same. We leave out the last $a/8$ vertices of $A_i$ and the first $b/8$ vertices of $B_i$. By Lemma~\ref{single} every remaining vertex is in few wrong edges between the two classes. If a wrong edge $xy'$ joins two remaining vertices, then $\{x,x',y,y'\}$ is free for almost all $x'$ after $x$ in $A_i$ and almost all $y$ before $y'$ in $B_i$. Otherwise every wrong edge $xy$ at a remaining vertex $x\in A_i$ ends in a vertex $y$ that we left out, and every wrong edge $x'y'$ at a remaining vertex $y'\in B_i$ ends in a vertex $x'$ that we left out. Then $\{x,x',y,y'\}$ is free because $xy'$ is not wrong. So in both cases we get at least $\gamma ab$ further crossings, and Theorem~\ref{values}(b) is proved.
 
 \section{Verification}
 \subsection{The formal proof}
@@ -968,12 +1024,6 @@ A complete proof of Theorems~\ref{all} to~\ref{one} and Corollary~\ref{cor} in L
 \file{\mbox{\ \ }(h : IsBookCrossingNumber (3 * a + 1) n 3 c) :}\\*
 \file{\mbox{\ \ }4 * (3 * D + 2) * c $\le$ a * (3 * a - 1) * D * ((n + 3 * D + 1) * (n + 3 * D + 1))}
 
-\file{theorem crossing\_number\_one\_mod\_three\_lt (m n c : Nat) (hm : m \% 3 = 1)}\\*
-\file{\mbox{\ \ }(hm4 : 4 $\le$ m) (hn : 4 $\le$ n) (h3 : n \% 3 $\ne$ 0 $\lor$ m < n)}\\*
-\file{\mbox{\ \ }(h : IsBookCrossingNumber m n 3 c) :}\\*
-\file{\mbox{\ \ }c + (if n \% 3 = 1 then n / 3 else if n \% 3 = 2 then 2 * (n / 3) - 1}\\*
-\file{\mbox{\ \ \ \ }else 2 * (n / 3 - m / 3) - 1) $\le$ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)}
-
 \file{theorem crossing\_number\_Kmn (m n c : Nat) (h : IsBookCrossingNumber m n 3 c) :}\\*
 \file{\mbox{\ \ }2 * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) $\le$ 2 * c + (m + n) * (m + n)}\\*
 \file{\mbox{\ \ \ \ }$\land$ c $\le$ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)}
@@ -984,22 +1034,40 @@ A complete proof of Theorems~\ref{all} to~\ref{one} and Corollary~\ref{cor} in L
 \file{\mbox{\ \ \ \ \ \ }(m \% 3 $\ne$ 1 $\land$ n \% 3 $\ne$ 1) $\lor$ (m \% 3 = 1 $\land$ n \% 3 = 0 $\land$ n < m)}\\*
 \file{\mbox{\ \ \ \ \ \ \ \ }$\lor$ (n \% 3 = 1 $\land$ m \% 3 = 0 $\land$ m < n))}
 
+\file{def gain (m n : Nat) : Nat :=}\\*
+\file{\mbox{\ \ }if m \% 3 = 1 $\land$ n \% 3 = 1 then max (n / 3) (2 * (n / 3) - m / 3 - 1)}\\*
+\file{\mbox{\ \ }else if m \% 3 = 1 $\land$ n \% 3 = 2 then 2 * (n / 3) - 1}\\*
+\file{\mbox{\ \ }else if m \% 3 = 1 $\land$ n \% 3 = 0 then 2 * (n / 3 - m / 3) - 1}\\*
+\file{\mbox{\ \ }else if m \% 3 = 2 $\land$ n \% 3 = 1 then 2 * (m / 3) - 1}\\*
+\file{\mbox{\ \ }else 0}
+
+\file{theorem crossing\_number\_Kmn\_upper (m n c : Nat) (hm : 4 $\le$ m) (hmn : m $\le$ n)}\\*
+\file{\mbox{\ \ }(h : IsBookCrossingNumber m n 3 c) :}\\*
+\file{\mbox{\ \ }c + gain m n $\le$ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)}
+
+\file{theorem crossing\_number\_Kmn\_exact ($\varepsilon$ : Rat) (h$\varepsilon$ : 0 < $\varepsilon$) :}\\*
+\file{\mbox{\ \ }$\exists$ N : Nat, $\forall$ m n c : Nat, N $\le$ m $\to$ m $\le$ n $\to$}\\*
+\file{\mbox{\ \ \ \ }m \% 3 $\ne$ 1 $\lor$ (n : Rat) $\le$ (2 - $\varepsilon$) * m}\\*
+\file{\mbox{\ \ \ \ \ \ }$\lor$ (n \% 3 = 0 $\land$ (n : Rat) $\le$ (3 - $\varepsilon$) * m) $\to$}\\*
+\file{\mbox{\ \ \ \ }IsBookCrossingNumber m n 3 c $\to$}\\*
+\file{\mbox{\ \ \ \ }c + gain m n = (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)}
+
 \file{theorem crossings\_balanced (m n : Nat) (D : BookDrawing m n 3) (h : Balanced D) :}\\*
 \file{\mbox{\ \ }(m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) $\le$ crossings D}
 
 }\smallskip
-\noindent Here \file{/} is the division of integers, rounded down, and \file{\%} is the remainder. So \file{K5.formula n} and \file{K7.formula n} are $f_5(n)$ and $f_7(n)$. The binary digits of the number \file{K7.excess} are the values of $\varepsilon_7$. The theorems \file{K5.limit\_K5n}, \file{K6.limit\_K6n}, \file{K7.limit\_K7n}, \file{K8.limit\_K8n} and \file{K9.limit\_K9n} state the limits. The theorem \file{limit\_Kmn} states that $\nu_3(K_{m,n})/(m^2n^2)$ lies between $\frac1{36}-\varepsilon$ and $\frac1{36}$ for all sufficiently large $m$ and $n$. The file \file{Challenge.lean} contains only the definitions (about 45 lines) and the statements, and the tool \file{lake comparator} confirms that the library proves exactly these statements. The proofs use no axioms except \file{propext}, \file{Classical.choice} and \file{Quot.sound}, which are the standard axioms of Lean.
+\noindent Here \file{/} is the division of integers, rounded down, and \file{\%} is the remainder. So \file{K5.formula n}, \file{K7.formula n} and \file{gain m n} are $f_5(n)$, $f_7(n)$ and $g(m,n)$. The binary digits of the number \file{K7.excess} are the values of $\varepsilon_7$. The theorems \file{K5.limit\_K5n}, \file{K6.limit\_K6n}, \file{K7.limit\_K7n}, \file{K8.limit\_K8n} and \file{K9.limit\_K9n} state the limits. The theorem \file{limit\_Kmn} states that $\nu_3(K_{m,n})/(m^2n^2)$ lies between $\frac1{36}-\varepsilon$ and $\frac1{36}$ for all sufficiently large $m$ and $n$. The file \file{Challenge.lean} contains only the definitions (about 50 lines) and the statements, and the tool \file{lake comparator} confirms that the library proves exactly these statements. The proofs use no axioms except \file{propext}, \file{Classical.choice} and \file{Quot.sound}, which are the standard axioms of Lean.
 
-The Lean kernel itself evaluates \eqref{small}, \eqref{diag}, \eqref{forms}, \eqref{cluster}, \eqref{forms8}, \eqref{norms8} and~\eqref{loc} for all types and pairs of types and~\eqref{point} for all pages, up to symmetry. To make this fast, the values for a fixed $s$ and all $t$ in one gap are packed into the digits of one large integer. In the same way, one integer contains the values of~\eqref{point} for all $3^8$ choices of eight pages. The sums of products in~\eqref{point} are computed once. After that the kernel only moves their digits to other places by bit operations on whole integers, so one evaluation for $3^8$ cases takes about one second. Formal proofs of flag algebra bounds for graphs were given before in~\cite{JPH}. For $m=5$ and $m=7$ the formal proof replaces the minimizer $x\in\Delta$ by a list of $n$ types with the least possible sum $\sum_{i,j}C_{t_it_j}$. Exchanging one element of such a list shows that its elements are pairwise compatible and that the sums $\sum_jC_{t_it_j}$ differ by at most $\binom m2$. The resulting bounds for this sum become exact by repeating a given list many times. The proof of Proposition~\ref{sixtypes} works with lists from the beginning. For the upper bounds in Theorem~\ref{main} the kernel runs through all vectors $x$, up to multiples of $w$, for which $R(x)\le-16$ if $m=5$ and $R(x)<1964$ if $m=7$. It uses that $R$ is, up to a constant, a sum of five squares of affine forms in triangular shape. Theorem~\ref{one} is proved by a symbolic computation with blocks of arbitrary sizes.
+The Lean kernel itself evaluates \eqref{small}, \eqref{diag}, \eqref{forms}, \eqref{cluster}, \eqref{forms8}, \eqref{norms8} and~\eqref{loc} for all types and pairs of types and~\eqref{point} for all pages, up to symmetry. To make this fast, the values for a fixed $s$ and all $t$ in one gap are packed into the digits of one large integer. In the same way, one integer contains the values of~\eqref{point} for all $3^8$ choices of eight pages. The sums of products in~\eqref{point} are computed once. After that the kernel only moves their digits to other places by bit operations on whole integers, so one evaluation for $3^8$ cases takes about one second. Formal proofs of flag algebra bounds for graphs were given before in~\cite{JPH}. For $m=5$ and $m=7$ the formal proof replaces the minimizer $x\in\Delta$ by a list of $n$ types with the least possible sum $\sum_{i,j}C_{t_it_j}$. Exchanging one element of such a list shows that its elements are pairwise compatible and that the sums $\sum_jC_{t_it_j}$ differ by at most $\binom m2$. The resulting bounds for this sum become exact by repeating a given list many times. The proof of Proposition~\ref{sixtypes} works with lists from the beginning. For the upper bounds in Theorem~\ref{main} the kernel runs through all vectors $x$, up to multiples of $w$, for which $R(x)\le-16$ if $m=5$ and $R(x)<1964$ if $m=7$. It uses that $R$ is, up to a constant, a sum of five squares of affine forms in triangular shape. Theorems~\ref{values}(a) and~\ref{one} are proved by a symbolic computation with blocks of arbitrary sizes.
 
-For Theorem~\ref{all}(c) the kernel also checks that the left-hand side of~\eqref{point} is positive outside a list of $3032$ patterns. Here a pattern consists of the cyclic order of the seven vertices and the pages. For $2802$ of these patterns it checks that doubling one or two vertices leads to a pattern that is already known to be rare, and for the other $230$ it evaluates the second certificate. It also checks~\eqref{local} in all $804\cdot81=65\,124$ cases. All other parts of Section~\ref{sec:div} are proved in general.
+For Theorem~\ref{all}(c) the kernel also checks that the left-hand side of~\eqref{point} is positive outside a list of $3032$ patterns. Here a pattern consists of the cyclic order of the seven vertices and the pages. For $2802$ of these patterns it checks that doubling one or two vertices leads to a pattern that is already known to be rare, and for the other $230$ it evaluates the second certificate. It also checks~\eqref{local} in all $804\cdot81=65\,124$ cases, and for Theorem~\ref{values}(b) once more with the additional terms from Section~\ref{sec:values}. All other parts of Sections~\ref{sec:div} and~\ref{sec:values} are proved in general.
 
 The kernel also carries out the searches for Theorem~\ref{exact} itself. For part~(a), the costs of one type with all $4374$ types are stored as one integer with $4374$ digits of nine bits, and so are the total costs of all types with the current multiset. When an element is added, one addition of integers updates all total costs. A second addition and a bitwise conjunction then mark all types that can be added next. The test whether three types form a good triple is of the same kind. The formal proof shows that these operations are correct and that the searches are complete. So the files contain, apart from small tables, only the list $\mathcal L$ and the ranges into which the searches are divided. The searches in the proofs of Propositions~\ref{short} and~\ref{shorteight} work in the same way with $65$, $49$ and $145$ types. The kernel needs less than five minutes for the two searches with $m=6$, about three minutes for the ones with $m=9$ and five minutes for the ones with $m=8$.
 
 \subsection{Independent integer checks}
-Eight scripts check certificates of the formal proof a second time without Lean. They read the integer functions from the Lean files, recompute all numbers of crossings from the definition and test the inequalities in exact integer arithmetic. The script \file{pruefe\_exakt.py} does this for \eqref{small} and~\eqref{diag} with $m=9$, including the sets $F(\mathrm I)$ and $F(\mathrm{II})$ and the number $1443$, \file{pruefe\_kurz.py} for all parts of the proof of Proposition~\ref{short}, including the search, \file{pruefe\_k7.py} for~\eqref{small} and~\eqref{loc} with $m=7$, \file{pruefe\_werte.py} for~\eqref{loc} with $m=5$, for the least values of $c(x)$ in Section~\ref{sec:upper} and for Lemma~\ref{equality}, \file{pruefe\_k8.py} for~\eqref{cluster}, the good triples and Proposition~\ref{shorteight}(a) with $m=8$, \file{pruefe\_genau.py} for the other parts of the proof of Proposition~\ref{shorteight}, including the searches, \file{pruefe\_mn.py} for~\eqref{point}, and \file{pruefe\_stable.py} for the list of $3032$ patterns, the doublings and the second certificate in Section~\ref{sec:div}. In addition, \file{pruefe\_lokal.py} checks~\eqref{local} in all $65\,124$ cases, \file{pruefe\_identitaet.py} tests~\eqref{quad} for $1500$ random drawings with all remainders of $m$ and $n$, and \file{pruefe\_stern.py} and \file{pruefe\_kante.py} compare~\eqref{star} and the number of crossings on a single wrong edge, which is used for~\eqref{value}, with a direct count.
+Eight scripts check certificates of the formal proof a second time without Lean. They read the integer functions from the Lean files, recompute all numbers of crossings from the definition and test the inequalities in exact integer arithmetic. The script \file{pruefe\_exakt.py} does this for \eqref{small} and~\eqref{diag} with $m=9$, including the sets $F(\mathrm I)$ and $F(\mathrm{II})$ and the number $1443$, \file{pruefe\_kurz.py} for all parts of the proof of Proposition~\ref{short}, including the search, \file{pruefe\_k7.py} for~\eqref{small} and~\eqref{loc} with $m=7$, \file{pruefe\_werte.py} for~\eqref{loc} with $m=5$, for the least values of $c(x)$ in Section~\ref{sec:upper} and for Lemma~\ref{equality}, \file{pruefe\_k8.py} for~\eqref{cluster}, the good triples and Proposition~\ref{shorteight}(a) with $m=8$, \file{pruefe\_genau.py} for the other parts of the proof of Proposition~\ref{shorteight}, including the searches, \file{pruefe\_mn.py} for~\eqref{point}, and \file{pruefe\_stable.py} for the list of $3032$ patterns, the doublings and the second certificate in Section~\ref{sec:div}. In addition, \file{pruefe\_lokal.py} and \file{pruefe\_lokal\_frei.py} check~\eqref{local} in all $65\,124$ cases, without and with the additional terms from Section~\ref{sec:values}, \file{pruefe\_identitaet.py} tests~\eqref{quad} for $1500$ random drawings with all remainders of $m$ and $n$, and \file{pruefe\_stern.py} and \file{pruefe\_kante.py} compare~\eqref{star} and the number of crossings on a single wrong edge, which is used for~\eqref{value}, with a direct count.
 
-For $m=6$ and $n\le24$, all multisets of $n$ types with energy at most $1$ were also listed up to symmetry with three separate programs in C++, Python and Rust, which extend and compare the multisets in different ways. They found the same numbers of multisets for every $n$, and the least energies are the numbers $e(n)$ in Proposition~\ref{energy}. The values for $K_{6,6}$ and $K_{6,7}$ were also confirmed with a SAT solver. The numbers of crossings of the drawings in the proofs of Theorems~\ref{main} and~\ref{one} were counted from the definition for $n\le40$ and for all $m\le19$ and $n\le30$, respectively (scripts \file{pruefe\_werte.py} and \file{pruefe\_familie.py}). The drawing of $K_{8,23}$ mentioned after Theorem~\ref{exact} was counted in the same way (script \file{zeichnung8.py}).
+For $m=6$ and $n\le24$, all multisets of $n$ types with energy at most $1$ were also listed up to symmetry with three separate programs in C++, Python and Rust, which extend and compare the multisets in different ways. They found the same numbers of multisets for every $n$, and the least energies are the numbers $e(n)$ in Proposition~\ref{energy}. The values for $K_{6,6}$ and $K_{6,7}$ were also confirmed with a SAT solver. The numbers of crossings of the drawings in Section~\ref{sec:upper} were counted from the definition, for $m=5$ and $m=7$ with $n\le40$ (script \file{pruefe\_werte.py}) and for $m\equiv1\pmod3$ with $m\le19$ and $n\le30$ (script \file{pruefe\_familie.py}). For $m\le16$ and $m\equiv1\pmod3$ this was also done for all multiplicities that are mentioned for Theorem~\ref{values} (script \file{pruefe\_zeichnungen\_rest1.py}). The drawing of $K_{8,23}$ mentioned after Theorem~\ref{exact} was counted in the same way (script \file{zeichnung8.py}).
 
 Our first proofs for $m=5$ and $m=6$ were based on other certificates. They are still included and give a second proof of $q_5=\frac{71}{114}$ and $q_6=1$ that does not use Lean. The scripts \file{beweis\_pruefen.py} ($m=5$) and \file{beweis\_K6n\_pruefen.py} ($m=6$) recompute $C$ from the definition of a crossing and check dense matrices $P$ in exact integer arithmetic. A matrix $A$ is shown to be positive semidefinite by an identity $A=LL^{\mathsf T}+R$ over the integers (after scaling), where $R$ is diagonally dominant with positive diagonal. For $m=5$ these certificates use compatibility in a stricter sense ($s=s'$ or $2C_{ss'}<C_{ss}+C_{s's'}$, which leaves $761$ types). This is sufficient, because a minimizer with the smallest possible support has this stronger property.
 
@@ -1021,9 +1089,9 @@ With $n=8a+r$, $0\le r\le7$, and $(e_0,\dots,e_7)=(0,0,0,0,1,3,5,8)$, the formul
 
 \section{Open questions}
 \begin{enumerate}\setlength{\itemsep}{2pt}
-\item How large is the difference $U(m,n)-\nu_3(K_{m,n})$ for large $m$ and $n$ if it is not~$0$? Theorem~\ref{one}(b) gives a lower bound for it, and by Theorem~\ref{all}(a) it is at most $\frac12(m+n)^2$. For $m\equiv1\pmod3$, every choice of $x_0,\dots,x_4$ in~\eqref{five} gives a drawing. For $38$ pairs $(m,n)$ with $10\le m,n\le31$, in which the larger number is at most $2.6$ times the smaller one, a local search found the least value of~\eqref{five} (for $n\equiv1$ also with $m$ and $n$ exchanged) and nothing better (file \file{results.txt}). For $K_{10,28}$ and $K_{10,31}$ it found drawings with one crossing less. Is the least value of~\eqref{five} the exact value for all large $m$ and $n$ if the larger number is at most twice the smaller one?
-\item By Theorem~\ref{all}(c), with finitely many exceptions the drawing in~\cite{KPS} is asymptotically optimal for $n\to\infty$ and every fixed $m\not\equiv1\pmod3$, and optimal for all large $n$ if $m$ is divisible by~$3$. Which $m$ are exceptions? The first statement is true for $m=6$, $8$ and~$9$ and false for $m=5$, the second one is true for $m=3$, $6$ and~$9$. For $m=11$, $12$ and $14$ and $n=45$ a local search did not find a drawing with fewer than $U(m,n)$ crossings.
-\item For small $m$ and $n$ there are further exceptions to the condition in Theorem~\ref{all}(c). For $m,n\in\{11,14\}$ a local search found drawings with one or two crossings less than $U(m,n)$ (script \file{pruefe\_rest.py}), but it found no such drawing for $m=17$ and $n\in\{17,20\}$. What is the least possible value of~$N$?
+\item What is $\nu_3(K_{m,n})$ for large $m\equiv1\pmod3$ and larger $n$ than in Theorem~\ref{values}(b)? Every choice of $x_0,\dots,x_4$ in~\eqref{five} gives a drawing. For $n\equiv2\pmod3$, a local search that started from the best one of these drawings found nothing better for all $38$ tested pairs with $10\le m\le22$ and $2m<n<4m$ (file \file{results\_start.txt}). Is the least value of~\eqref{five} the exact value if $n\equiv2\pmod3$, $m$ is large and $n/m$ is bounded? For $n\not\equiv2\pmod3$ this is not true in general: for $K_{13,39}$, $K_{16,48}$, $K_{19,64}$ and $K_{19,67}$, for example, there are drawings with one crossing less (script \file{pruefe\_rest.py}).
+\item For which fixed $m\not\equiv1\pmod3$ is the drawing in~\cite{KPS} asymptotically optimal for $n\to\infty$? By Theorem~\ref{values}(b) this is true with finitely many exceptions. It is true for $m=6$, $8$ and~$9$ and false for $m=5$. For $m=11$, $12$ and $14$ and $n=45$ a local search did not find a drawing with fewer than $U(m,n)$ crossings.
+\item What is the least possible value of $N$ in Theorem~\ref{all}(c) and in Theorem~\ref{values}(b)? For all $33$ tested pairs with $10\le m\le n\le2m$ in which $m$ or $n$ is congruent to $1$ modulo~$3$, the local search found $U(m,n)-g(m,n)$ and nothing better (file \file{results.txt}). But for $m,n\in\{11,14\}$ and for $K_{11,17}$, $K_{11,20}$, $K_{14,17}$ and $K_{14,20}$ it found drawings with one or two crossings less than $U(m,n)$ (script \file{pruefe\_rest.py}). It found no such drawing for $m=17$ and $n\in\{17,20\}$.
 \end{enumerate}
 
 \section*{Tool and computational resource disclosure}
@@ -1031,11 +1099,11 @@ This section follows the recommendation of the Leiden Declaration on Artificial 
 
 \paragraph{Use of AI.} This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus~5.6 at the effort level Max as the main model. It was carried out in several interactive sessions with code execution, including a separate session in which Claude Fable~5.2 checked version~4. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs and certificates, the formal proof, the literature search and the text.
 
-\paragraph{Status of verification.} Theorems~\ref{all} to~\ref{one} and Corollary~\ref{cor} are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. He has compiled version~4 of the project from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. The results in Section~\ref{sec:small} rely on the enumeration programs. The author has read the whole of version~5, including all written proofs. He has not yet checked the proofs that are new in versions~6 to~9 (Sections~\ref{sec:six}, \ref{sec:exact}, \ref{sec:eight} and~\ref{sec:div}, the ends of Sections~\ref{sec:cases} and~\ref{sec:flag} and in Section~\ref{sec:upper} the proofs of the upper bounds in Theorem~\ref{exact}(c) and in Theorems~\ref{main} and~\ref{one}). He assumes responsibility for all content.
+\paragraph{Status of verification.} Theorems~\ref{all} to~\ref{one} and Corollary~\ref{cor} are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. He has compiled version~4 of the project from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. The results in Section~\ref{sec:small} rely on the enumeration programs. The author has read the whole of version~5, including all written proofs. He has not yet checked the proofs that are new in versions~6 to~10 (Sections~\ref{sec:six}, \ref{sec:exact}, \ref{sec:eight}, \ref{sec:div} and~\ref{sec:values}, the ends of Sections~\ref{sec:cases} and~\ref{sec:flag} and in Section~\ref{sec:upper} the proofs of the upper bounds in Theorem~\ref{exact}(c) and in Theorems~\ref{values}, \ref{main} and~\ref{one}). He assumes responsibility for all content.
 
 \paragraph{Software and resources.} Lean~4.37.1, Python with NumPy, SciPy, python-flint, mpmath, PySAT and OR-Tools, C++ programs for the enumeration, for the list $\mathcal L$, for the semidefinite programs with $m\ge7$ and for Theorem~\ref{all}, and a Rust program for one of the checks with $m=6$, on virtual machines with two processor cores and 8~GB of memory each. Compiling the Lean proofs takes about 30 minutes. Computing the certificates of the formal proof takes about one hour for each of $m=5$ and $m=7$, and a few hours for each of $m=8$, $m=9$ and Theorem~\ref{all}.
 
-\paragraph{Changes since version 8.} Theorem~\ref{all}(c) and Section~\ref{sec:div} are new. The other results are unchanged.
+\paragraph{Changes since version 9.} Theorem~\ref{values} and Section~\ref{sec:values} are new. Theorem~\ref{values}(a) contains the bounds of the former Theorem~4(b). The numbers of all later theorems and propositions have increased by~$1$. The other results are unchanged.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt plus 1pt}
 \bibitem{BLL} J.~Balogh, N.~Layman, B.~Lidick\'y, F.~Pfender, G.~Salazar, S.~Spiro, J.~Volec, \emph{Crossing numbers of complete bipartite graphs}, arXiv:2610.25204, 2026.

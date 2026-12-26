@@ -19,6 +19,9 @@ A 3-page book drawing of `K_{m,n}` places all `m + n` vertices on a line and dra
   So the crossing number divided by `m ^ 2 n ^ 2` converges to `1 / 36` for `m, n → ∞`.
 * `K_{m,n}` for all large `m` and `n`: the crossing number is exactly `U` if and only if neither `m` nor `n` leaves the remainder 1 modulo 3,
   or exactly one of them leaves the remainder 1 and the other one is divisible by 3 and smaller.
+* `K_{m,n}` for all large `m ≤ n`: the crossing number is exactly `U - gain m n`, where `gain m n` is given by a simple formula (defined below).
+  Only if `m` leaves the remainder 1 modulo 3, we need a condition: `n ≤ (2 - ε) m`, or `n ≤ (3 - ε) m` if `n` is divisible by 3.
+  For all `4 ≤ m ≤ n` the crossing number is at most `U - gain m n`.
 * A drawing of `K_{m,n}` in which every vertex has the same number of edges on each of the three pages has at least `U` crossings.
 
 In the statements, `/` between natural numbers or integers is the division rounded down.
@@ -67,6 +70,14 @@ def K7.excess : Nat := 0x37b6d64b49edb6b6d00b416da4b6d4da4b2da426c099036425b484d
 
 /-- `(1581 n² - 4910 n) / 1964` rounded up, and one more if the binary digit number `n % 982` of `K7.excess` is 1 (the last digit has the number 0) -/
 def K7.formula (n : Nat) : Int := (1581 * ((n * n : Nat) : Int) - 4910 * n + 1963) / 1964 + (if Nat.testBit K7.excess (n % 982) then 1 else 0)
+
+/-- How many crossings are saved compared with `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`; here `m ≤ n`. -/
+def gain (m n : Nat) : Nat :=
+  if m % 3 = 1 ∧ n % 3 = 1 then max (n / 3) (2 * (n / 3) - m / 3 - 1)
+  else if m % 3 = 1 ∧ n % 3 = 2 then 2 * (n / 3) - 1
+  else if m % 3 = 1 ∧ n % 3 = 0 then 2 * (n / 3 - m / 3) - 1
+  else if m % 3 = 2 ∧ n % 3 = 1 then 2 * (m / 3) - 1
+  else 0
 
 /-- Every vertex has the same number of edges on each of the three pages. -/
 def Balanced {m n : Nat} (D : BookDrawing m n 3) : Prop :=
@@ -143,11 +154,6 @@ theorem K9.lower_bound_general (n d : Nat) (D : BookDrawing (d + 9) n 3) :
 theorem crossing_number_one_mod_three (a n c D : Nat) (ha : 1 ≤ a) (hD : 2 * D + 5 * (a * a) + 4 = 6 * (a * a * a) + 7 * a) (h : IsBookCrossingNumber (3 * a + 1) n 3 c) :
     4 * (3 * D + 2) * c ≤ a * (3 * a - 1) * D * ((n + 3 * D + 1) * (n + 3 * D + 1)) := sorry
 
-/-- If `m ≥ 4` leaves the remainder 1 modulo 3, and if `n ≥ 4` is not divisible by 3 or `n > m`, then the 3-page crossing number of `K_{m,n}` is smaller than
-`⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`. -/
-theorem crossing_number_one_mod_three_lt (m n c : Nat) (hm : m % 3 = 1) (hm4 : 4 ≤ m) (hn : 4 ≤ n) (h3 : n % 3 ≠ 0 ∨ m < n) (h : IsBookCrossingNumber m n 3 c) :
-    c + (if n % 3 = 1 then n / 3 else if n % 3 = 2 then 2 * (n / 3) - 1 else 2 * (n / 3 - m / 3) - 1) ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := sorry
-
 /-- With `U = ⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`, the 3-page crossing number `c` of `K_{m,n}` satisfies `U - (m + n)² / 2 ≤ c ≤ U`. -/
 theorem crossing_number_Kmn (m n c : Nat) (h : IsBookCrossingNumber m n 3 c) :
     2 * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) ≤ 2 * c + (m + n) * (m + n) ∧ c ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := sorry
@@ -157,6 +163,16 @@ neither `m` nor `n` leaves the remainder 1 modulo 3, or exactly one of them leav
 theorem crossing_number_Kmn_eq_iff : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → N ≤ n → IsBookCrossingNumber m n 3 c →
     (c = (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) ↔
       (m % 3 ≠ 1 ∧ n % 3 ≠ 1) ∨ (m % 3 = 1 ∧ n % 3 = 0 ∧ n < m) ∨ (n % 3 = 1 ∧ m % 3 = 0 ∧ m < n)) := sorry
+
+/-- For all `4 ≤ m ≤ n`, the 3-page crossing number of `K_{m,n}` is at most `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - gain m n`. -/
+theorem crossing_number_Kmn_upper (m n c : Nat) (hm : 4 ≤ m) (hmn : m ≤ n) (h : IsBookCrossingNumber m n 3 c) :
+    c + gain m n ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := sorry
+
+/-- For all sufficiently large `m ≤ n`, the 3-page crossing number of `K_{m,n}` is `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - gain m n`
+if `m` does not leave the remainder 1 modulo 3, or if `n ≤ (2 - ε) m`, or if `n` is divisible by 3 and `n ≤ (3 - ε) m`. -/
+theorem crossing_number_Kmn_exact (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → m ≤ n →
+    m % 3 ≠ 1 ∨ (n : Rat) ≤ (2 - ε) * m ∨ (n % 3 = 0 ∧ (n : Rat) ≤ (3 - ε) * m) → IsBookCrossingNumber m n 3 c →
+    c + gain m n = (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := sorry
 
 /-- For large `m` and `n`, the quotient `c / (m² n²)` lies between `1 / 36 - ε` and `1 / 36`: the limit is `1 / 36`. -/
 theorem limit_Kmn (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ c : Nat, IsBookCrossingNumber m n 3 c →

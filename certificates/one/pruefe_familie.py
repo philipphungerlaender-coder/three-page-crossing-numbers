@@ -3,9 +3,9 @@
 All crossings are counted from the definition: the vertices get positions on a line, every edge gets a page, and two edges on the same page
 cross if their endpoints are distinct and alternate. The script checks
 
- 1. Theorem 3(b): for m = 3a + 1 <= 19 and 4 <= n <= 30 the number of crossings of the drawings of K_{m,n},
- 2. Theorem 3(a): the matrix C of the five types and the weights w for a <= 40, and the drawings of K_{4,8} and K_{7,59} with one period,
- 3. Theorem 1(c): the drawings of K_{8,n} for 4 <= n <= 30.
+ 1. for m = 3a + 1 <= 19 and 4 <= n <= 30 the number of crossings of the drawings of K_{m,n} with multiplicities close to n/3,
+ 2. for the asymptotic bound for m = 3a + 1 the matrix C of the five types and the weights w for a <= 40, and the drawings of K_{4,8} and K_{7,59} with one period,
+ 3. the drawings of K_{8,n} for 4 <= n <= 30.
 
 Call: python3 pruefe_familie.py (a few seconds)"""
 import sys

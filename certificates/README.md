@@ -114,4 +114,4 @@ The programs are in `mn/programme`. The steps are described in [`mn/README.md`](
 
 ## Large m and n (directory `stable`)
 
-The independent checks (`pruefe_stable.py`, `pruefe_lokal.py`, `pruefe_stern.py`, `pruefe_rest.py`) and the programs that write the data in `BookCrossing/Stable` are described in [`stable/README.md`](stable/README.md).
+The independent checks (`pruefe_stable.py`, `pruefe_lokal.py`, `pruefe_lokal_frei.py`, `pruefe_identitaet.py`, `pruefe_stern.py`, `pruefe_kante.py`, `pruefe_zeichnungen_rest1.py`, `pruefe_rest.py`) and the programs that write the data in `BookCrossing/Stable` are described in [`stable/README.md`](stable/README.md).

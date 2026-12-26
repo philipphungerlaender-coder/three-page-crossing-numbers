@@ -33,8 +33,8 @@ def psi(jq, jw, ip, it, w_q, q_w, t_p, p_t, fqp, fwt, fwp, fqt, iqp, iwt, iwp, i
     return r
 
 
-def rest(sv, sw, ss, st, vw, s_t, vs, vt, ws, wt, f1, f2, f3, f4):
-    """left side minus right side. sv, sw, ss, st: sections; vw, s_t, ...: v is left of w on the line, s is left of t, ...; f1, ..., f4: edges v s, v t, w s, w t"""
+def differenz(sv, sw, ss, st, vw, s_t, vs, vt, ws, wt, f1, f2, f3, f4):
+    """left side minus right side without the terms for bad pairs. sv, sw, ss, st: sections; vw, s_t, ...: v is left of w on the line, s is left of t, ...; f1, ..., f4: edges v s, v t, w s, w t"""
     jv, jw, i_s, it = sv // 2 % 3, sw // 2 % 3, ss // 2, st // 2
     v_w, w_v = (sv == sw and vw) or (sv == 6 and sw == 0), (sv == sw and not vw) or (sw == 6 and sv == 0)
     s_l, t_l = ss == st and s_t, ss == st and not s_t
@@ -50,12 +50,21 @@ def rest(sv, sw, ss, st, vw, s_t, vs, vt, ws, wt, f1, f2, f3, f4):
     links -= b(s_l and wort_a(i_s, jv, f1, f2) == wort_a(i_s, jw, f3, f4)) + b(t_l and wort_a(it, jv, f2, f1) == wort_a(it, jw, f4, f3))
     rechts = psi(jv, jw, i_s, it, w_v, v_w, t_l, s_l, f1, f4, f3, f2, ivs, iwt, iws, ivt) + psi(jv, jw, it, i_s, w_v, v_w, s_l, t_l, f2, f3, f4, f1, ivt, iws, iwt, ivs)
     rechts += psi(jw, jv, i_s, it, v_w, w_v, t_l, s_l, f3, f2, f1, f4, iws, ivt, ivs, iwt) + psi(jw, jv, it, i_s, v_w, w_v, s_l, t_l, f4, f1, f2, f3, iwt, ivs, ivt, iws)
+    return links - rechts
+
+
+def schlecht(sv, sw, ss, st, f1, f2, f3, f4):
+    """number of bad pairs: two wrong edges only need the correction 2 if v and w are in different classes, and not for f = 2 at B_j and f = 1 at B_{j+2}"""
+    jv, jw, i_s, it = sv // 2 % 3, sw // 2 % 3, ss // 2, st // 2
     gegen = lambda j, i, f: i == (j + 1) % 3 and f != 0
-    # two wrong edges only need the correction 2 if v and w are in different classes, and not for f = 2 at B_j and f = 1 at B_{j+2}
     ecken = lambda j1, x1, j2, x2: x1 == 2 and x2 == 1 and j2 == (j1 + 2) % 3
     paar = lambda j1, i1, x1, j2, i2, x2: gegen(j1, i1, x1) and gegen(j2, i2, x2) and j1 != j2 and not ecken(j1, x1, j2, x2) and not ecken(j2, x2, j1, x1)
-    rechts -= 2 * b(paar(jv, i_s, f1, jw, it, f4)) + 2 * b(paar(jv, it, f2, jw, i_s, f3))
-    return links - rechts
+    return b(paar(jv, i_s, f1, jw, it, f4)) + b(paar(jv, it, f2, jw, i_s, f3))
+
+
+def rest(*z):
+    """left side minus right side"""
+    return differenz(*z) + 2 * schlecht(*z[:4], *z[10:])
 
 
 def lagen():

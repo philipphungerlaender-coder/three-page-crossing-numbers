@@ -1,4 +1,4 @@
-"""Counts the crossings of the drawings in zeichnungen_rest.txt from the definition and compares them with U(m, n) and, for m = 10, with the least value of formula (4) of the paper."""
+"""Counts the crossings of the drawings in zeichnungen_rest.txt from the definition and compares them with U(m, n) and, for m = 1 (mod 3), with the least value of formula (4) of the paper."""
 import itertools, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "search"))
 from five import least
