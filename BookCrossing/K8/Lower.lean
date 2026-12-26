@@ -71,7 +71,7 @@ import BookCrossing.K8.Check_4_0121
 import BookCrossing.K8.Check_4_0122
 /-! # The lower bound for `K_{8,n}` -/
 namespace BookCrossing.K8
-open BookCrossing BookCrossing.Check BookCrossing.Cyclic BookCrossing.Weighted
+open BookCrossing BookCrossing.Check BookCrossing.Cyclic
 
 theorem checks (d : Nat) (h : 2 * d ≤ 8) : Q8.Checks d := by
   match d, h with

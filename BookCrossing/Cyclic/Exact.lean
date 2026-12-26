@@ -133,42 +133,40 @@ theorem selfT_sound (ho : C.Ok) (hG : Geo C.m) (hc : C.cap 0 = true) {S a : Nat}
   omega
 
 /-! ### The two cases -/
-theorem two_cases (hm : C.m * C.m < 128) (ho : C.Ok) (hG : Geo C.m) (φ : CFn) (K : List CFn) (al : List Int) (hK : C.kT = φ :: K) (l s S a1 a2 : Nat) (L1 L2 : Loc)
+/-- Either many pairs of types have slack, or all types of `T` belong to one of the two lists. -/
+theorem two_cases (hm : C.m * C.m < 128) (ho : C.Ok) (hG : Geo C.m) (φ : CFn) (K : List CFn) (al : List Int) (hK : C.kT = φ :: K) (s S a1 a2 : Nat) (F1 F2 : List Ent)
     (hc : ∀ d, d ≤ C.m → C.cap d = true) (Hp : ∀ x y : Ty C.m, (C.lam : Int) + C.P x y ≤ C.M * (Ty.co x y : Int)) (hd : C.DCheck K al s) (hh : C.hCheck φ a1 a2 = true)
-    (hL1 : L1.Ok C.m l s) (hL2 : L2.Ok C.m l s) (hn1 : ∀ d, d ≤ C.m → C.near S a1 L1.F d = true) (hn2 : ∀ d, d ≤ C.m → C.near S a2 L2.F d = true)
+    (hn1 : ∀ d, d ≤ C.m → C.near S a1 F1 d = true) (hn2 : ∀ d, d ≤ C.m → C.near S a2 F2 d = true)
     (hs1 : C.selfT S a1 = true) (hs2 : C.selfT S a2 = true) (T : List (Ty C.m)) :
     (∃ u : Int, 0 ≤ u ∧ u ≤ T.length ∧ (C.lam : Int) * (T.length * T.length) + (φ.e : Int) * (4 * (u * u)) + S * (T.length - u)
         ≤ C.M * (2 * pairs (fun x y => (Ty.co x y : Int)) T + s * T.length) + off K al)
-      ∨ ∃ (L : Loc) (S1 S2 : Int), (0 < L.E ∧ 0 < L.g1 ∧ 0 < L.g2) ∧ ((L.E * l : Nat) : Int) * (T.length * T.length) + ((L.g1 : Int) * (S1 * S1) + (L.g2 : Int) * (S2 * S2))
-          ≤ L.E * (2 * pairs (fun x y => (Ty.co x y : Int)) T + s * T.length) ∧ ((T.length : Int) + (S1 + S2)) % 3 = 0 := by
+      ∨ ∃ (F : List Ent) (e : Ty C.m → Ent), (F = F1 ∨ F = F2) ∧ (∀ y, y ∈ T → e y ∈ F) ∧ ∀ y, y ∈ T → ∀ z, z ∈ T → (Ty.co y z : Int) = ((e y).cr C.m (e z) : Int) := by
   have nn : ∀ x y : Ty C.m, 0 ≤ C.gapF x y := fun x y => by have := Hp x y; unfold gapF; omega
   have hv := fun x : Ty C.m => hCheck_sound hh (rel x) (rel_lt x)
   by_cases H : ∃ x, x ∈ T ∧ C.val φ (rel x) < 2 ∧ ∀ y, y ∈ T → C.gapF x y < S
   · right
     obtain ⟨x, _, h2, h3⟩ := H
-    have use : ∀ (a : Nat) (L : Loc), L.Ok C.m l s → (∀ d, d ≤ C.m → C.near S a L.F d = true) → Norm C.m a (rel x) →
-        ∃ (L : Loc) (S1 S2 : Int), (0 < L.E ∧ 0 < L.g1 ∧ 0 < L.g2) ∧ ((L.E * l : Nat) : Int) * (T.length * T.length) + ((L.g1 : Int) * (S1 * S1) + (L.g2 : Int) * (S2 * S2))
-          ≤ L.E * (2 * pairs (fun x y => (Ty.co x y : Int)) T + s * T.length) ∧ ((T.length : Int) + (S1 + S2)) % 3 = 0 := by
-      intro a L hL hn hx
+    have use : ∀ (a : Nat) (F : List Ent), (F = F1 ∨ F = F2) → (∀ d, d ≤ C.m → C.near S a F d = true) → Norm C.m a (rel x) →
+        ∃ (F : List Ent) (e : Ty C.m → Ent), (F = F1 ∨ F = F2) ∧ (∀ y, y ∈ T → e y ∈ F) ∧ ∀ y, y ∈ T → ∀ z, z ∈ T → (Ty.co y z : Int) = ((e y).cr C.m (e z) : Int) := by
+      intro a F hF hn hx
       obtain ⟨w, hw⟩ := hx
-      have h4 : ∀ y, y ∈ T → ∃ e, e ∈ L.F ∧ e.d = dist x y ∧ e.c = code C.m fun i => act w (rel y i) := by
+      have h4 : ∀ y, y ∈ T → ∃ e, e ∈ F ∧ e.d = dist x y ∧ e.c = code C.m fun i => act w (rel y i) := by
         intro y hy
         rcases near_types ho hG hc hn x w hw y with h | h
         · exact absurd (h3 y hy) (by omega)
         · exact h
-      let e : Ty C.m → Ent := fun y => if h : ∃ e, e ∈ L.F ∧ e.d = dist x y ∧ e.c = code C.m fun i => act w (rel y i) then Classical.choose h else ⟨0, 0, []⟩
-      have he : ∀ y, y ∈ T → e y ∈ L.F ∧ (e y).d = dist x y ∧ (e y).c = code C.m fun i => act w (rel y i) := by
+      let e : Ty C.m → Ent := fun y => if h : ∃ e, e ∈ F ∧ e.d = dist x y ∧ e.c = code C.m fun i => act w (rel y i) then Classical.choose h else ⟨0, 0, []⟩
+      have he : ∀ y, y ∈ T → e y ∈ F ∧ (e y).d = dist x y ∧ (e y).c = code C.m fun i => act w (rel y i) := by
         intro y hy
         have h := h4 y hy
         have : e y = Classical.choose h := dite_eq_left h
         rw [this]; exact Classical.choose_spec h
-      obtain ⟨S1, S2, h5, h6⟩ := local_bound L hL T (fun y z => (Ty.co y z : Int)) e (fun y hy => (he y hy).1) fun y hy z hz =>
-        congrArg Nat.cast (co_ent hG w x y z (e y) (e z) (he y hy).2.1 (he y hy).2.2 (he z hz).2.1 (he z hz).2.2)
-      exact ⟨L, S1, S2, hL.pos, h5, h6⟩
+      exact ⟨F, e, hF, fun y hy => (he y hy).1, fun y hy z hz =>
+        congrArg Nat.cast (co_ent hG w x y z (e y) (e z) (he y hy).2.1 (he y hy).2.2 (he z hz).2.1 (he z hz).2.2)⟩
     rcases hv x with h | ⟨_, h | h⟩
     · omega
-    · exact use a1 L1 hL1 hn1 h
-    · exact use a2 L2 hL2 hn2 h
+    · exact use a1 F1 (.inl rfl) hn1 h
+    · exact use a2 F2 (.inr rfl) hn2 h
   · left
     let O : Ty C.m → Int := fun x => if 2 ≤ C.val φ (rel x) then 1 else 0
     have hO : ∀ x, 0 ≤ O x ∧ O x ≤ 1 ∧ 2 * O x ≤ C.val φ (rel x) := by
@@ -224,7 +222,7 @@ theorem two_cases (hm : C.m * C.m < 128) (ho : C.Ok) (hG : Geo C.m) (φ : CFn) (
 
 /-- Everything that is checked for a certificate with a constant error term: `l` is the bound for pairs of types, `s` the least number of self-crossings,
 `S` the slack outside the two lists. -/
-structure Good (C : CC) (φ : CFn) (K : List CFn) (al : List Int) (l s S a1 a2 : Nat) (L1 L2 : Loc) : Prop where
+structure Good (C : CC) (φ : CFn) (K : List CFn) (al : List Int) (l s S a1 a2 : Nat) (F1 F2 : List Ent) : Prop where
   small : C.m * C.m < 128
   ok : C.Ok
   geo : Geo C.m
@@ -234,10 +232,8 @@ structure Good (C : CC) (φ : CFn) (K : List CFn) (al : List Int) (l s S a1 a2 :
   pairs : ∀ d, 2 * d ≤ C.m → C.Checks d
   diag : C.DCheck K al s
   first : C.hCheck φ a1 a2 = true
-  ok1 : L1.Ok C.m l s
-  ok2 : L2.Ok C.m l s
-  near1 : ∀ d, d ≤ C.m → C.near S a1 L1.F d = true
-  near2 : ∀ d, d ≤ C.m → C.near S a2 L2.F d = true
+  near1 : ∀ d, d ≤ C.m → C.near S a1 F1 d = true
+  near2 : ∀ d, d ≤ C.m → C.near S a2 F2 d = true
   self1 : C.selfT S a1 = true
   self2 : C.selfT S a2 = true
 
@@ -256,66 +252,60 @@ theorem least_at (e S t : Nat) (h1 : S ≤ 8 * e * t + 4 * e) (h2 : 8 * e * t �
   have h6 : (u - t) * (4 * (e : Int) * (u - t) + (8 * e * t - S)) = 4 * (e : Int) * (u * u) - S * u - (4 * (e : Int) * (t * t) - S * t) := by grind
   omega
 
-/-- The lower bound for all `n` and the improvement for `n ≥ n0`. -/
-theorem lower_of_good {φ : CFn} {K : List CFn} {al : List Int} {l s S a1 a2 : Nat} {L1 L2 : Loc} (H : C.Good φ K al l s S a1 a2 L1 L2) (n0 t k : Nat)
-    (h1 : off K al < C.M * (k + 1)) (h2 : S ≤ 8 * φ.e * t + 4 * φ.e ∧ 8 * φ.e * t ≤ S + 4 * φ.e) (h3 : off K al + S * t < S * n0 + 4 * φ.e * (t * t)) (n : Nat) (D : BookDrawing C.m n 3) :
-    l * (n * n) ≤ 2 * crossings D + s * n + k ∧ (n0 ≤ n → l * (n * n) + 1 ≤ 2 * crossings D + s * n ∨ (l * (n * n) ≤ 2 * crossings D + s * n ∧ n % 3 = 0)) := by
+/-- the lower bound for all `n` -/
+theorem lower_all {φ : CFn} {K : List CFn} {al : List Int} {l s S a1 a2 : Nat} {F1 F2 : List Ent} (H : C.Good φ K al l s S a1 a2 F1 F2) (k : Nat) (hk : off K al < C.M * (k + 1)) (n : Nat) (D : BookDrawing C.m n 3) :
+    l * (n * n) ≤ 2 * crossings D + s * n + k := by
   have hm : 0 < C.m := by show 0 < C.k + 3; omega
   obtain ⟨T, hT, hp⟩ := exists_types_pairs hm n D
-  have h := two_cases H.small H.ok H.geo φ K al H.kT l s S a1 a2 L1 L2 H.cap (all_pairs H.ok H.geo fun d hd => ⟨H.cap d (by omega), H.pairs d hd⟩) H.diag H.first H.ok1 H.ok2 H.near1 H.near2 H.self1 H.self2 T
-  rw [hT, H.lam] at h
+  have Hp := all_pairs H.ok H.geo fun d hd => ⟨H.cap d (by omega), H.pairs d hd⟩
+  have nn : ∀ x y : Ty C.m, 0 ≤ C.gapF x y := fun x y => by have := Hp x y; unfold gapF; omega
+  have h := border φ K al H.kT s (dCheck_sound H.small H.ok (H.cap 0 (Nat.zero_le _)) H.diag) T (fun _ => 0) fun x hx => by
+    have := le_lsum (F := fun y => C.gapF x y) (fun y _ => nn x y) hx
+    rw [Int.add_zero]; exact this
+  rw [hT, H.lam, lsum_const, Int.zero_mul, Int.add_zero] at h
   generalize BookCrossing.pairs (fun x y : Ty C.m => (Ty.co x y : Int)) T = p at *
-  have hM : 0 < (C.M : Int) := by
-    rcases Nat.eq_zero_or_pos C.M with h0 | h0
-    · exfalso
-      have : 0 ≤ off K al := by
-        have := squares (C := C) [] K al
-        simp only [dsum, lsum] at this; omega
-      rw [h0] at h1; simp at h1; omega
-    · omega
+  have h1 := Int.mul_nonneg (Int.natCast_nonneg φ.e) (mul_self_nonneg (lsum (fun x => C.val φ (rel x)) T))
   have hq : ((l * (n * n) : Nat) : Int) = (l : Int) * ((n : Int) * n) := by simp only [Int.natCast_mul]
   have hs : ((s * n : Nat) : Int) = (s : Int) * n := Int.natCast_mul s n
-  rcases h with ⟨u, u0, u1, h4⟩ | ⟨L, S1, S2, ⟨g0, g1, g2⟩, h4, h5⟩
-  · have e1 : ((l * C.M : Nat) : Int) * ((n : Int) * n) = C.M * ((l * (n * n) : Nat) : Int) := by rw [hq, Int.natCast_mul]; grind
-    rw [e1, ← hs] at h4
-    have h6 := least_at φ.e S t h2.1 h2.2 u
-    have e3 : (φ.e : Int) * (4 * (u * u)) = 4 * φ.e * (u * u) := by grind
-    have e4 : (S : Int) * (n - u) = S * n - S * u := Int.mul_sub _ _ _
-    have h8 : 0 ≤ (φ.e : Int) * (4 * (u * u)) + S * (n - u) := by
-      have q1 : 0 ≤ (φ.e : Int) * (4 * (u * u)) := Int.mul_nonneg (Int.natCast_nonneg φ.e) (by have := mul_self_nonneg u; omega)
-      have q2 : 0 ≤ (S : Int) * (n - u) := Int.mul_nonneg (Int.natCast_nonneg S) (by omega)
+  have e1 : ((l * C.M : Nat) : Int) * ((n : Int) * n) = C.M * ((l : Int) * ((n : Int) * n)) := by rw [Int.natCast_mul]; grind
+  rw [e1] at h
+  generalize (l : Int) * ((n : Int) * n) = q at *
+  have e6 : (C.M : Int) * q = C.M * (2 * p + s * n) + C.M * (q - (2 * p + s * n)) := by rw [← Int.mul_add]; congr 1; omega
+  rw [e6] at h
+  have h10 : (C.M : Int) * (q - (2 * p + s * n)) < C.M * (k + 1) := by omega
+  have := Int.lt_of_mul_lt_mul_left h10 (Int.natCast_nonneg _)
+  omega
+
+/-- A bound for the lists of `n` types from one of the two lists holds for all lists of `n` types if `n` is large. -/
+theorem lower_of_lists {φ : CFn} {K : List CFn} {al : List Int} {l s S a1 a2 : Nat} {F1 F2 : List Ent} (H : C.Good φ K al l s S a1 a2 F1 F2) (n1 t r : Nat)
+    (h2 : S ≤ 8 * φ.e * t + 4 * φ.e ∧ 8 * φ.e * t ≤ S + 4 * φ.e) (h3 : off K al + S * t + C.M * r < S * n1 + 4 * φ.e * (t * t) + C.M) (n : Nat) (hn : n1 ≤ n)
+    (B : ∀ (F : List Ent) (T : List (Ty C.m)) (e : Ty C.m → Ent), (F = F1 ∨ F = F2) → (∀ y, y ∈ T → e y ∈ F) → (∀ y, y ∈ T → ∀ z, z ∈ T → (Ty.co y z : Int) = ((e y).cr C.m (e z) : Int)) →
+      T.length = n → (l : Int) * ((n : Int) * n) + r ≤ 2 * BookCrossing.pairs (fun x y => (Ty.co x y : Int)) T + s * n) (D : BookDrawing C.m n 3) :
+    l * (n * n) + r ≤ 2 * crossings D + s * n := by
+  have hm : 0 < C.m := by show 0 < C.k + 3; omega
+  obtain ⟨T, hT, hp⟩ := exists_types_pairs hm n D
+  have h := two_cases H.small H.ok H.geo φ K al H.kT s S a1 a2 F1 F2 H.cap (all_pairs H.ok H.geo fun d hd => ⟨H.cap d (by omega), H.pairs d hd⟩) H.diag H.first H.near1 H.near2 H.self1 H.self2 T
+  have hq : ((l * (n * n) : Nat) : Int) = (l : Int) * ((n : Int) * n) := by simp only [Int.natCast_mul]
+  have hs : ((s * n : Nat) : Int) = (s : Int) * n := Int.natCast_mul s n
+  have goal : (l : Int) * ((n : Int) * n) + r ≤ 2 * BookCrossing.pairs (fun x y : Ty C.m => (Ty.co x y : Int)) T + s * n := by
+    rcases h with ⟨u, u0, u1, h4⟩ | ⟨F, e, hF, h4, h5⟩
+    · rw [hT, H.lam] at h4
+      rw [hT] at u1
+      generalize BookCrossing.pairs (fun x y : Ty C.m => (Ty.co x y : Int)) T = p at *
+      have h6 := least_at φ.e S t h2.1 h2.2 u
+      have e1 : ((l * C.M : Nat) : Int) * ((n : Int) * n) = C.M * ((l : Int) * ((n : Int) * n)) := by rw [Int.natCast_mul]; grind
+      have e3 : (φ.e : Int) * (4 * (u * u)) = 4 * φ.e * (u * u) := by grind
+      have e4 : (S : Int) * (n - u) = S * n - S * u := Int.mul_sub _ _ _
+      have h9 : (S : Int) * n1 ≤ S * n := Int.mul_le_mul_of_nonneg_left (by omega) (Int.natCast_nonneg S)
+      rw [e1, e3, e4] at h4
+      generalize (l : Int) * ((n : Int) * n) = q at *
+      have e6 : (C.M : Int) * (2 * p + s * n) = C.M * q + C.M * (2 * p + s * n - q) := by rw [← Int.mul_add]; congr 1; omega
+      have e7 : (C.M : Int) * (r - 1) = C.M * r - C.M := by rw [Int.mul_sub, Int.mul_one]
+      rw [e6] at h4
+      have h10 : (C.M : Int) * (r - 1) < C.M * (2 * p + s * n - q) := by omega
+      have := Int.lt_of_mul_lt_mul_left h10 (Int.natCast_nonneg _)
       omega
-    have e6 : (C.M : Int) * (2 * p + ((s * n : Nat) : Int)) = C.M * ((l * (n * n) : Nat) : Int) + C.M * (2 * p + ((s * n : Nat) : Int) - ((l * (n * n) : Nat) : Int)) := by
-      rw [← Int.mul_add]; congr 1; omega
-    rw [e6] at h4
-    constructor
-    · have h9 : (C.M : Int) * -(2 * p + ((s * n : Nat) : Int) - ((l * (n * n) : Nat) : Int)) < C.M * (k + 1) := by rw [Int.mul_neg]; omega
-      have := Int.lt_of_mul_lt_mul_left h9 (Int.le_of_lt hM)
-      omega
-    · intro hn; left
-      have h9 : (S : Int) * n0 ≤ S * n := Int.mul_le_mul_of_nonneg_left (by omega) (Int.natCast_nonneg S)
-      have h10 : 0 < (C.M : Int) * (2 * p + ((s * n : Nat) : Int) - ((l * (n * n) : Nat) : Int)) := by omega
-      have h11 : (C.M : Int) * 0 < C.M * (2 * p + ((s * n : Nat) : Int) - ((l * (n * n) : Nat) : Int)) := by rw [Int.mul_zero]; exact h10
-      have := Int.lt_of_mul_lt_mul_left h11 (Int.le_of_lt hM)
-      omega
-  · have e1 : ((L.E * l : Nat) : Int) * ((n : Int) * n) = L.E * ((l * (n * n) : Nat) : Int) := by rw [hq, Int.natCast_mul]; grind
-    rw [e1, ← hs] at h4
-    have q1 := Int.mul_nonneg (Int.natCast_nonneg L.g1) (mul_self_nonneg S1)
-    have q2 := Int.mul_nonneg (Int.natCast_nonneg L.g2) (mul_self_nonneg S2)
-    have h6 : (L.E : Int) * ((l * (n * n) : Nat) : Int) ≤ L.E * (2 * p + ((s * n : Nat) : Int)) := by omega
-    have h7 := Int.le_of_mul_le_mul_left h6 (by omega)
-    refine ⟨by omega, fun _ => ?_⟩
-    by_cases h8 : ((l * (n * n) : Nat) : Int) = 2 * p + ((s * n : Nat) : Int)
-    · right
-      refine ⟨by omega, ?_⟩
-      rw [h8] at h4
-      have zero : ∀ (g : Nat) (x : Int), 0 < g → (g : Int) * (x * x) = 0 → x = 0 := by
-        intro g x hg h
-        rcases Int.mul_eq_zero.mp h with h | h
-        · omega
-        · rcases Int.mul_eq_zero.mp h with h | h <;> exact h
-      rw [zero L.g1 S1 g1 (by omega), zero L.g2 S2 g2 (by omega)] at h5
-      omega
-    · left; omega
+    · exact B F T e hF h4 h5 hT
+  omega
 end CC
 end BookCrossing.Cyclic

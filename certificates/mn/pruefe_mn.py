@@ -6,7 +6,7 @@ and all 3^12 choices of the pages of the twelve edges that
     sum over all 144 ways to name the vertices of  [ A * crossing(a0 b0, a1 b1) - P * same(a0 b0, a0 b1) - Q * same(a0 b0, a1 b0) - B - T1 - T2 - T3 ]  >= 0,
 
 where same(...) is 1 if the two edges are on the same page, and T1, T2, T3 are the products of the functions for two further vertices or pairs
-of vertices (see Section 7 of the paper).
+of vertices (see Section 8 of the paper).
 The names of the pages do not matter, so the page of the first edge can be 0 and the first other page can be 1.
 Call: python3 pruefe_mn.py [path of Data.lean]"""
 import itertools, os, re, sys, time

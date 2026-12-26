@@ -1,5 +1,5 @@
 import BookCrossing.Cyclic.Local
-/-! Fast evaluation of the checks for lists of types: crossings are looked up in tables over the subsets of the a-vertices, and only natural numbers are used. -/
+/-! Fast evaluation of crossings and inner products: crossings are looked up in tables over the subsets of the a-vertices, and only natural numbers are used. -/
 namespace BookCrossing.Cyclic
 open BookCrossing BookCrossing.Check
 open BookCrossing.Num (sumN sumN_congr sumN_add)
@@ -135,71 +135,6 @@ theorem crD_eq {m : Nat} (hm : m * m < 128) {d d' : Nat} (h : d ≤ d') (f f' : 
     rw [ite_eq_right (Nat.lt_irrefl _), ite_eq_right (Nat.lt_irrefl _), Nat.sub_self]
     show min (crF m 0 f f') (crF m 0 f' f) = _
     rw [crF_eq hm 0 f f' hf, crF_eq hm 0 f' f hf']
-
-namespace Loc
-variable (L : Loc)
-def wt : List Nat := L.g1 :: L.g2 :: L.G
-/-- `∑ g o x` for the shifted values `x` of a type -/
-noncomputable def hN (o : Nat) (a : Ent) : Nat := Nat.mul o (sumL (scale L.wt (nat o a.v)))
-noncomputable def pairN (o m l : Nat) (a b : Ent) : Bool :=
-  and (Nat.ble a.d b.d) (Nat.ble (Nat.add (Nat.add (Nat.mul L.E l) (Nat.mul (Nat.mul o o) (sumL L.wt))) (dotN (scale L.wt (nat o a.v)) (nat o b.v)))
-    (Nat.add (Nat.mul L.E (crD m (Nat.sub b.d a.d) (uncode a.c) (uncode b.c))) (Nat.add (L.hN o a) (L.hN o b))))
-/-- checks for a single type -/
-noncomputable def oneN (o l s : Nat) (a : Ent) : Bool :=
-  and (and (Nat.beq a.v.length L.wt.length) (a.v.all fun z => decide (0 ≤ z + o)))
-    (and (decide ((1 + (a.v.headD 0 + a.v.tail.headD 0)) % 3 = 0))
-      (Nat.ble (Nat.add (Nat.add (Nat.mul L.E l) (Nat.mul (Nat.mul o o) (sumL L.wt))) (dotN (scale L.wt (nat o a.v)) (nat o a.v))) (Nat.add (Nat.mul L.E s) (Nat.add (L.hN o a) (L.hN o a)))))
-/-- everything that is checked for a list; `o` is larger than the absolute values of the functions -/
-noncomputable def fast (o m l s : Nat) : Bool :=
-  and (and (Nat.blt 0 L.E) (and (Nat.blt 0 L.g1) (Nat.blt 0 L.g2))) (and (Nat.blt (Nat.mul m m) 128) (and (L.F.all (L.oneN o l s)) (allP (L.pairN o m l) L.F)))
-variable {L}
-theorem P_nat {o l s : Nat} {a b : Ent} (ha : L.oneN o l s a = true) (hb : L.oneN o l s b = true) :
-    L.P a b = (dotN (scale L.wt (nat o a.v)) (nat o b.v) : Int) - (L.hN o a : Int) - (L.hN o b : Int) + ((o * o * sumL L.wt : Nat) : Int) := by
-  have good : ∀ {a : Ent}, L.oneN o l s a = true → a.v.length = L.wt.length ∧ ∀ z, z ∈ a.v → 0 ≤ z + o := by
-    intro a ha
-    unfold oneN at ha
-    rw [Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true] at ha
-    exact ⟨Nat.eq_of_beq_eq_true ha.1.1, fun z hz => by have := ha.1.2 z hz; rw [decide_eq_true_eq] at this; exact this⟩
-  obtain ⟨a1, a2⟩ := good ha
-  obtain ⟨b1, b2⟩ := good hb
-  have h := dot_low o L.wt (nat o a.v) (nat o b.v) (by rw [length_nat]; exact a1) (by rw [length_nat]; exact b1)
-  rw [low_nat o a.v a2, low_nat o b.v b2] at h
-  show dot L.wt a.v b.v = _
-  rw [h]
-  have e1 : (L.hN o a : Int) = o * (sumL (scale L.wt (nat o a.v)) : Int) := Int.natCast_mul _ _
-  have e2 : (L.hN o b : Int) = o * (sumL (scale L.wt (nat o b.v)) : Int) := Int.natCast_mul _ _
-  rw [e1, e2, Int.natCast_mul, Int.natCast_mul]
-theorem fast_sound {o m l s : Nat} (h : L.fast o m l s = true) : L.Ok m l s := by
-  unfold fast at h
-  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
-  obtain ⟨⟨h1, h2, h3⟩, hm, h4, h5⟩ := h
-  have hm : m * m < 128 := Nat.le_of_ble_eq_true hm
-  rw [List.all_eq_true] at h4
-  refine ⟨⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3⟩, fun a ha b hb => ?_, fun a ha => ?_, fun a ha => ?_⟩
-  · refine allP_sound' (L.pairN o m l) (fun a b => L.oneN o l s a = true → L.oneN o l s b = true → ((L.E * l : Nat) : Int) + L.P a b ≤ ((L.E * a.cr m b : Nat) : Int)) (fun a b h ha hb => ?_) (fun a b h ha hb => ?_)
-      L.F h5 a ha b hb (h4 a ha) (h4 b hb)
-    · unfold pairN at h
-      rw [Bool.and_eq_true] at h
-      have h6 := Nat.le_of_ble_eq_true h.1
-      have h7 : L.E * l + o * o * sumL L.wt + dotN (scale L.wt (nat o a.v)) (nat o b.v) ≤ L.E * crD m (b.d - a.d) (uncode a.c) (uncode b.c) + (L.hN o a + L.hN o b) := Nat.le_of_ble_eq_true h.2
-      rw [crD_eq hm h6 (uncode a.c) (uncode b.c) (fun i _ => uncode_lt _ i) (fun i _ => uncode_lt _ i)] at h7
-      rw [P_nat ha hb]
-      have h8 : a.cr m b = crT m a.d (uncode a.c) b.d (uncode b.c) := rfl
-      rw [h8]; omega
-    · have := h hb ha
-      unfold P Ent.cr at this ⊢
-      rw [dot_symm, crT_symm]; exact this
-  · have h6 := h4 a ha
-    rw [P_nat h6 h6]
-    unfold oneN at h6
-    rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h6
-    have h7 : L.E * l + o * o * sumL L.wt + dotN (scale L.wt (nat o a.v)) (nat o a.v) ≤ L.E * s + (L.hN o a + L.hN o a) := Nat.le_of_ble_eq_true h6.2.2
-    omega
-  · have h6 := h4 a ha
-    unfold oneN at h6
-    rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h6
-    exact h6.2.1
-end Loc
 
 /-! ### Trees over all subsets -/
 /-- tabulation of a function of subsets -/

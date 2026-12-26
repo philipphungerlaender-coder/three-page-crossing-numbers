@@ -1,4 +1,4 @@
-"""Second, independent enumeration for K_{6,n} (Proposition "enum" of the paper). Only needs numpy. Call: python3 zweite_aufzaehlung_k6.py [nmax]
+"""Second, independent enumeration for K_{6,n} (Theorem 1(a) of the paper). Only needs numpy. Call: python3 zweite_aufzaehlung_k6.py [nmax]
 
 Differences to enum2.cpp / enum3.cpp: the costs are counted from the definition of a crossing with explicit positions on the spine, a multiset is only extended by
 an element that has the largest share of the cost afterwards, and multisets that are equal up to symmetry are recognized by a 64-bit fingerprint instead of a sorted list.

@@ -1,0 +1,53 @@
+types 4374, group 72
+orbits of types 70
+n=2 V=0 least=Some(0) classes=6636 without good triple=6636 candidates=15724 | cost:classes/free 0:6636/6636
+   |D_2| = 0 (free 0, triples tried 0)
+n=3 V=0 least=Some(0) classes=87521 without good triple=80887 candidates=189703 | cost:classes/free 0:7371/737 1:80150/80150
+   |D_3| = 0 (free 0, triples tried 0)
+n=4 V=3 least=Some(1) classes=55731 without good triple=54334 candidates=108464 | cost:classes/free 1:54/54 2:2675/2675 3:53002/51605
+   |D_4| = 2729 (free 2729, triples tried 0)
+n=5 V=6 least=Some(4) classes=31028 without good triple=24248 candidates=48921 | cost:classes/free 4:42/42 5:1519/1519 6:29467/22687
+   |D_5| = 1561 (free 1561, triples tried 0)
+n=6 V=9 least=Some(8) classes=21181 without good triple=9157 candidates=33350 | cost:classes/free 8:90/90 9:1098/936 10:19993/8131
+   |D_6| = 90 (free 90, triples tried 0)
+n=7 V=15 least=Some(14) classes=10811 without good triple=3710 candidates=13850 | cost:classes/free 14:420/420 15:10391/3290
+   |D_7| = 420 (free 420, triples tried 698)
+n=8 V=21 least=Some(20) classes=3816 without good triple=2601 candidates=6981 | cost:classes/free 20:429/429 21:3387/2172
+   |D_8| = 429 (free 429, triples tried 1300)
+n=9 V=27 least=Some(26) classes=2607 without good triple=1743 candidates=4923 | cost:classes/free 26:45/45 27:324/324 28:2238/1374
+   |D_9| = 45 (free 45, triples tried 301)
+n=10 V=36 least=Some(34) classes=1620 without good triple=1458 candidates=2868 | cost:classes/free 34:45/45 35:207/207 36:1368/1206
+   |D_10| = 252 (free 252, triples tried 1936)
+n=11 V=45 least=Some(43) classes=1332 without good triple=1170 candidates=2856 | cost:classes/free 43:45/45 44:162/162 45:1125/963
+   |D_11| = 207 (free 207, triples tried 1635)
+n=12 V=54 least=Some(54) classes=1233 without good triple=1233 candidates=2319 | cost:classes/free 54:333/333 55:900/900
+   |D_12| = 0 (free 0, triples tried 0)
+n=13 V=66 least=Some(65) classes=990 without good triple=990 candidates=2796 | cost:classes/free 65:126/126 66:864/864
+   |D_13| = 126 (free 126, triples tried 651)
+n=14 V=78 least=Some(77) classes=828 without good triple=828 candidates=2511 | cost:classes/free 77:126/126 78:702/702
+   |D_14| = 126 (free 126, triples tried 651)
+n=15 V=90 least=Some(90) classes=657 without good triple=657 candidates=1722 | cost:classes/free 90:171/171 91:486/486
+   |D_15| = 0 (free 0, triples tried 0)
+n=16 V=105 least=Some(104) classes=459 without good triple=459 candidates=1074 | cost:classes/free 104:45/45 105:414/414
+   |D_16| = 45 (free 45, triples tried 315)
+n=17 V=120 least=Some(119) classes=288 without good triple=288 candidates=909 | cost:classes/free 119:45/45 120:243/243
+   |D_17| = 45 (free 45, triples tried 315)
+n=18 V=135 least=Some(136) classes=207 without good triple=207 candidates=411 | cost:classes/free 136:207/207
+   |D_18| = 0 (free 0, triples tried 0)
+n=19 V=153 least=Some(153) classes=45 without good triple=45 candidates=135 | cost:classes/free 153:45/45
+   |D_19| = 0 (free 0, triples tried 0)
+n=20 V=171 least=Some(171) classes=45 without good triple=45 candidates=105 | cost:classes/free 171:45/45
+   |D_20| = 0 (free 0, triples tried 0)
+n=21 V=189 least=Some(190) classes=45 without good triple=45 candidates=45 | cost:classes/free 190:45/45
+   |D_21| = 0 (free 0, triples tried 0)
+n=22 V=210 least=None classes=0 without good triple=0 candidates=0 | cost:classes/free 
+   |D_22| = 0 (free 0, triples tried 0)
+no class without a good triple is left at n = 22
+n=23 V=231 least=None classes=0 without good triple=0 candidates=0 | cost:classes/free 
+   |D_23| = 0 (free 0, triples tried 0)
+no class without a good triple is left at n = 23
+zero triples examined 9567, good 7599
+
+real	0m50.456s
+user	0m50.776s
+sys	0m0.004s

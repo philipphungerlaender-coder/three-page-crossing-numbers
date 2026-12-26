@@ -75,7 +75,7 @@ theorem four_copies0 (q : Prop) [Decidable q] (a a' b b' L s s' t t' : Nat) (hs 
     (h1 : a ≠ b) (h2 : a ≠ b') (h3 : a' ≠ b) (h4 : a' ≠ b') :
     ch q (a * L + s) (b * L + t) (a' * L + s') (b' * L + t') + ch q (a * L + s') (b * L + t) (a' * L + s) (b' * L + t')
       + (ch q (a * L + s) (b * L + t') (a' * L + s') (b' * L + t) + ch q (a * L + s') (b * L + t') (a' * L + s) (b' * L + t))
-      ≤ 4 * ch q a b a' b' + 2 * (tie a a' + tie b b') := by
+      ≤ 4 * ch q a b a' b' + 2 * (tie a a' + tie b b' - tie a a' * tie b b') := by
   have hK := ch_bound q a b a' b'
   have ha := tie_bound a a'
   have hb := tie_bound b b'
@@ -85,10 +85,14 @@ theorem four_copies0 (q : Prop) [Decidable q] (a a' b b' L s s' t t' : Nat) (hs 
     by_cases f : b = b'
     · subst f
       rw [tie_eq rfl]
-      have k1 := ch_bound q (a * L + s) (b * L + t) (a * L + s') (b * L + t')
-      have k2 := ch_bound q (a * L + s') (b * L + t) (a * L + s) (b * L + t')
-      have k3 := ch_bound q (a * L + s) (b * L + t') (a * L + s') (b * L + t)
-      have k4 := ch_bound q (a * L + s') (b * L + t') (a * L + s) (b * L + t)
+      have key : ∀ t t', t < L → t' < L → ch q (a * L + s) (b * L + t) (a * L + s') (b * L + t') + ch q (a * L + s') (b * L + t) (a * L + s) (b * L + t') ≤ 1 := by
+        intro t t' ht ht'
+        apply ch_two
+        rw [alternate_iff, alternate_iff]
+        simp only [copy_iff h1 hs ht, copy_iff h1 hs' ht, copy_iff h1 hs ht', copy_iff h1 hs' ht', copy_iff h1.symm ht hs, copy_iff h1.symm ht hs', copy_iff h1.symm ht' hs, copy_iff h1.symm ht' hs']
+        omega
+      have k1 := key t t' ht ht'
+      have k2 := key t' t ht' ht
       omega
     · have key : ∀ t t', t < L → t' < L → ch q (a * L + s) (b * L + t) (a * L + s') (b' * L + t') + ch q (a * L + s') (b * L + t) (a * L + s) (b' * L + t') ≤ 1 := by
         intro t t' ht ht'
@@ -117,19 +121,19 @@ theorem four_copies0 (q : Prop) [Decidable q] (a a' b b' L s s' t t' : Nat) (hs 
         rw [alternate_iff, alternate_iff]
         simp only [copy_iff h2 hs ht', copy_iff h3 hs' ht, copy_iff e hs hs', copy_iff f ht ht', copy_iff h2.symm ht' hs, copy_iff h3.symm ht hs',
           copy_iff (Ne.symm e) hs' hs, copy_iff (Ne.symm f) ht' ht]
-      rw [key s s' t t' hs hs' ht ht', key s' s t t' hs' hs ht ht', key s s' t' t hs hs' ht' ht, key s' s t' t hs' hs ht' ht]
+      rw [tie_ne e, tie_ne f, key s s' t t' hs hs' ht ht', key s' s t t' hs' hs ht ht', key s s' t' t hs hs' ht' ht, key s' s t' t hs' hs ht' ht]
       omega
 /-- `1` if `q` holds, otherwise `0` -/
 def sm (q : Prop) [Decidable q] : Int := if q then 1 else 0
-/-- The four orders of the copies together: twice `1` for every coincidence, otherwise four times the crossing of the original chords; and nothing if the chords are on different pages. -/
+/-- The four orders of the copies together: `2` if the original chords have a common end or are equal, otherwise four times the crossing of the original chords; and nothing if the chords are on different pages. -/
 theorem four_copies (q : Prop) [Decidable q] (a a' b b' L s s' t t' : Nat) (hs : s < L) (hs' : s' < L) (ht : t < L) (ht' : t' < L)
     (h1 : a ≠ b) (h2 : a ≠ b') (h3 : a' ≠ b) (h4 : a' ≠ b') :
     ch q (a * L + s) (b * L + t) (a' * L + s') (b' * L + t') + ch q (a * L + s') (b * L + t) (a' * L + s) (b' * L + t')
       + (ch q (a * L + s) (b * L + t') (a' * L + s') (b' * L + t) + ch q (a * L + s') (b * L + t') (a' * L + s) (b' * L + t))
-      ≤ 4 * ch q a b a' b' + 2 * (sm q * tie a a' + sm q * tie b b') := by
+      ≤ 4 * ch q a b a' b' + 2 * (sm q * tie a a' + sm q * tie b b' - sm q * (tie a a' * tie b b')) := by
   by_cases hq : q
   · have e : sm q = 1 := ite_eq_left hq
-    rw [e, Int.one_mul, Int.one_mul]
+    rw [e, Int.one_mul, Int.one_mul, Int.one_mul]
     exact four_copies0 q a a' b b' L s s' t t' hs hs' ht ht' h1 h2 h3 h4
   · have e : sm q = 0 := ite_eq_right hq
     have z : ∀ x y u v, ch q x y u v = 0 := fun x y u v => ite_eq_right fun h => hq h.1

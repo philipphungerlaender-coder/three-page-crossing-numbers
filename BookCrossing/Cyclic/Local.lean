@@ -1,5 +1,5 @@
 import BookCrossing.Cyclic.Words
-/-! Certificates for lists in which all types belong to a short list. -/
+/-! Lists of types that are given relative to a fixed type. -/
 namespace BookCrossing.Cyclic
 open BookCrossing BookCrossing.Check
 
@@ -27,23 +27,6 @@ theorem dsum_dot {ι : Type} (T : List ι) : ∀ (G : List Nat) (r : ι → List
 def crT (m d : Nat) (f : Nat → Nat) (d' : Nat) (f' : Nat → Nat) : Nat :=
   if d < d' then crel m (d' - d) f f' else if d' < d then crel m (d - d') f' f else min (crel m 0 f f') (crel m 0 f' f)
 def Ent.cr (m : Nat) (a b : Ent) : Nat := crT m a.d (uncode a.c) b.d (uncode b.c)
-
-/-- A certificate for a list of types: common factor `E` of the crossings, positive weights `g1`, `g2` and further weights. -/
-structure Loc where
-  E : Nat
-  g1 : Nat
-  g2 : Nat
-  G : List Nat
-  F : List Ent
-namespace Loc
-def P (L : Loc) (a b : Ent) : Int := dot (L.g1 :: L.g2 :: L.G) a.v b.v
-/-- `l` is the bound for pairs and `s` the least number of self-crossings -/
-structure Ok (L : Loc) (m l s : Nat) : Prop where
-  pos : 0 < L.E ∧ 0 < L.g1 ∧ 0 < L.g2
-  pair : ∀ a, a ∈ L.F → ∀ b, b ∈ L.F → ((L.E * l : Nat) : Int) + L.P a b ≤ ((L.E * a.cr m b : Nat) : Int)
-  diag : ∀ a, a ∈ L.F → ((L.E * l : Nat) : Int) + L.P a a ≤ ((L.E * s : Nat) : Int)
-  cls : ∀ a, a ∈ L.F → (1 + (a.v.headD 0 + a.v.tail.headD 0)) % 3 = 0
-end Loc
 
 theorem crT_symm (m d d' : Nat) (f f' : Nat → Nat) : crT m d f d' f' = crT m d' f' d f := by
   unfold crT
@@ -75,29 +58,6 @@ theorem allP_sound {ι : Type} (p : ι → ι → Bool) (sym : ∀ a b, p a b = 
     · rw [e]; exact row L h'.2.1 b e'
     · rw [e']; exact sym _ _ (row L h'.2.1 a e)
     · exact allP_sound p sym L h'.2.2 a e b e'
-namespace Loc
-/-- everything that is checked for a list -/
-noncomputable def check (L : Loc) (m l s : Nat) : Bool :=
-  and (and (Nat.blt 0 L.E) (and (Nat.blt 0 L.g1) (Nat.blt 0 L.g2)))
-    (and (L.F.all fun a => and (decide (((L.E * l : Nat) : Int) + L.P a a ≤ ((L.E * s : Nat) : Int))) (decide ((1 + (a.v.headD 0 + a.v.tail.headD 0)) % 3 = 0)))
-      (allP (fun a b => decide (((L.E * l : Nat) : Int) + L.P a b ≤ ((L.E * a.cr m b : Nat) : Int))) L.F))
-theorem check_sound {L : Loc} {m l s : Nat} (h : L.check m l s = true) : L.Ok m l s := by
-  unfold check at h
-  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
-  obtain ⟨⟨h1, h2, h3⟩, h4, h5⟩ := h
-  rw [List.all_eq_true] at h4
-  have h4' : ∀ a, a ∈ L.F → ((L.E * l : Nat) : Int) + L.P a a ≤ ((L.E * s : Nat) : Int) ∧ (1 + (a.v.headD 0 + a.v.tail.headD 0)) % 3 = 0 := by
-    intro a ha
-    have := h4 a ha
-    rw [Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq] at this; exact this
-  refine ⟨⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3⟩, fun a ha b hb => ?_, fun a ha => (h4' a ha).1, fun a ha => (h4' a ha).2⟩
-  have := allP_sound _ (fun a b h => by
-    rw [decide_eq_true_eq] at h ⊢
-    unfold P Ent.cr at h ⊢
-    rw [dot_symm, crT_symm]; exact h) L.F h5 a ha b hb
-  rw [decide_eq_true_eq] at this; exact this
-end Loc
-
 theorem pairs_mono' {ι : Type} {F G : ι → ι → Int} : ∀ {L : List ι}, (∀ a, a ∈ L → ∀ b, b ∈ L → F a b ≤ G a b) → pairs F L ≤ pairs G L
   | [], _ => Int.le_refl _
   | a :: L, h => by
@@ -106,40 +66,6 @@ theorem pairs_mono' {ι : Type} {F G : ι → ι → Int} : ∀ {L : List ι}, (
 theorem pairs_smul {ι : Type} (c : Int) (F : ι → ι → Int) : ∀ L : List ι, pairs (fun a b => c * F a b) L = c * pairs F L
   | [] => by simp [pairs]
   | a :: L => by simp only [pairs]; rw [lsum_smul, pairs_smul c F L, Int.mul_add]
-theorem mod_lsum {ι : Type} {F : ι → Int} : ∀ {L : List ι}, (∀ a, a ∈ L → F a % 3 = 0) → lsum F L % 3 = 0
-  | [], _ => rfl
-  | a :: L, h => by
-    have h1 := h a (by simp)
-    have h2 := mod_lsum (L := L) fun b hb => h b (by simp [hb])
-    simp only [lsum]; omega
-
-theorem local_bound {ι : Type} (L : Loc) {m l s : Nat} (hL : L.Ok m l s) (T : List ι) (co : ι → ι → Int) (e : ι → Ent) (he : ∀ y, y ∈ T → e y ∈ L.F)
-    (hco : ∀ y, y ∈ T → ∀ z, z ∈ T → co y z = ((e y).cr m (e z) : Int)) :
-    ∃ S1 S2 : Int, ((L.E * l : Nat) : Int) * (T.length * T.length) + ((L.g1 : Int) * (S1 * S1) + (L.g2 : Int) * (S2 * S2)) ≤ L.E * (2 * pairs co T + s * T.length)
-      ∧ ((T.length : Int) + (S1 + S2)) % 3 = 0 := by
-  refine ⟨lsum (fun x => (e x).v.headD 0) T, lsum (fun x => (e x).v.tail.headD 0) T, ?_, ?_⟩
-  · have h1 : pairs (fun y z => ((L.E * l : Nat) : Int) + L.P (e y) (e z)) T ≤ pairs (fun y z => (L.E : Int) * co y z) T := by
-      apply pairs_mono'; intro y hy z hz
-      rw [hco y hy z hz, ← Int.natCast_mul]; exact hL.pair _ (he y hy) _ (he z hz)
-    rw [pairs_smul] at h1
-    have h2 := dsum_eq_pairs (fun y z => ((L.E * l : Nat) : Int) + L.P (e y) (e z)) (fun y z => by unfold Loc.P; rw [dot_symm]) T
-    rw [dsum_add (fun _ _ => ((L.E * l : Nat) : Int)) fun y z => L.P (e y) (e z), dsum_const] at h2
-    have h3 := lsum_mono (L := T) fun y hy => hL.diag _ (he y hy)
-    rw [lsum_const] at h3
-    have h4 : (L.g1 : Int) * (lsum (fun x => (e x).v.headD 0) T * lsum (fun x => (e x).v.headD 0) T) + (L.g2 : Int) * (lsum (fun x => (e x).v.tail.headD 0) T * lsum (fun x => (e x).v.tail.headD 0) T)
-        ≤ dsum (fun y z => L.P (e y) (e z)) T := by
-      show _ ≤ dsum (fun y z => (L.g1 : Int) * ((e y).v.headD 0 * (e z).v.headD 0) + ((L.g2 : Int) * ((e y).v.tail.headD 0 * (e z).v.tail.headD 0) + dot L.G (e y).v.tail.tail (e z).v.tail.tail)) T
-      rw [dsum_add (fun y z => (L.g1 : Int) * ((e y).v.headD 0 * (e z).v.headD 0)), dsum_add (fun y z => (L.g2 : Int) * ((e y).v.tail.headD 0 * (e z).v.tail.headD 0)), dsum_smul, dsum_smul]
-      have h5 := dsum_dot T L.G fun x => (e x).v.tail.tail
-      have h6 : dsum (fun y z => (e y).v.headD 0 * (e z).v.headD 0) T = lsum (fun x => (e x).v.headD 0) T * lsum (fun x => (e x).v.headD 0) T := lsum_mul _ _ T
-      have h7 : dsum (fun y z => (e y).v.tail.headD 0 * (e z).v.tail.headD 0) T = lsum (fun x => (e x).v.tail.headD 0) T * lsum (fun x => (e x).v.tail.headD 0) T := lsum_mul _ _ T
-      rw [h6, h7]; omega
-    have e1 : (L.E : Int) * (2 * pairs co T + s * T.length) = 2 * (L.E * pairs co T) + ((L.E * s : Nat) : Int) * T.length := by
-      rw [Int.natCast_mul]; grind
-    rw [e1]; omega
-  · have h := mod_lsum (L := T) fun y hy => hL.cls _ (he y hy)
-    rw [lsum_add (fun _ => (1 : Int)), lsum_add, lsum_const] at h; omega
-
 /-! ### Types relative to a fixed type -/
 variable {m : Nat}
 theorem crT_act (w : List Bool) (d d' : Nat) {f f' : Nat → Nat} (hf : ∀ i, i < m → f i < 3) (hf' : ∀ i, i < m → f' i < 3) :

@@ -8,7 +8,7 @@ Case 1, s and t not in the orbit of T:
 Case 2, s and t compatible with T and with each other, where v(s) = C(s, T) - L and u is given in Data2.lean:
     C(s, t) - L + (v(s) u(t) + u(s) v(t)) / 2  >=  sum of squares, evaluated at s and t
 
-(see Section 5 of the paper). C is computed from the positions of the vertices on the line.
+(see Section 6 of the paper). C is computed from the positions of the vertices on the line.
 Call: python3 pruefe_k7.py [directory with the Lean files]"""
 import itertools, os, re, sys, time
 import numpy as np
