@@ -1,6 +1,6 @@
 # Certificates of the formal proof
 
-These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K6/Data.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K9/Data.lean` and `Flag/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 6, Clarabel are needed.
+These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K6/Data.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data.lean`, `K9/Data.lean` and `Flag/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 6, Clarabel are needed.
 
 A new run gives slightly different functions, and the parameters below are typical values. The rounding steps are deterministic.
 
@@ -30,12 +30,23 @@ The programs work for every m divisible by 3 and use functions that are given re
     g++ -O3 -march=native -fopenmp -shared -fPIC sep.cpp -o sep.so
     g++ -O3 -march=native -shared -fPIC hess.cpp -o hess.so
 
-`rel.py` contains the types, the costs, the symmetries and the spaces of functions, `ipm.py` the interior point method. The bounds are attained, so the values of the sum of squares at many pairs of types are fixed. They are determined first (`exakt.py`, `exakt_ad.py`, `gram9.py`, `gram_vor.py`), then rounded exactly (`exq.py`), and only the rest is rounded with some slack.
+`rel.py` contains the types, the costs, the symmetries and the spaces of functions, `ipm.py` the interior point method. The bounds are attained, so the values of the sum of squares at many pairs of types are fixed. They are determined first (`exakt.py`, `exakt_ad.py`, `gram9.py`, `gram_vor.py`), then rounded exactly (`exq.py`), and only the rest is rounded with some slack. The steps for both values of m are
 
-- **m = 9**, asymptotic bound (`BookCrossing/K9/Data.lean`): `exakt_ad.py` (numerical solution, pairs and functions are added step by step), `exq.py` (exact part), `rest.py` and `niedrig.py` (rest, with few functions), `runde9.py` (rounding, exact check of all pairs), `lean_daten.py` (Lean file).
-- **m = 6**, bound with constant error (`BookCrossing/K6/Data.lean`): `bordad.py` (as `exakt_ad.py`, but with the linear terms and the inequality for the diagonal, minimizes the constant error), `qx.py` (exact part), `restb.py` (rest), `rundeb.py` (rounding, exact check, lists of the types close to the optimal types I and II), `fe_liste.py` and `c2s.py` (small certificates for these two lists), `lean_exakt.py` (Lean file).
+- `bordad.py`: numerical solution with the linear terms and the inequality for the diagonal. Pairs of types and functions are added step by step, and the constant error is minimized. This takes a few hours for m = 9.
+- `qx.py`: exact part
+- `restb.py`: rest, with some slack
+- `rundeb.py`: rounding, exact check of all pairs, lists of the types close to the optimal types I and II
+- `fe_liste.py` and `c2s.py`: small certificates for these two lists
+- `lean_exakt.py`: Lean file
 
-The calls and parameters are described at the top of each file. `pruefe_exakt.py` (m = 6) and `pruefe_k9.py` (m = 9) are independent of these programs. They read the Lean files, recompute the numbers of crossings from the positions of the vertices and test all inequalities in exact integers (less than a second and less than a minute, only NumPy). `pruefe_exakt.py` also recomputes the number 303 in the theorem.
+For m = 9 the final steps were (`a.npz` is a solution from `bordad.py`, `gram9.txt` contains the values of the sum of squares at the pairs of optimal types):
+
+    GRAM="$(cat gram9.txt)" S2=0.0166 python3 qx.py a.npz q.npz 240
+    AL=3 E0=3/2 O0=1/2 N1=1 S1=0.0002 DELTA=0.0008 DD=0.004 python3 restb.py q.npz a.npz r.npz 40 6000 6
+    AL=3 E0=3/2 O0=1/2 N1=1 S1=1/5000 python3 rundeb.py q.npz r.npz z.pkl 3600 0.0166
+    python3 lean_exakt.py z.pkl C2s_9_I.pkl C2s_9_II.pkl Data.lean K9 C9
+
+The other calls and parameters are described at the top of each file. `pruefe_exakt.py` is independent of these programs. It reads `BookCrossing/K6/Data.lean` or `K9/Data.lean`, recomputes the numbers of crossings from the positions of the vertices and tests all inequalities in exact integers (less than a second for m = 6 and less than a minute for m = 9, only NumPy). It also recomputes the numbers 303 and 1203 in the theorem.
 
 ## m = 7 (directory `m7`)
 
@@ -74,6 +85,12 @@ After every call of `nlsa.py`, `nlsb.py` and `nlsc.py` the last line of the outp
 
 `pruefe_k7.py` is independent of these programs. It reads `BookCrossing/K7/Data1.lean` and `Data2*.lean`, recomputes the numbers of crossings from the positions of the vertices and tests both inequalities for all pairs of types in exact integers (about one minute, only NumPy).
 
+## m = 8 (directory `m8`)
+
+The value 7/3 of q_8 is attained by many solutions with three types, so equality is forced at many pairs of types. The certificate consists of weights for the pairs of types, which use the optimality conditions of first and second order, and a sum of squares. The programs for the numerical solution are in `m8/numerik`, the ones for the exact certificate and the Lean file in `m8/exakt`. The steps are described in [`m8/README.md`](m8/README.md).
+
+`m8/pruefe_k8.py` is independent of these programs. It reads `BookCrossing/K8/Data.lean`, recomputes the numbers of crossings from the positions of the vertices and tests the inequality for all 57,421,872 pairs of types in exact integers (about 6 seconds, only NumPy).
+
 ## All m and n (directory `mn`)
 
 About two and a half hours in total on two processor cores, with up to 8 GB of memory. In the directory `mn`:
@@ -86,10 +103,14 @@ About two and a half hours in total on two processor cores, with up to 8 GB of m
     SKAL=0.004 nlp.py 0.109 3e-4 50 16,40,100 a.npz               # Newton method for matrices of low rank, from a random start
     DELTA=0.05 SIG=0 nlp.py 0.109 3e-4 3000 16,40,100 b.npz a.npz
     DELTA=0.05 SIG=0 nlp.py 0.110 2e-4 3000 16,40,100 c.npz b.npz # until no inequality is violated (`neg 0`)
-    runden_mn.py c.npz 11/100 100000000 tabellen.txt              # rounding to integers, A = 10^8
-    ./pruefe_schnell tabellen.txt 100000000 5500000               # exact check of all cases
-    lean_mn.py tabellen.txt 100000000 5500000 ../../BookCrossing/Flag     # Data.lean
+    GA=1/600 GB=1/600 DELTA=0.01 SIG=1e-3 HALT=2e-6 nlp3.py 0.110 2e-4 25 16,40,100 d.npz c.npz
+                                                                  # with the terms for two edges on the same page with a common vertex
+    runden_mn.py d.npz 11/100 100000000 1/600 tabellen.txt        # rounding to integers, A = 10^8, B = 5166666, E = 500001
+    ./pruefe_schnell tabellen.txt 100000000 5166666 500001 500001 # exact check of all cases
+    lean_mn.py tabellen.txt 100000000 5166666 500001 500001 ../../BookCrossing/Flag     # Data.lean
     tab_lean.py ../../BookCrossing/Flag                           # files with the names of the tables of products
     steps_lean.py ../../BookCrossing/Flag                         # Steps.lean: short ways to rearrange the digits of the tables
 
-`pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bound (about 15 seconds, only NumPy).
+GA and GB are E/(3A). The bound with the smaller error term holds for m, n ≥ A/(2E), that is, for m, n ≥ 100.
+
+`pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bounds (about 15 seconds, only NumPy).

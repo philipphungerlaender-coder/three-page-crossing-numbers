@@ -1,5 +1,5 @@
-"""Aus der numerischen Loesung (R je Typ) die ganzzahligen Tabellen. Aufruf: loesung.npz mu(als Bruch) cA tabellen.txt
-Zeile u = gerundet( sqrt(72*cA*sc) * R ), cB = cA*mu/2."""
+"""Aus der numerischen Loesung (R je Typ) die ganzzahligen Tabellen. Aufruf: loesung.npz mu(als Bruch) cA g(als Bruch) tabellen.txt
+Zeile u = gerundet( sqrt(72*cA*sc) * R ). Mit H = cA*g, aufgerundet, ist cP = cQ = 3*H und cB = cA*mu/2 - 2*H."""
 import sys,os,numpy as np
 from fractions import Fraction
 from nlf import *
@@ -29,5 +29,6 @@ def speichere(T,datei):
         for p,X in T[(1,4)].items(): f.write(f"2 0 {p} {len(X)}\n"+"\n".join(" ".join(map(str,x.ravel())) for x in X)+"\n")
         for p,X in T[(1,2)].items(): f.write(f"3 0 {p} {len(X)}\n"+"\n".join(" ".join(map(str,x.ravel())) for x in X)+"\n")
 if __name__=="__main__":
-    y=np.load(sys.argv[1]); mu=Fraction(sys.argv[2]); cA=int(sys.argv[3]); aus=sys.argv[4]; rk=[int(x) for x in y['rk']]; T,mx=tabellen(y['R'],rk,cA); cB=int(cA*mu/2); print("groesster Eintrag",mx,"cB",cB,"Zeilen",{k:sum(len(x) for x in v.values()) for k,v in T.items()},"Typen",{k:len(v) for k,v in T.items()},"Zahlen",sum(x.size for v in T.values() for x in v.values()))
+    y=np.load(sys.argv[1]); mu=Fraction(sys.argv[2]); cA=int(sys.argv[3]); H=-((-cA*Fraction(sys.argv[4]))//1); aus=sys.argv[5]; rk=[int(x) for x in y['rk']]; T,mx=tabellen(y['R'],rk,cA); cB=int(cA*mu/2)-2*H
+    print("groesster Eintrag",mx,"Zeilen",{k:sum(len(x) for x in v.values()) for k,v in T.items()},"Typen",{k:len(v) for k,v in T.items()},"Zahlen",sum(x.size for v in T.values() for x in v.values())); print("cA cB cP cQ:",cA,cB,3*H,3*H)
     speichere(T,aus)

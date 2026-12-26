@@ -3,9 +3,10 @@
 Reads the integer functions from BookCrossing/Flag/Data.lean and tests for all cyclic orders of three vertices a and four vertices b
 and all 3^12 choices of the pages of the twelve edges that
 
-    sum over all 144 ways to name the vertices of  [ A * crossing(a0 b0, a1 b1) - B - T1 - T2 - T3 ]  >= 0,
+    sum over all 144 ways to name the vertices of  [ A * crossing(a0 b0, a1 b1) - P * same(a0 b0, a0 b1) - Q * same(a0 b0, a1 b0) - B - T1 - T2 - T3 ]  >= 0,
 
-where T1, T2, T3 are the products of the functions for two further vertices or pairs of vertices (see Section 6 of the paper).
+where same(...) is 1 if the two edges are on the same page, and T1, T2, T3 are the products of the functions for two further vertices or pairs
+of vertices (see Section 7 of the paper).
 The names of the pages do not matter, so the page of the first edge can be 0 and the first other page can be 1.
 Call: python3 pruefe_mn.py [path of Data.lean]"""
 import itertools, os, re, sys, time
@@ -16,6 +17,8 @@ path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Boo
 text = open(path).read()
 A = int(re.search(r"def cA : Nat := (\d+)", text).group(1))
 B = int(re.search(r"def cB : Nat := (\d+)", text).group(1))
+P = int(re.search(r"def cP : Nat := (\d+)", text).group(1))
+Q = int(re.search(r"def cQ : Nat := (\d+)", text).group(1))
 start = time.time()
 
 # the functions: rows of numbers with 16 bits, u + 2^15
@@ -118,6 +121,7 @@ for X in ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 2, 4)):            # u
             x, y, c = [X[k] for k in i], [Y[k] for k in j], F[:, i][:, :, j]
             if cyc(x[0], x[1], y[0]) != cyc(x[0], y[1], y[0]):
                 total += A * (c[:, 0, 0] == c[:, 1, 1])
+            total -= P * (c[:, 0, 0] == c[:, 0, 1]) + Q * (c[:, 0, 0] == c[:, 1, 0])
             for o in (0, 1):
                 for w, pts in enumerate(([x[0], x[1], x[2], y[0], y[1]], [x[0], x[1], y[0], x[2], y[1]])):
                     if order(pts, o):
@@ -133,5 +137,6 @@ for X in ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 2, 4)):            # u
     worst = m if worst is None else min(worst, m)
     print("a at", X, " smallest sum:", m, " time:", round(time.time() - start, 1), "s", flush=True)
 print("All sums nonnegative:", worst >= 0)
-print("Bound: B/(2A) =", B / (2 * A), "  fraction of C(m,2) C(n,2): 2B/A =", 2 * B / A)
+print("Bound: (3 B + P + Q) / (6 A) =", (3 * B + P + Q) / (6 * A), "  fraction of C(m,2) C(n,2):", 4 * (3 * B + P + Q) / (6 * A))
+print("Better error term for m >=", -(-A // (2 * P)) if P else None, "and n >=", -(-A // (2 * Q)) if Q else None)
 sys.exit(0 if worst >= 0 else 1)

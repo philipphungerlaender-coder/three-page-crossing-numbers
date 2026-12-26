@@ -13,6 +13,12 @@ theorem crossing_number_Kmn (m n c : Nat) (h : IsBookCrossingNumber m n 3 c) :
   · rw [← hD]; exact lower_bound D
   · exact Nat.le_trans (hmin (drawing m n)) (drawing_crossings m n)
 
+/-- For `m, n ≥ 100` the lower bound has the same term of second order as the upper bound: `0.0275 m² n² - m n (m + n) / 12 ≤ c`. -/
+theorem crossing_number_Kmn_large (m n c : Nat) (hm : 100 ≤ m) (hn : 100 ≤ n) (h : IsBookCrossingNumber m n 3 c) :
+    33 * (m * m * (n * n)) ≤ 1200 * c + 100 * (m * n * (m + n)) := by
+  obtain ⟨⟨D, hD⟩, -⟩ := h
+  rw [← hD]; exact lower_bound_100 D hm hn
+
 /-- For large `m` and `n`, the quotient `c / (m² n²)` lies between `0.0275 - ε` and `1 / 36 = 0.02777…`. -/
 theorem limit_Kmn (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ c : Nat, IsBookCrossingNumber m n 3 c →
     11 / 400 - ε < (c : Rat) / ((m : Rat) * m * ((n : Rat) * n)) ∧ (c : Rat) / ((m : Rat) * m * ((n : Rat) * n)) ≤ 1 / 36 := by

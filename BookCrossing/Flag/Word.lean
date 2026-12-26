@@ -23,6 +23,8 @@ def half4N (f : Nat → Nat → Nat → Nat → Nat) : Nat := Nat.add (Nat.add (
 section
 variable (x y v : Nat → Nat)
 def n0 (i0 i1 j0 j1 : Nat) : Nat := M0 (x i0) (y j0) (x i1) (y j1) (ed i0 j0) (ed i1 j1) v
+def nP (i0 j0 j1 : Nat) : Nat := M0 0 2 1 3 (ed i0 j0) (ed i0 j1) v
+def nQ (i0 i1 j0 : Nat) : Nat := M0 0 2 1 3 (ed i0 j0) (ed i1 j0) v
 noncomputable def n1 (w o : Bool) (i0 i1 i2 j0 j1 j2 j3 : Nat) : Nat :=
   M1 (ix4 sch1 i0 i1 j2 j3) (gt1 w) o (x i0) (x i1) (bif w then y j0 else x i2) (bif w then x i2 else y j0) (y j1) (y j2) (y j3)
     (ed i0 j0) (ed i0 j1) (ed i1 j0) (ed i1 j1) (ed i2 j0) (ed i2 j1) v
@@ -40,7 +42,9 @@ def nT (F1 : Bool → Bool → Nat → Nat → Nat → Nat → Nat → Nat → N
     (half3N (fun i0 i1 i2 => sym4N (F3 i0 i1 i2)) 0 1 2)
 /-- The values of `H` for all choices of the pages of eight edges are the digits of the difference `ZP - ZN`. -/
 noncomputable def ZP : Nat := Nat.add (Nat.mul cA (sym3N (fun i0 i1 _ => sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1) 0 1 2)) (Nat.mul 2 (Nat.mul (nT (c1 x y) (c2 x y) (c3 x y)) (ones 48 8)))
-noncomputable def ZN : Nat := Nat.add (Nat.mul (Nat.mul 144 cB) (ones 48 8)) (Nat.mul 2 (nT (n1 x y v) (n2 x y v) (n3' x y v)))
+noncomputable def ZN : Nat :=
+  Nat.add (Nat.add (Nat.mul (Nat.mul 144 cB) (ones 48 8)) (Nat.add (Nat.mul cP (sym3N (fun i0 _ _ => sym4N fun j0 j1 _ _ => nP v i0 j0 j1) 0 1 2)) (Nat.mul cQ (sym3N (fun i0 i1 _ => sym4N fun j0 _ _ _ => nQ v i0 i1 j0) 0 1 2))))
+    (Nat.mul 2 (nT (n1 x y v) (n2 x y v) (n3' x y v)))
 noncomputable def okS : Bool := okN (Nat.mul (Nat.pow 2 47) (ones 48 8)) (Nat.sub (Nat.add (ZP x y v) (Nat.mul (Nat.pow 2 47) (ones 48 8))) (ZN x y v))
 end
 /-- the first page different from 0 is 1 -/
@@ -163,6 +167,22 @@ theorem perm0 : ed i0 j0 ≠ ed i1 j1 ∧ (down 12).Perm (((down 12).filter fun 
   have := h.1
   rw [e, Nat.beq_refl] at this
   exact Bool.noConfusion this
+theorem permP : ed i0 j0 ≠ ed i0 j1 ∧ (down 12).Perm (((down 12).filter fun i => !(Nat.beq i (ed i0 j0) || Nat.beq i (ed i0 j1))) ++ [ed i0 j0, ed i0 j1]) := by
+  have h := all34 (fun i0 _ _ j0 j1 _ _ => !(Nat.beq (ed i0 j0) (ed i0 j1)) && (down 12).isPerm (((down 12).filter fun i => !(Nat.beq i (ed i0 j0) || Nat.beq i (ed i0 j1))) ++ [ed i0 j0, ed i0 j1]))
+    (by decide +kernel) hi hj
+  rw [Bool.and_eq_true] at h
+  refine ⟨fun e => ?_, List.isPerm_iff.1 h.2⟩
+  have := h.1
+  rw [e, Nat.beq_refl] at this
+  exact Bool.noConfusion this
+theorem permQ : ed i0 j0 ≠ ed i1 j0 ∧ (down 12).Perm (((down 12).filter fun i => !(Nat.beq i (ed i0 j0) || Nat.beq i (ed i1 j0))) ++ [ed i0 j0, ed i1 j0]) := by
+  have h := all34 (fun i0 i1 _ j0 _ _ _ => !(Nat.beq (ed i0 j0) (ed i1 j0)) && (down 12).isPerm (((down 12).filter fun i => !(Nat.beq i (ed i0 j0) || Nat.beq i (ed i1 j0))) ++ [ed i0 j0, ed i1 j0]))
+    (by decide +kernel) hi hj
+  rw [Bool.and_eq_true] at h
+  refine ⟨fun e => ?_, List.isPerm_iff.1 h.2⟩
+  have := h.1
+  rw [e, Nat.beq_refl] at this
+  exact Bool.noConfusion this
 theorem perm1 : (down 12).Perm [ed i0 j0, ed i0 j1, ed i1 j0, ed i1 j1, ed i2 j0, ed i2 j1, ed i0 j2, ed i1 j2, ed i2 j2, ed i0 j3, ed i1 j3, ed i2 j3] :=
   List.isPerm_iff.1 (all34 (fun i0 i1 i2 j0 j1 j2 j3 => (down 12).isPerm [ed i0 j0, ed i0 j1, ed i1 j0, ed i1 j1, ed i2 j0, ed i2 j1, ed i0 j2, ed i1 j2, ed i2 j2, ed i0 j3, ed i1 j3, ed i2 j3]) (by decide +kernel) hi hj)
 theorem perm2 : (down 12).Perm [ed i0 j0, ed i0 j1, ed i0 j2, ed i0 j3, ed i1 j0, ed i1 j1, ed i1 j2, ed i1 j3, ed i2 j0, ed i2 j1, ed i2 j2, ed i2 j3] :=
@@ -215,6 +235,10 @@ variable (x y v : Nat → Nat) (hv : ∀ e, v e < 3)
 include hv
 theorem S_T0 {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3) : S v (fun f => T0 x y (cf f) i0 i1 j0 j1) = (n0 x y v i0 i1 j0 j1 : Int) :=
   (M0_eq v hv (x i0) (y j0) (x i1) (y j1) _ _ (perm0 hi hj).1 (perm0 hi hj).2).symm
+theorem S_Pa {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3) : S v (fun f => Pa (cf f) i0 j0 j1) = (nP v i0 j0 j1 : Int) :=
+  (M0_eq v hv 0 2 1 3 _ _ (permP hi hj).1 (permP hi hj).2).symm
+theorem S_Pb {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3) : S v (fun f => Pb (cf f) i0 i1 j0) = (nQ v i0 i1 j0 : Int) :=
+  (M0_eq v hv 0 2 1 3 _ _ (permQ hi hj).1 (permQ hi hj).2).symm
 omit hv in
 theorem off_eq (F : (Nat → Nat) → Int) (b : Bool) (k : Nat) (n : Int) (h : n = PS (down 12) (fun f => F f + bif b then (k : Int) * (Kg : Int) else 0) v) :
     S v F = n - ((bif b then Nat.mul k Kg else 0 : Nat) : Int) * Int.ofNat (ones 48 8) := by
@@ -282,11 +306,12 @@ omit hv in
 theorem ZP_cast (a b c o : Nat) : ((Nat.add (Nat.mul a b) (Nat.mul 2 (Nat.mul c o)) : Nat) : Int) = (a : Int) * (b : Int) + 2 * ((c : Int) * Int.ofNat o) := by
   rw [addN_cast, mulN_cast, mulN_cast, mulN_cast]; rfl
 omit hv in
-theorem ZN_cast (a o c : Nat) : ((Nat.add (Nat.mul (Nat.mul 144 a) o) (Nat.mul 2 c) : Nat) : Int) = 144 * ((a : Int) * Int.ofNat o) + 2 * (c : Int) := by
-  rw [addN_cast, mulN_cast, mulN_cast, mulN_cast, Int.mul_assoc]; rfl
+theorem ZN_cast (a o p q s t c : Nat) : ((Nat.add (Nat.add (Nat.mul (Nat.mul 144 a) o) (Nat.add (Nat.mul p s) (Nat.mul q t))) (Nat.mul 2 c) : Nat) : Int) =
+    144 * ((a : Int) * Int.ofNat o) + ((p : Int) * (s : Int) + (q : Int) * (t : Int)) + 2 * (c : Int) := by
+  rw [addN_cast, addN_cast, addN_cast, mulN_cast, mulN_cast, mulN_cast, mulN_cast, mulN_cast, Int.mul_assoc]; rfl
 
 omit hv in
-theorem fin_arith (A J a1 a2 a3 b1 b2 b3 B : Int) : A - 144 * B - 2 * ((a1 - b1 * J) + (a2 - b2 * J) + (a3 - b3 * J)) = (A + 2 * ((b1 + b2 + b3) * J)) - (144 * B + 2 * (a1 + a2 + a3)) := by
+theorem fin_arith (A P Q J a1 a2 a3 b1 b2 b3 B : Int) : A - P - Q - 144 * B - 2 * ((a1 - b1 * J) + (a2 - b2 * J) + (a3 - b3 * J)) = (A + 2 * ((b1 + b2 + b3) * J)) - (144 * B + (P + Q) + 2 * (a1 + a2 + a3)) := by
   simp only [Int.add_mul]; omega
 omit hv in
 theorem nT_cast (F1 : Bool → Bool → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (F2 : Bool → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (F3 : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) :
@@ -308,15 +333,27 @@ theorem sum3_cast (F K : Nat → Nat → Nat → Nat → Nat → Nat → Nat →
     half3 (fun i0 i1 i2 => ((sym4N (F i0 i1 i2) : Nat) : Int)) 0 1 2 - half3 (fun i0 i1 i2 => ((sym4N (K i0 i1 i2) : Nat) : Int)) 0 1 2 * J =
       ((half3N (fun i0 i1 i2 => sym4N (F i0 i1 i2)) 0 1 2 : Nat) : Int) - ((half3N (fun i0 i1 i2 => sym4N (K i0 i1 i2)) 0 1 2 : Nat) : Int) * J := by
   simp only [half3N_cast]
+omit hv in
+theorem sym3_three {α : Type} (f g h : α → α → α → Int) (r s t : Int) (a b c : α) : sym3 (fun u v w => r * f u v w - s * g u v w - t * h u v w) a b c = r * sym3 f a b c - s * sym3 g a b c - t * sym3 h a b c := by
+  simp only [sym3, Int.mul_add]; omega
+omit hv in
+theorem sym4_three {α : Type} (f g h : α → α → α → α → Int) (r s t : Int) (a b c d : α) :
+    sym4 (fun u v w z => r * f u v w z - s * g u v w z - t * h u v w z) a b c d = r * sym4 f a b c d - s * sym4 g a b c d - t * sym4 h a b c d := by
+  simp only [sym4, sym3_three, Int.mul_add]; omega
 theorem S_H (hr : rOK x y = true) : S v (fun f => H x y (cf f) 0 1 2 0 1 2 3) = (ZP x y v : Int) - (ZN x y v : Int) := by
   simp only [H_half, T3_both, S_sub, S_smul, S_add, S_const, S_bs]
-  rw [S_sym3 v (fun i0 i1 _ f => sym4 (fun j0 j1 _ _ => T0 x y (cf f) i0 i1 j0 j1) 0 1 2 3),
+  rw [S_sym3 v (fun i0 i1 _ f => sym4 (fun j0 j1 _ _ => E0 x y (cf f) i0 i1 j0 j1) 0 1 2 3),
     bs_ext fun w => bs_ext fun o => S_sym3 v (fun i0 i1 i2 f => half4 (T1 x y (cf f) w o i0 i1 i2) 0 1 2 3) 0 1 2,
     bs_ext fun o => S_half3 v (fun i0 i1 i2 f => sym4 (T2 x y (cf f) o i0 i1 i2) 0 1 2 3) 0 1 2,
     S_half3 v (fun i0 i1 i2 f => sym4 (fun j0 j1 j2 j3 => T3 x y (cf f) false i0 i1 i2 j0 j1 j2 j3 + T3 x y (cf f) true i0 i1 i2 j1 j0 j2 j3) 0 1 2 3) 0 1 2]
-  have e0 := sym3_P (f := fun i0 i1 _ => S v fun f => sym4 (fun j0 j1 _ _ => T0 x y (cf f) i0 i1 j0 j1) 0 1 2 3) (g := fun i0 i1 _ => ((sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1 : Nat) : Int)) fun i0 i1 i2 hi => by
-    rw [S_sym4 v (fun j0 j1 _ _ f => T0 x y (cf f) i0 i1 j0 j1), sym4N_cast]
-    exact sym4_P fun j0 j1 j2 j3 hj => S_T0 x y v hv hi hj
+  have e0 := sym3_P (f := fun i0 i1 _ => S v fun f => sym4 (fun j0 j1 _ _ => E0 x y (cf f) i0 i1 j0 j1) 0 1 2 3)
+      (g := fun i0 i1 _ => (cA : Int) * ((sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1 : Nat) : Int) - cP * ((sym4N fun j0 j1 _ _ => nP v i0 j0 j1 : Nat) : Int) - cQ * ((sym4N fun j0 _ _ _ => nQ v i0 i1 j0 : Nat) : Int)) fun i0 i1 i2 hi => by
+    rw [S_sym4 v (fun j0 j1 _ _ f => E0 x y (cf f) i0 i1 j0 j1), sym4N_cast, sym4N_cast, sym4N_cast, ← sym4_three]
+    refine sym4_P fun j0 j1 j2 j3 hj => ?_
+    show S v (fun f => (cA : Int) * T0 x y (cf f) i0 i1 j0 j1 - cP * Pa (cf f) i0 j0 j1 - cQ * Pb (cf f) i0 i1 j0) = _
+    rw [S_sub, S_sub, S_smul, S_smul, S_smul, S_T0 x y v hv hi hj, S_Pa v hv hi hj, S_Pb v hv hi hj]
+  rw [sym3_three (fun i0 i1 _ => ((sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1 : Nat) : Int)) (fun i0 _ _ => ((sym4N fun j0 j1 _ _ => nP v i0 j0 j1 : Nat) : Int)) (fun i0 i1 _ => ((sym4N fun j0 _ _ _ => nQ v i0 i1 j0 : Nat) : Int)),
+    ← sym3N_cast (fun i0 i1 _ => sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1), ← sym3N_cast (fun i0 _ _ => sym4N fun j0 j1 _ _ => nP v i0 j0 j1), ← sym3N_cast (fun i0 i1 _ => sym4N fun j0 _ _ _ => nQ v i0 i1 j0)] at e0
   have e1 := fun w o => sym3_P (f := fun i0 i1 i2 => S v fun f => half4 (T1 x y (cf f) w o i0 i1 i2) 0 1 2 3)
       (g := fun i0 i1 i2 => ((half4N (n1 x y v w o i0 i1 i2) : Nat) : Int) - ((half4N (c1 x y w o i0 i1 i2) : Nat) : Int) * Int.ofNat (ones 48 8)) fun i0 i1 i2 hi => by
     rw [S_half4 v (fun j0 j1 j2 j3 f => T1 x y (cf f) w o i0 i1 i2 j0 j1 j2 j3), half4N_cast, half4N_cast, ← half4_lin]
@@ -333,8 +370,9 @@ theorem S_H (hr : rOK x y = true) : S v (fun f => H x y (cf f) 0 1 2 0 1 2 3) = 
   simp only [half3_lin] at e2 e3
   rw [e0, bs_ext fun w => bs_ext (e1 w), bs_ext e2, e3]
   have hP : (ZP x y v : Int) = _ := ZP_cast cA (sym3N (fun i0 i1 _ => sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1) 0 1 2) (nT (c1 x y) (c2 x y) (c3 x y)) (ones 48 8)
-  have hN : (ZN x y v : Int) = _ := ZN_cast cB (ones 48 8) (nT (n1 x y v) (n2 x y v) (n3' x y v))
+  have hN : (ZN x y v : Int) = _ := ZN_cast cB (ones 48 8) cP cQ (sym3N (fun i0 _ _ => sym4N fun j0 j1 _ _ => nP v i0 j0 j1) 0 1 2) (sym3N (fun i0 i1 _ => sym4N fun j0 _ _ _ => nQ v i0 i1 j0) 0 1 2)
+    (nT (n1 x y v) (n2 x y v) (n3' x y v))
   rw [hP, hN, nT_cast, nT_cast, sum1_cast, sum2_cast, sum3_cast]
-  exact fin_arith _ _ _ _ _ _ _ _ _
+  exact fin_arith _ _ _ _ _ _ _ _ _ _ _
 end
 end BookCrossing.Flag

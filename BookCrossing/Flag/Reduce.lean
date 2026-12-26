@@ -65,7 +65,7 @@ theorem G_cyc (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) (a0 : Q (x i0)) (a1 : Q (x i1))
     intro o
     unfold T3; rw [e0, e1, e2, d0, d1, d2, d3]
     exact t3_map Q φ h _ o a0 b0 b1 a1 b2 a2 b3 _ _ _ _ _ _ _ _ _ _
-  unfold G
+  unfold G E0
   rw [k0, bs_ext fun w => bs_ext (k1 w), bs_ext k2, bs_ext k3]
 theorem H_cyc (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) (a0 : Q (x i0)) (a1 : Q (x i1)) (a2 : Q (x i2)) (b0 : Q (y j0)) (b1 : Q (y j1)) (b2 : Q (y j2)) (b3 : Q (y j3))
     (e0 : x' i0 = φ (x i0)) (e1 : x' i1 = φ (x i1)) (e2 : x' i2 = φ (x i2)) (d0 : y' j0 = φ (y j0)) (d1 : y' j1 = φ (y j1)) (d2 : y' j2 = φ (y j2)) (d3 : y' j3 = φ (y j3)) :

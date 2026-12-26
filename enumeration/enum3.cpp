@@ -7,7 +7,7 @@
 //
 // Good triple: three different types with pairwise cost 0 such that every type has cost at least 3 with them. If a multiset T of size n contains a good triple X,
 // then cost(T) >= cost(T - X) + 3(n-3), and 3(n-3) = V(n) - V(n-3) for V(n) = 3 floor((n-1)(n-2)/6). If all multisets in the list for one n contain a good triple,
-// then by averaging the same holds for all larger n, and the least cost is V(n) for all larger n if it is V(n) for the three sizes before (Proposition in Section 8).
+// then by averaging the same holds for all larger n, and the least cost is V(n) for all larger n if it is V(n) for the three sizes before (Proposition in Section 9).
 // The program counts the multisets without a good triple.
 //
 // Multisets are stored as sorted lists of pairs (type, multiplicity). Input: matrix of costs C and symmetry group G as in enum2.cpp, written by exakt.py.

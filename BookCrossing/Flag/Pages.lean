@@ -145,9 +145,9 @@ theorem H_ren {ι κ : Type} (x : ι → Nat) (y : κ → Nat) (c : ι → κ �
   congr 1
   · congr 1
     · congr 1
-      · congr 2
-        unfold T0 t0
-        rw [beq_ren p hp q hq hpq _ (hc _ _) _ (hc _ _)]
+      · congr 1
+        unfold E0 T0 Pa Pb t0
+        rw [beq_ren p hp q hq hpq _ (hc _ _) _ (hc _ _), beq_ren p hp q hq hpq _ (hc _ _) _ (hc _ _), beq_ren p hp q hq hpq _ (hc _ _) _ (hc _ _)]
       · exact bs_ext fun w => bs_ext fun o => t1_ren hp hq hpq _ _ _ _ _ _ _ _ _ (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _)
     · exact bs_ext fun o => t2_ren hp hq hpq _ _ _ _ _ _ _ _ _ (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _)
   · exact bs_ext fun o => t3_ren hp hq hpq _ _ _ _ _ _ _ _ _ (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _) (hc _ _)

@@ -1,5 +1,5 @@
-// Exakte Pruefung nach den Definitionen aus Terms.lean/Config.lean: H >= 0 fuer alle 5 Reihenfolgen und alle 3^12 Seitenwahlen (erste Seite von Kante 0 fest auf 0 gesetzt genuegt nicht: alle).
-// g++ -O3 -march=native -fopenmp pruefe_schnell.cpp -o pruefe_schnell ; Aufruf: pruefe_schnell tabellen.txt cA cB
+// Exakte Pruefung nach den Definitionen aus Terms.lean/Config.lean: H >= 0 fuer alle 5 Reihenfolgen und alle 3^12 Seitenwahlen bis auf Umbenennen der Seiten.
+// g++ -O3 -march=native -fopenmp pruefe_schnell.cpp -o pruefe_schnell ; Aufruf: pruefe_schnell tabellen.txt cA cB cP cQ
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -18,7 +18,7 @@ std::map<int,std::vector<I>> G1[2],G2,G3; // Gram-Matrizen
 static std::vector<I> gram(const std::vector<std::vector<int>>&X){ int n=X[0].size(); std::vector<I> Q((size_t)n*n,0);
 #pragma omp parallel for
   for(int i=0;i<n;i++) for(auto&x:X){ I a=x[i]; if(!a) continue; for(int j=0;j<n;j++) Q[(size_t)i*n+j]+=a*x[j]; } return Q; }
-int main(int c,char**v){ FILE*f=fopen(v[1],"r"); I cA=atoll(v[2]),cB=atoll(v[3]); int art,w,p,m; size_t zahl=0; int mx=0;
+int main(int c,char**v){ FILE*f=fopen(v[1],"r"); I cA=atoll(v[2]),cB=atoll(v[3]),cP=c>4?atoll(v[4]):0,cQ=c>5?atoll(v[5]):0; int art,w,p,m; size_t zahl=0; int mx=0;
   while(fscanf(f,"%d %d %d %d",&art,&w,&p,&m)==4){ int n=art==1?135:art==2?405:972; std::vector<std::vector<int>> X(m,std::vector<int>(n)); for(auto&x:X) for(int&a:x){ if(fscanf(f,"%d",&a)!=1) return 1; zahl++; mx=std::max(mx,abs(a)); } if(!m) continue; auto Q=gram(X); if(art==1) G1[w][p]=Q; else if(art==2) G2[p]=Q; else G3[p]=Q; }
   printf("%zu Zahlen, groesste %d, Typen %zu %zu %zu %zu\n",zahl,mx,G1[0].size(),G1[1].size(),G2.size(),G3.size());
   int P3[6][3]={{0,1,2},{0,2,1},{1,0,2},{1,2,0},{2,0,1},{2,1,0}}; std::vector<std::vector<int>> P4; { std::vector<int> q={0,1,2,3}; do P4.push_back(q); while(std::next_permutation(q.begin(),q.end())); }
@@ -34,8 +34,8 @@ int main(int c,char**v){ FILE*f=fopen(v[1],"r"); I cA=atoll(v[2]),cB=atoll(v[3])
     printf("Reihenfolge %d: Auftritte %zu %zu %zu %zu\n",W,a0.size(),a1.size(),a2.size(),a3.size());
 #pragma omp parallel for schedule(dynamic,2048) reduction(min:gmin) reduction(+:neg,scharf) reduction(max:smax)
     for(int k=0;k<531441;k++){ int C[3][4]; int q=k; for(int i=0;i<3;i++) for(int j=0;j<4;j++){ C[i][j]=q%3; q/=3; }
-      { int mp[3]={-1,-1,-1},nx=0; bool ok=true; for(int i=0;i<3&&ok;i++) for(int j=0;j<4;j++){ if(mp[C[i][j]]<0) mp[C[i][j]]=nx++; if(mp[C[i][j]]!=C[i][j]){ok=false;break;} } if(!ok&&c<5) continue; }
-      I h=0; for(auto&a:a0) h+=C[a[0]][a[2]]==C[a[1]][a[3]]; h=h*cA-144*cB; I s=0;
+      { int mp[3]={-1,-1,-1},nx=0; bool ok=true; for(int i=0;i<3&&ok;i++) for(int j=0;j<4;j++){ if(mp[C[i][j]]<0) mp[C[i][j]]=nx++; if(mp[C[i][j]]!=C[i][j]){ok=false;break;} } if(!ok) continue; }
+      I h=0; for(auto&a:a0) h+=C[a[0]][a[2]]==C[a[1]][a[3]]; h=h*cA-144*cB; { I na=0,nb=0; for(int i=0;i<3;i++) for(int j=0;j<4;j++){ for(int l=0;l<j;l++) na+=C[i][j]==C[i][l]; for(int l=0;l<i;l++) nb+=C[i][j]==C[l][j]; } h-=8*na*cP+12*nb*cQ; } I s=0;
       for(auto&a:a1){ int e[6]; for(int i=0;i<3;i++) for(int j=0;j<2;j++) e[2*i+j]=C[a.i[i]][a.j[j]]; int pat=0; bool ein=true; for(int z=0;z<6;z++){ pat=3*pat+ren(1,e[0],e+1,5,e[z]); ein&=e[z]==e[0]; } auto it=G1[a.w].find(pat); if(it==G1[a.w].end()) continue;
         for(int t=1;t<=(ein?2:1);t++){ int u=0,u2=0; for(int i=0;i<3;i++){ u=3*u+ren(t,e[0],e+1,5,C[a.i[i]][a.j[2]]); u2=3*u2+ren(t,e[0],e+1,5,C[a.i[i]][a.j[3]]); } s+=it->second[(size_t)(a.g*27+u)*135+a.h*27+u2]; } }
       for(auto&a:a2){ int e[4]; for(int j=0;j<4;j++) e[j]=C[a.i[0]][a.j[j]]; int pat=0; bool ein=true; for(int z=0;z<4;z++){ pat=3*pat+ren(1,e[0],e+1,3,e[z]); ein&=e[z]==e[0]; } auto it=G2.find(pat); if(it==G2.end()) continue;

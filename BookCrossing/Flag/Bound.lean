@@ -58,17 +58,25 @@ theorem T3_bound (o : Bool) (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : -214748364800 �
     · exact Int.add_le_add (sq4_bound (gl_len tab3_len _) _ _ _ _ _ _ _ _ _ _ _).1 (sq4_bound (sel_len (gl_len tab3_len _)) _ _ _ _ _ _ _ _ _ _ _).1
     · exact Int.add_le_add (sq4_bound (gl_len tab3_len _) _ _ _ _ _ _ _ _ _ _ _).2 (sq4_bound (sel_len (gl_len tab3_len _)) _ _ _ _ _ _ _ _ _ _ _).2
 theorem cAB : cA ≤ 100000000000 ∧ cB ≤ 100000000000 := by decide
+theorem cPQ : cP ≤ 10000000000 ∧ cQ ≤ 10000000000 := by decide
+/-- a number between 0 and 1 times a natural number -/
+theorem mul01 (r : Nat) {t : Int} (h : 0 ≤ t ∧ t ≤ 1) : 0 ≤ (r : Int) * t ∧ (r : Int) * t ≤ r := by
+  rcases (by omega : t = 0 ∨ t = 1) with e | e <;> rw [e] <;> omega
+theorem E0_bound (i0 i1 : ι) (j0 j1 : κ) : -20000000000 ≤ E0 x y c i0 i1 j0 j1 ∧ E0 x y c i0 i1 j0 j1 ≤ cA := by
+  have h0 := mul01 cA (t := T0 x y c i0 i1 j0 j1) (t0_bound (x i0) (y j0) (x i1) (y j1) (c i0 j0) (c i1 j1))
+  have h1 := mul01 cP (t := Pa c i0 j0 j1) (t0_bound 0 2 1 3 (c i0 j0) (c i0 j1))
+  have h2 := mul01 cQ (t := Pb c i0 i1 j0) (t0_bound 0 2 1 3 (c i0 j0) (c i1 j0))
+  have e := cPQ
+  unfold E0
+  omega
 /-- crude bounds; they only have to be smaller than `2 ^ 47 / 144` -/
 theorem G_bound (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : -900000000000 ≤ G x y c i0 i1 i2 j0 j1 j2 j3 ∧ G x y c i0 i1 i2 j0 j1 j2 j3 ≤ 900000000000 := by
-  have h0 := t0_bound (x i0) (y j0) (x i1) (y j1) (c i0 j0) (c i1 j1)
+  have h0 := E0_bound x y c i0 i1 j0 j1
   have h1 := bs_bound fun w => bs_bound fun o => T1_bound x y c w o i0 i1 i2 j0 j1 j2 j3
   have h2 := bs_bound fun o => T2_bound x y c o i0 i1 i2 j0 j1 j2 j3
   have h3 := bs_bound fun o => T3_bound x y c o i0 i1 i2 j0 j1 j2 j3
   have eA := cAB.1
   have eB := cAB.2
-  have e0 : 0 ≤ (cA : Int) * T0 x y c i0 i1 j0 j1 ∧ (cA : Int) * T0 x y c i0 i1 j0 j1 ≤ cA := by
-    have h0' : 0 ≤ T0 x y c i0 i1 j0 j1 ∧ T0 x y c i0 i1 j0 j1 ≤ 1 := h0
-    rcases (by omega : T0 x y c i0 i1 j0 j1 = 0 ∨ T0 x y c i0 i1 j0 j1 = 1) with e | e <;> rw [e] <;> omega
   unfold G
   omega
 theorem H_bound (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) : -140737488355328 ≤ H x y c i0 i1 i2 j0 j1 j2 j3 ∧ H x y c i0 i1 i2 j0 j1 j2 j3 < 140737488355328 := by
@@ -82,7 +90,7 @@ theorem H_pages (c' : ι → κ → Nat) (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) (h :
   intro k0 k1 k2 h0 h1 h2
   refine sym4_congr (P := fun j => j = j0 ∨ j = j1 ∨ j = j2 ∨ j = j3) ?_ (by simp) (by simp) (by simp) (by simp)
   intro l0 l1 l2 l3 g0 g1 g2 g3
-  unfold G T0 T1 T2 T3
+  unfold G E0 T0 Pa Pb T1 T2 T3
   simp only [h _ _ h0 g0, h _ _ h0 g1, h _ _ h0 g2, h _ _ h0 g3, h _ _ h1 g0, h _ _ h1 g1, h _ _ h1 g2, h _ _ h1 g3, h _ _ h2 g0, h _ _ h2 g1, h _ _ h2 g2, h _ _ h2 g3]
 end
 

@@ -71,8 +71,7 @@ theorem ch_two (q : Prop) [Decidable q] {x y u v x' y' u' v' : Nat} (h : ¬ (Alt
 theorem alternate_iff (x y u v : Nat) : Alternate x y u v ↔ ((x < u ∧ u < y ∨ y < u ∧ u < x) ∧ (v < x ∧ v < y ∨ x < v ∧ y < v)) ∨ ((x < v ∧ v < y ∨ y < v ∧ v < x) ∧ (u < x ∧ u < y ∨ x < u ∧ y < u)) := by
   unfold Alternate; omega
 
-/-- The four orders of the copies together: twice `1` for every coincidence, otherwise four times the crossing of the original chords. -/
-theorem four_copies (q : Prop) [Decidable q] (a a' b b' L s s' t t' : Nat) (hs : s < L) (hs' : s' < L) (ht : t < L) (ht' : t' < L)
+theorem four_copies0 (q : Prop) [Decidable q] (a a' b b' L s s' t t' : Nat) (hs : s < L) (hs' : s' < L) (ht : t < L) (ht' : t' < L)
     (h1 : a ≠ b) (h2 : a ≠ b') (h3 : a' ≠ b) (h4 : a' ≠ b') :
     ch q (a * L + s) (b * L + t) (a' * L + s') (b' * L + t') + ch q (a * L + s') (b * L + t) (a' * L + s) (b' * L + t')
       + (ch q (a * L + s) (b * L + t') (a' * L + s') (b' * L + t) + ch q (a * L + s') (b * L + t') (a' * L + s) (b' * L + t))
@@ -120,4 +119,33 @@ theorem four_copies (q : Prop) [Decidable q] (a a' b b' L s s' t t' : Nat) (hs :
           copy_iff (Ne.symm e) hs' hs, copy_iff (Ne.symm f) ht' ht]
       rw [key s s' t t' hs hs' ht ht', key s' s t t' hs' hs ht ht', key s s' t' t hs hs' ht' ht, key s' s t' t hs' hs ht' ht]
       omega
+/-- `1` if `q` holds, otherwise `0` -/
+def sm (q : Prop) [Decidable q] : Int := if q then 1 else 0
+/-- The four orders of the copies together: twice `1` for every coincidence, otherwise four times the crossing of the original chords; and nothing if the chords are on different pages. -/
+theorem four_copies (q : Prop) [Decidable q] (a a' b b' L s s' t t' : Nat) (hs : s < L) (hs' : s' < L) (ht : t < L) (ht' : t' < L)
+    (h1 : a ≠ b) (h2 : a ≠ b') (h3 : a' ≠ b) (h4 : a' ≠ b') :
+    ch q (a * L + s) (b * L + t) (a' * L + s') (b' * L + t') + ch q (a * L + s') (b * L + t) (a' * L + s) (b' * L + t')
+      + (ch q (a * L + s) (b * L + t') (a' * L + s') (b' * L + t) + ch q (a * L + s') (b * L + t') (a' * L + s) (b' * L + t))
+      ≤ 4 * ch q a b a' b' + 2 * (sm q * tie a a' + sm q * tie b b') := by
+  by_cases hq : q
+  · have e : sm q = 1 := ite_eq_left hq
+    rw [e, Int.one_mul, Int.one_mul]
+    exact four_copies0 q a a' b b' L s s' t t' hs hs' ht ht' h1 h2 h3 h4
+  · have e : sm q = 0 := ite_eq_right hq
+    have z : ∀ x y u v, ch q x y u v = 0 := fun x y u v => ite_eq_right fun h => hq h.1
+    rw [e, z, z, z, z, z]; simp
+theorem t0_same (c d : Nat) : t0 0 2 1 3 c d = sm (c = d) := by
+  unfold sm
+  by_cases h : c = d
+  · subst h
+    rw [ite_eq_left rfl]
+    show (bif (cyc 0 1 2 != cyc 0 3 2) && Nat.beq c c then (1 : Int) else 0) = 1
+    rw [Nat.beq_refl]; rfl
+  · rw [ite_eq_right h]
+    have : Nat.beq c d = false := by
+      cases hb : Nat.beq c d
+      · rfl
+      · exact absurd (Nat.eq_of_beq_eq_true hb) h
+    show (bif (cyc 0 1 2 != cyc 0 3 2) && Nat.beq c d then (1 : Int) else 0) = 0
+    rw [this, Bool.and_false]; rfl
 end BookCrossing.Flag

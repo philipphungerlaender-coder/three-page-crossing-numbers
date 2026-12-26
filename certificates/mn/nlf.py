@@ -4,6 +4,22 @@ C=ctypes.CDLL(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sp.so'));
 z=np.load('m34.npz'); B=pickle.load(open('b34.pkl','rb')); bl=B['bl']; N=B['N']; c=z['c']
 ip,ix,v,tp,tx,tv=[z[k] for k in ('ip','ix','v','tp','tx','tv')]; nq=len(tp)-1
 MS=sps.csr_matrix((v,ix,ip),shape=(N,nq),copy=False)
+# Zusatzterme: gleiche Seite zweier Kanten an einem a-Knoten bzw. an einem b-Knoten, GA und GB sind die Gewichte (Anteile von A)
+def gleich():
+    """Mittel von 3*[gleiche Seite]-1 ueber alle Kantenpaare an einem a-Knoten (SA) bzw. b-Knoten (SB), je Konfiguration"""
+    SA=np.zeros(N); SB=np.zeros(N); o=0
+    for w,pa,pb,D in B['konf']:
+        k=D.shape[2]; D=D.astype(np.int8); a=np.zeros(k); b=np.zeros(k)
+        for i in range(3):
+            for p in range(4):
+                for q in range(p): a+=D[i,p]==D[i,q]
+        for p in range(4):
+            for i in range(3):
+                for j in range(i): b+=D[i,p]==D[j,p]
+        SA[o:o+k]=3*a/18-1; SB[o:o+k]=3*b/12-1; o+=k
+    return SA,SB
+GA,GB=float(eval(os.environ.get('GA','0'))),float(eval(os.environ.get('GB','0')))
+if GA or GB: SA,SB=gleich(); c=c-2*GA*SA-2*GB*SB
 nb=len(bl); n=np.array([b['n'] for b in bl],np.int64); oq=np.array([b['off'] for b in bl],np.int64)
 class Op:
     def __init__(s,rk):

@@ -1,6 +1,6 @@
 # Enumeration for K_{6,n}
 
-These programs are the computer part of the proposition in Section 8 of the paper: ν₃(K_{6,n}) = V(n) with V(n) = 3⌊(n − 1)(n − 2)/6⌋ for n ≤ 3, for n = 12, 15 and for all n ≥ 18, and ν₃(K_{6,n}) is 1 less for n = 4, …, 9, 13, 14, 16, 17 and 2 less for n = 10, 11. This result is not part of the formal proof. The formal proof covers all n ≥ 303.
+These programs are the computer part of the proposition in Section 9 of the paper: ν₃(K_{6,n}) = V(n) with V(n) = 3⌊(n − 1)(n − 2)/6⌋ for n ≤ 3, for n = 12, 15 and for all n ≥ 18, and ν₃(K_{6,n}) is 1 less for n = 4, …, 9, 13, 14, 16, 17 and 2 less for n = 10, 11. This result is not part of the formal proof. The formal proof covers all n ≥ 303.
 
 Both programs list all multisets of n types with cost at most (n − 1)(n − 2)/2 up to symmetry, for n = 2, 3, …, 24, and count those without a good triple. From n = 22 on every multiset in the list contains a good triple. The paper explains why this is enough for all n.
 
