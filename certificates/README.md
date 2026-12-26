@@ -1,8 +1,8 @@
 # Certificates of the formal proof
 
-These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K6/Data.lean`, `K7/Data1.lean`, `K7/Data2*.lean` and `Flag/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint and mpmath are needed.
+These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K6/Data.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K9/Data.lean` and `Flag/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 6, Clarabel are needed.
 
-The numerical solutions come from an ADMM iteration with a time limit in seconds, so a new run gives slightly different functions, and the parameters below are typical values. The rounding steps are deterministic.
+A new run gives slightly different functions, and the parameters below are typical values. The rounding steps are deterministic.
 
 ## m = 5 (directory `m5`)
 
@@ -23,9 +23,19 @@ Case 2 (list contains the type 0|00112):
 
 The files `u64.json`, `un64.json` (u on 21 further types with sharp inequalities) and `g64.json` in `m5` are the ones used for the final certificate.
 
-## m = 6 (directory `m6`)
+## m = 6 and m = 9 (directory `m6_m9`)
 
-`eins6.py`, `gramtest3.py`, `gnett.py`, `exakt6a.py`, `exakt6b.py`, `gramtest4.py`, `exakt6c.py` to `exakt6f.py`, `fall6_fn.py K6.lean`, in this order. The bound is attained, so the values on the types of the optimal solutions are fixed by an exact linear system.
+The programs work for every m divisible by 3 and use functions that are given relative to the gap of a vertex. Two small C++ libraries are needed:
+
+    g++ -O3 -march=native -fopenmp -shared -fPIC sep.cpp -o sep.so
+    g++ -O3 -march=native -shared -fPIC hess.cpp -o hess.so
+
+`rel.py` contains the types, the costs, the symmetries and the spaces of functions, `ipm.py` the interior point method. The bounds are attained, so the values of the sum of squares at many pairs of types are fixed. They are determined first (`exakt.py`, `exakt_ad.py`, `gram9.py`, `gram_vor.py`), then rounded exactly (`exq.py`), and only the rest is rounded with some slack.
+
+- **m = 9**, asymptotic bound (`BookCrossing/K9/Data.lean`): `exakt_ad.py` (numerical solution, pairs and functions are added step by step), `exq.py` (exact part), `rest.py` and `niedrig.py` (rest, with few functions), `runde9.py` (rounding, exact check of all pairs), `lean_daten.py` (Lean file).
+- **m = 6**, bound with constant error (`BookCrossing/K6/Data.lean`): `bordad.py` (as `exakt_ad.py`, but with the linear terms and the inequality for the diagonal, minimizes the constant error), `qx.py` (exact part), `restb.py` (rest), `rundeb.py` (rounding, exact check, lists of the types close to the optimal types I and II), `fe_liste.py` and `c2s.py` (small certificates for these two lists), `lean_exakt.py` (Lean file).
+
+The calls and parameters are described at the top of each file. `pruefe_exakt.py` (m = 6) and `pruefe_k9.py` (m = 9) are independent of these programs. They read the Lean files, recompute the numbers of crossings from the positions of the vertices and test all inequalities in exact integers (less than a second and less than a minute, only NumPy). `pruefe_exakt.py` also recomputes the number 303 in the theorem.
 
 ## m = 7 (directory `m7`)
 
@@ -66,8 +76,20 @@ After every call of `nlsa.py`, `nlsb.py` and `nlsc.py` the last line of the outp
 
 ## All m and n (directory `mn`)
 
-    loeser.py 3 3 3 600 "[(3,1,0,1),(1,1,1,1)]" sdp.npz    # semidefinite program of the flag algebra for 3 + 3 vertices
-    runden_mn.py sdp.npz 15 zert.npz                        # integer functions (15 bits), exact check of all cases
-    lean_mn.py zert.npz Data.lean                           # Lean file
+About two and a half hours in total on two processor cores, with up to 8 GB of memory. In the directory `mn`:
 
-`pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bound (about one second, only NumPy).
+    g++ -O3 -march=native -fopenmp -shared -fPIC sp.cpp -o sp.so
+    g++ -O3 -march=native -fopenmp pruefe_schnell.cpp -o pruefe_schnell
+
+    bau.py                                                        # drawings of K_{3,4} up to symmetry and the matrices of the semidefinite program
+    objekt.py                                                     # flags of the drawings of de Klerk, Pasechnik and Salazar in the limit
+    SKAL=0.004 nlp.py 0.109 3e-4 50 16,40,100 a.npz               # Newton method for matrices of low rank, from a random start
+    DELTA=0.05 SIG=0 nlp.py 0.109 3e-4 3000 16,40,100 b.npz a.npz
+    DELTA=0.05 SIG=0 nlp.py 0.110 2e-4 3000 16,40,100 c.npz b.npz # until no inequality is violated (`neg 0`)
+    runden_mn.py c.npz 11/100 100000000 tabellen.txt              # rounding to integers, A = 10^8
+    ./pruefe_schnell tabellen.txt 100000000 5500000               # exact check of all cases
+    lean_mn.py tabellen.txt 100000000 5500000 ../../BookCrossing/Flag     # Data.lean
+    tab_lean.py ../../BookCrossing/Flag                           # files with the names of the tables of products
+    steps_lean.py ../../BookCrossing/Flag                         # Steps.lean: short ways to rearrange the digits of the tables
+
+`pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bound (about 15 seconds, only NumPy).

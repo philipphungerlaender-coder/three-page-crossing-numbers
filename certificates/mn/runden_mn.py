@@ -1,60 +1,33 @@
-"""Ganzzahliges Zertifikat in der Form der Lean-Definitionen; exakte Pruefung aller 20 x 3^9 Konfigurationen. Aufruf: SDP-Datei Bits Ausgabe"""
-import sys, itertools, json, numpy as np
-from kerne import *
-def perm1(x0,x1,x2):
-    pi={x0:0}
-    if x1!=x0: pi[x1]=1
-    elif x2!=x0: pi[x2]=1
-    rest=[c for c in range(3) if c not in pi]; frei=[v for v in range(3) if v not in pi.values()]
-    pi.update(zip(rest,frei)); return pi
-def typ(x0,x1,x2):
-    p=perm1(x0,x1,x2); return {(0,0,0):0,(0,0,1):1,(0,1,0):2,(0,1,1):3,(0,1,2):4}[(p[x0],p[x1],p[x2])]
-REP=[(0,0,0),(0,0,1),(0,1,0),(0,1,1),(0,1,2)]
-def fak(X,eps):
-    e,V=np.linalg.eigh((X+X.T)/2); o=e>eps; return V[:,o]*np.sqrt(e[o])
-def woerter():
-    for S in itertools.combinations(range(6),3): yield list(S),[x for x in range(6) if x not in S]
-f=np.array(list(itertools.product(range(3),repeat=9)),dtype=np.int64)   # f[:,3*i+j] = Farbe a_i b_j
-n=len(f); D=f.reshape(n,3,3)
-def gram_alle(U1c,U3c):
-    """Q1[tau], Q3[t] exakt aus den ganzzahligen Vektoren (Lean-Definition)"""
-    Q1=np.zeros((27,108,108),np.int64); Q3=np.zeros((3,162,162),np.int64)
-    for x0,x1,x2 in itertools.product(range(3),repeat=3):
-        pi=perm1(x0,x1,x2); P=np.array([g*27+9*pi[a]+3*pi[b]+pi[c] for g in range(4) for a in range(3) for b in range(3) for c in range(3)]); U=U1c[typ(x0,x1,x2)][P]; Q1[9*x0+3*x1+x2]=U@U.T
-    for t in range(3):
-        pi={t:0}; pi.update(zip([c for c in range(3) if c!=t],(1,2))); P=np.array([g*27+9*pi[a]+3*pi[b]+pi[c] for g in range(6) for a in range(3) for b in range(3) for c in range(3)]); U=U3c[P]; Q3[t]=U@U.T
-    return Q1,Q3
-def pruefe(Q1,Q3):
-    """liefert je Wort (c9, T) ueber alle 3^9 Farben, T = Summe ueber alle 36 Umbenennungen"""
-    aus=[]
-    for pa,pb in woerter():
-        T=np.zeros(n,np.int64); c9=np.zeros(n,np.int64)
-        def t1(PA,PB,D):
-            for j0 in range(3):
-                i0,i1,i2=[p for p in itertools.permutations(range(3)) if cyc(PA[p[0]],PA[p[1]],PA[p[2]]) and cyc(PA[p[2]],PB[j0],PA[p[0]])][0]; tau=9*D[:,i0,j0]+3*D[:,i1,j0]+D[:,i2,j0]; fl=[]
-                for j in range(3):
-                    if j==j0: continue
-                    b=PB[j]; g=0 if cyc(PA[i0],b,PA[i1]) else 1 if cyc(PA[i1],b,PA[i2]) else 2 if cyc(PA[i2],b,PB[j0]) else 3
-                    fl.append(g*27+9*D[:,i0,j]+3*D[:,i1,j]+D[:,i2,j])
-                T[:]+=2*Q1[tau,fl[0],fl[1]]
-        t1(pa,pb,D); t1(pb,pa,D.transpose(0,2,1))
-        for i0 in range(3):
-            for j0 in range(3):
-                A,B=pa[i0],pb[j0]; ia=[i for i in range(3) if i!=i0]; jb=[j for j in range(3) if j!=j0]
-                def fl(i,j):
-                    a,b=pa[i],pb[j]; ai=cyc(A,a,B); bi=cyc(A,b,B); g=(0 if cyc(A,a,b) else 1) if ai and bi else 2 if ai else 3 if bi else (4 if cyc(B,a,b) else 5)
-                    return g*27+9*D[:,i,j0]+3*D[:,i0,j]+D[:,i,j]
-                for x,y in ((0,1),(1,0)): T+=2*Q3[D[:,i0,j0],fl(ia[0],jb[x]),fl(ia[1],jb[y])]
-        for a,a2 in itertools.combinations(range(3),2):
-            for b,b2 in itertools.combinations(range(3),2):
-                kr=lambda e,g:(min(e)<g[0]<max(e))!=(min(e)<g[1]<max(e))
-                if kr((pa[a],pb[b]),(pa[a2],pb[b2])): c9+=D[:,a,b]==D[:,a2,b2]
-                if kr((pa[a],pb[b2]),(pa[a2],pb[b])): c9+=D[:,a,b2]==D[:,a2,b]
-        aus.append((c9,T))
-    return aus
+"""Aus der numerischen Loesung (R je Typ) die ganzzahligen Tabellen. Aufruf: loesung.npz mu(als Bruch) cA tabellen.txt
+Zeile u = gerundet( sqrt(72*cA*sc) * R ), cB = cA*mu/2."""
+import sys,os,numpy as np
+from fractions import Fraction
+from nlf import *
+def gg(g,h,b): return 2*g+(0 if b else 1) if g==h else 6+2*g+(0 if h==(g+1)%3 else 1)
+def index(t,lg,code):
+    """Stelle im Lean-Datensatz: (Luecke, Ziffer)"""
+    if t[:2]==(3,2): return lg[0][0]-1,code
+    if t[:2]==(1,4): return lg[0][0]-1,code
+    (g1,t1),(g2,t2)=lg; d=[(code//3**(3-i))%3 for i in range(4)]
+    if t1==0: a0,a1,b,c_=d[0],d[1],d[2],d[3]; ga,gb,first=g1-1,g2-1,True
+    else: b,a0,a1,c_=d[0],d[1],d[2],d[3]; ga,gb,first=g2-1,g1-1,False
+    return gg(ga,gb,first),27*a0+9*a1+3*b+c_
+def tabellen(R,rk,cA,schwelle=0):
+    """dict: (3,2): {(w,pat): u[r,5,27]}, (1,4): {pat: u[r,5,81]}, (1,2): {pat: u[r,12,81]}"""
+    op=Op(rk); T={(3,2):{},(1,4):{},(1,2):{}}; mx=0
+    for t,b in enumerate(bl):
+        m=b['n']; A=R[op.oR[t]:op.oR[t]+m*rk[t]].reshape(m,rk[t]); U,S,_=np.linalg.svd(A,full_matrices=False); A=U*S; u=A*np.sqrt(72*cA*b['sc']); k=b['t'][:2]; ng,nd={(3,2):(5,27),(1,4):(5,81),(1,2):(12,81)}[k]; X=np.zeros((rk[t],ng,nd))
+        for i,(lg,code) in enumerate(b['flaggen']): g,d=index(b['t'],lg,code); X[:,g,d]=u[i]
+        mx=max(mx,np.abs(X).max()); X=np.rint(X).astype(np.int64); X=X[np.abs(X).max((1,2))>schwelle]; wort,tc=b['typ']
+        if k==(3,2): T[k][({(0,0,0,1,1):0,(0,0,1,0,1):1}[wort],tc)]=X
+        else: T[k][tc]=X
+    return T,mx
+def speichere(T,datei):
+    """Textformat fuer pruefe_schnell.cpp und lean_mn.py"""
+    with open(datei,'w') as f:
+        for (w,p),X in T[(3,2)].items(): f.write(f"1 {w} {p} {len(X)}\n"+"\n".join(" ".join(map(str,x.ravel())) for x in X)+"\n")
+        for p,X in T[(1,4)].items(): f.write(f"2 0 {p} {len(X)}\n"+"\n".join(" ".join(map(str,x.ravel())) for x in X)+"\n")
+        for p,X in T[(1,2)].items(): f.write(f"3 0 {p} {len(X)}\n"+"\n".join(" ".join(map(str,x.ravel())) for x in X)+"\n")
 if __name__=="__main__":
-    L,q,K=lade(sys.argv[1]); Q1,Q3,_=kerne(K); eps=1e-5; bits=int(sys.argv[2]); s=2**bits
-    V1=[fak(Q1[9*a+3*b+c],eps) for a,b,c in REP]; V3=fak(Q3[0],eps); print("Raenge",[v.shape[1] for v in V1],V3.shape[1])
-    U1c=[np.rint(v*s).astype(np.int64) for v in V1]; U3c=np.rint(V3*s).astype(np.int64); G1,G3=gram_alle(U1c,U3c); aus=pruefe(G1,G3); A=round(s*s/18); B=min((2*A*c9-T).min() for c9,T in aus)//36
-    print("Bits",bits,"A",A,"B",B,"2B/A",2*B/A,"max|U|",max(np.abs(u).max() for u in U1c+[U3c]),flush=True)
-    np.savez(sys.argv[3],U3=U3c,A=A,B=B,**{f"U1_{i}":u for i,u in enumerate(U1c)})
+    y=np.load(sys.argv[1]); mu=Fraction(sys.argv[2]); cA=int(sys.argv[3]); aus=sys.argv[4]; rk=[int(x) for x in y['rk']]; T,mx=tabellen(y['R'],rk,cA); cB=int(cA*mu/2); print("groesster Eintrag",mx,"cB",cB,"Zeilen",{k:sum(len(x) for x in v.values()) for k,v in T.items()},"Typen",{k:len(v) for k,v in T.items()},"Zahlen",sum(x.size for v in T.values() for x in v.values()))
+    speichere(T,aus)

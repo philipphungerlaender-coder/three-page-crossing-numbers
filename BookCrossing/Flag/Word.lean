@@ -1,59 +1,102 @@
-import BookCrossing.Flag.EvalSound
+import BookCrossing.Flag.Both
+import BookCrossing.Flag.Steps
+import BookCrossing.Flag.Tables
 import BookCrossing.Flag.Config
-/-! For fixed positions of the six vertices, one evaluation in the kernel proves the inequality for all `3 ^ 9` choices of the pages. -/
+/-! For fixed positions of the seven vertices and fixed pages of the edges `8, …, 11`, one evaluation in the kernel proves the inequality for all `3 ^ 8` choices of the other pages. -/
 namespace BookCrossing.Flag
 open BookCrossing BookCrossing.Num
 
-/-- number of the variable for the edge between `i` and `j`; the edges `0 0`, `1 1`, `2 2` have the numbers 6, 7, 8 -/
-def ed (i j : Nat) : Nat := ent [6, 0, 1, 2, 7, 3, 4, 5, 8] (Nat.add (Nat.mul 3 i) j)
+/-- number of the variable for the edge between `i` and `j` -/
+def ed (i j : Nat) : Nat := ent edL (Nat.add (Nat.mul 4 i) j)
 def cf (f : Nat → Nat) (i j : Nat) : Nat := f (ed i j)
-/-- the values of the variables 6, 7, 8 -/
-def env (a b c : Nat) : Nat → Nat := ent [0, 0, 0, 0, 0, 0, a, b, c]
+/-- the values of the variables `8, …, 11` -/
+def env (a b c d : Nat) : Nat → Nat := ent [0, 0, 0, 0, 0, 0, 0, 0, a, b, c, d]
+noncomputable def gt1 (w : Bool) : List (List (List (List Nat))) := bif w then gtab1b else gtab1a
+/-- entry of a table with four indices -/
+noncomputable def ix4 (L : List (List (List (List (List Step))))) (a b c d : Nat) : List Step := ix [] (ix [] (ix [] (ix [] L a) b) c) d
 
-def sym3N (f : Nat → Nat → Nat → Nat) : Nat := Nat.add (Nat.add (Nat.add (f 0 1 2) (f 0 2 1)) (Nat.add (f 1 0 2) (f 1 2 0))) (Nat.add (f 2 0 1) (f 2 1 0))
-def half3N (f : Nat → Nat → Nat → Nat) : Nat := Nat.add (Nat.add (f 0 1 2) (f 1 0 2)) (f 2 0 1)
+def bsN (f : Bool → Nat) : Nat := Nat.add (f false) (f true)
+def sym3N (f : Nat → Nat → Nat → Nat) (a b c : Nat) : Nat := Nat.add (Nat.add (Nat.add (f a b c) (f a c b)) (Nat.add (f b a c) (f b c a))) (Nat.add (f c a b) (f c b a))
+def half3N (f : Nat → Nat → Nat → Nat) (a b c : Nat) : Nat := Nat.add (Nat.add (f a b c) (f b a c)) (f c a b)
+def sym4N (f : Nat → Nat → Nat → Nat → Nat) : Nat := Nat.add (Nat.add (sym3N (f 0) 1 2 3) (sym3N (f 1) 0 2 3)) (Nat.add (sym3N (f 2) 0 1 3) (sym3N (f 3) 0 1 2))
+def half4N (f : Nat → Nat → Nat → Nat → Nat) : Nat := Nat.add (Nat.add (half3N (f 0) 1 2 3) (half3N (f 1) 0 2 3)) (Nat.add (half3N (f 2) 0 1 3) (half3N (f 3) 0 1 2))
 section
 variable (x y v : Nat → Nat)
 def n0 (i0 i1 j0 j1 : Nat) : Nat := M0 (x i0) (y j0) (x i1) (y j1) (ed i0 j0) (ed i1 j1) v
-def n1 (F : Fun) (i0 i1 i2 j0 j1 j2 : Nat) : Nat :=
-  M1 F (x i0) (x i1) (x i2) (y j0) (y j1) (y j2) (ed i0 j0) (ed i1 j0) (ed i2 j0) (ed i0 j1) (ed i1 j1) (ed i2 j1) (ed i0 j2) (ed i1 j2) (ed i2 j2) v
-def n2 (F : Fun) (i0 i1 i2 j0 j1 j2 : Nat) : Nat :=
-  M1 F (y j0) (y j1) (y j2) (x i0) (x i1) (x i2) (ed i0 j0) (ed i0 j1) (ed i0 j2) (ed i1 j0) (ed i1 j1) (ed i1 j2) (ed i2 j0) (ed i2 j1) (ed i2 j2) v
-def n3 (F : Fun) (i0 i1 i2 j0 j1 j2 : Nat) : Nat :=
-  M3 F (x i0) (y j0) (x i1) (y j1) (x i2) (y j2) (ed i0 j0) (ed i1 j2) (ed i2 j1) (ed i1 j0) (ed i0 j1) (ed i1 j1) (ed i2 j0) (ed i0 j2) (ed i2 j2) v
+noncomputable def n1 (w o : Bool) (i0 i1 i2 j0 j1 j2 j3 : Nat) : Nat :=
+  M1 (ix4 sch1 i0 i1 j2 j3) (gt1 w) o (x i0) (x i1) (bif w then y j0 else x i2) (bif w then x i2 else y j0) (y j1) (y j2) (y j3)
+    (ed i0 j0) (ed i0 j1) (ed i1 j0) (ed i1 j1) (ed i2 j0) (ed i2 j1) v
+noncomputable def n2 (o : Bool) (i0 _i1 _i2 j0 j1 j2 j3 : Nat) : Nat :=
+  M2 (ix4 sch2 i0 j0 j1 j2) gtab2 o (x i0) (y j0) (y j1) (y j2) (y j3) (x _i1) (x _i2) (ed i0 j0) (ed i0 j1) (ed i0 j2) (ed i0 j3) v
+noncomputable def n3' (i0 i1 i2 j0 j1 j2 j3 : Nat) : Nat :=
+  M3 (ix4 sch3 i0 j0 j1 j2) gsA gsB (x i0) (y j0) (y j1) (x i1) (y j2) (x i2) (y j3) (ed i0 j0) (ed i0 j1) (ed i1 j3) (ed i2 j2) v
+/-- the numbers by which all digits of `n1`, `n2`, `n3'` are too large -/
+def c1 (w o : Bool) (i0 i1 i2 j0 j1 _j2 _j3 : Nat) : Nat := bif srt o (x i0) (x i1) (bif w then y j0 else x i2) (bif w then x i2 else y j0) (y j1) then Nat.mul 2 Kg else 0
+def c2 (o : Bool) (i0 _i1 _i2 j0 j1 j2 j3 : Nat) : Nat := bif srt o (x i0) (y j0) (y j1) (y j2) (y j3) then Nat.mul 2 Kg else 0
+def c3 (i0 _i1 _i2 j0 j1 _j2 _j3 : Nat) : Nat := bif cy false (x i0) (y j0) (y j1) then Nat.mul 4 Kg else 0
 /-- half of the sum of the three kinds of terms over all orders -/
-def nT (F : Fun) : Nat :=
-  Nat.add (Nat.add (sym3N fun i0 i1 i2 => half3N (n1 x y v F i0 i1 i2)) (sym3N fun j0 j1 j2 => half3N fun i0 i1 i2 => n2 x y v F i0 i1 i2 j0 j1 j2)) (sym3N fun i0 i1 i2 => half3N (n3 x y v F i0 i1 i2))
-/-- The values of `H` for all choices of the pages of six edges are the digits of the difference `ZP - ZN`. -/
-noncomputable def ZP : Nat := Nat.add (Nat.mul cA (sym3N fun i0 i1 _ => sym3N fun j0 j1 _ => n0 x y v i0 i1 j0 j1)) (Nat.mul 2 (nT x y v fB))
-noncomputable def ZN : Nat := Nat.add (Nat.mul (Nat.mul 36 cB) (ones 48 6)) (Nat.mul 2 (nT x y v fA))
-noncomputable def okS : Bool := okN (Nat.mul (Nat.pow 2 47) (ones 48 6)) (Nat.sub (Nat.add (ZP x y v) (Nat.mul (Nat.pow 2 47) (ones 48 6))) (ZN x y v))
+def nT (F1 : Bool → Bool → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (F2 : Bool → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (F3 : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) : Nat :=
+  Nat.add (Nat.add (bsN fun w => bsN fun o => sym3N (fun i0 i1 i2 => half4N (F1 w o i0 i1 i2)) 0 1 2) (bsN fun o => half3N (fun i0 i1 i2 => sym4N (F2 o i0 i1 i2)) 0 1 2))
+    (half3N (fun i0 i1 i2 => sym4N (F3 i0 i1 i2)) 0 1 2)
+/-- The values of `H` for all choices of the pages of eight edges are the digits of the difference `ZP - ZN`. -/
+noncomputable def ZP : Nat := Nat.add (Nat.mul cA (sym3N (fun i0 i1 _ => sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1) 0 1 2)) (Nat.mul 2 (Nat.mul (nT (c1 x y) (c2 x y) (c3 x y)) (ones 48 8)))
+noncomputable def ZN : Nat := Nat.add (Nat.mul (Nat.mul 144 cB) (ones 48 8)) (Nat.mul 2 (nT (n1 x y v) (n2 x y v) (n3' x y v)))
+noncomputable def okS : Bool := okN (Nat.mul (Nat.pow 2 47) (ones 48 8)) (Nat.sub (Nat.add (ZP x y v) (Nat.mul (Nat.pow 2 47) (ones 48 8))) (ZN x y v))
 end
-/-- the check for all pages of the edges 6, 7, 8 -/
-noncomputable def okW (x y : Nat → Nat) : Bool := [0, 1, 2].all fun a => [0, 1, 2].all fun b => [0, 1, 2].all fun c => okS x y (env a b c)
+/-- the first page different from 0 is 1 -/
+def nrm : List Nat → Bool
+  | [] => true
+  | c :: L => bif Nat.beq c 0 then nrm L else Nat.beq c 1
+/-- the check for the pages `0, b, c, d` of the edges `8, …, 11`; the pages are named in the order of their first occurrence -/
+noncomputable def okV (x y : Nat → Nat) (b c d : Nat) : Bool := !(nrm [b, c, d]) || okS x y (env 0 b c d)
+/-- the gaps for the opposite direction have the numbers `rfl12` -/
+def rOK (x y : Nat → Nat) : Bool :=
+  [0, 1, 2].all fun i0 => [0, 1, 2].all fun i1 => [0, 1, 2, 3].all fun j0 => [0, 1, 2, 3].all fun j1 => [0, 1, 2, 3].all fun j2 =>
+    (Nat.beq i0 i1 || (Nat.beq j0 j1 || (Nat.beq j0 j2 || Nat.beq j1 j2))) || (!(cy false (x i0) (y j0) (y j1)) ||
+      Nat.beq (gap33 true (x i0) (y j1) (y j0) (x i1) (y j2)) (rfl12 (gap33 false (x i0) (y j0) (y j1) (x i1) (y j2))))
 
 /-! ## The digits -/
-/-- three different numbers below 3 -/
-def P3 (a b c : Nat) : Prop := (a = 0 ∧ b = 1 ∧ c = 2) ∨ (a = 0 ∧ b = 2 ∧ c = 1) ∨ (a = 1 ∧ b = 0 ∧ c = 2) ∨ (a = 1 ∧ b = 2 ∧ c = 0) ∨ (a = 2 ∧ b = 0 ∧ c = 1) ∨ (a = 2 ∧ b = 1 ∧ c = 0)
+def P3 (a b c : Nat) : Prop := a < 3 ∧ b < 3 ∧ c < 3 ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c
+def P4 (a b c d : Nat) : Prop := a < 4 ∧ b < 4 ∧ c < 4 ∧ d < 4 ∧ a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d
 instance (a b c : Nat) : Decidable (P3 a b c) := by unfold P3; infer_instance
+instance (a b c d : Nat) : Decidable (P4 a b c d) := by unfold P4; infer_instance
 theorem sym3_P {f g : Nat → Nat → Nat → Int} (h : ∀ a b c, P3 a b c → f a b c = g a b c) : sym3 f 0 1 2 = sym3 g 0 1 2 := by
   simp only [sym3]
   rw [h 0 1 2 (by decide), h 0 2 1 (by decide), h 1 0 2 (by decide), h 1 2 0 (by decide), h 2 0 1 (by decide), h 2 1 0 (by decide)]
-theorem half3_P {f g : Nat → Nat → Nat → Int} (h : ∀ a b c, P3 a b c → f a b c = g a b c) : half3 f 0 1 2 = half3 g 0 1 2 := by
+theorem half3_P {f g : Nat → Nat → Nat → Int} (h : ∀ a b c, P3 a b c → b < c → f a b c = g a b c) : half3 f 0 1 2 = half3 g 0 1 2 := by
   simp only [half3]
-  rw [h 0 1 2 (by decide), h 1 0 2 (by decide), h 2 0 1 (by decide)]
+  rw [h 0 1 2 (by decide) (by decide), h 1 0 2 (by decide) (by decide), h 2 0 1 (by decide) (by decide)]
+theorem sym4_P {f g : Nat → Nat → Nat → Nat → Int} (h : ∀ a b c d, P4 a b c d → f a b c d = g a b c d) : sym4 f 0 1 2 3 = sym4 g 0 1 2 3 := by
+  simp only [sym4, sym3]
+  rw [h 0 1 2 3 (by decide), h 0 1 3 2 (by decide), h 0 2 1 3 (by decide), h 0 2 3 1 (by decide), h 0 3 1 2 (by decide), h 0 3 2 1 (by decide),
+    h 1 0 2 3 (by decide), h 1 0 3 2 (by decide), h 1 2 0 3 (by decide), h 1 2 3 0 (by decide), h 1 3 0 2 (by decide), h 1 3 2 0 (by decide),
+    h 2 0 1 3 (by decide), h 2 0 3 1 (by decide), h 2 1 0 3 (by decide), h 2 1 3 0 (by decide), h 2 3 0 1 (by decide), h 2 3 1 0 (by decide),
+    h 3 0 1 2 (by decide), h 3 0 2 1 (by decide), h 3 1 0 2 (by decide), h 3 1 2 0 (by decide), h 3 2 0 1 (by decide), h 3 2 1 0 (by decide)]
+theorem half4_P {f g : Nat → Nat → Nat → Nat → Int} (h : ∀ a b c d, P4 a b c d → c < d → f a b c d = g a b c d) : half4 f 0 1 2 3 = half4 g 0 1 2 3 := by
+  simp only [half4, half3]
+  rw [h 0 1 2 3 (by decide) (by decide), h 0 2 1 3 (by decide) (by decide), h 0 3 1 2 (by decide) (by decide), h 1 0 2 3 (by decide) (by decide), h 1 2 0 3 (by decide) (by decide), h 1 3 0 2 (by decide) (by decide),
+    h 2 0 1 3 (by decide) (by decide), h 2 1 0 3 (by decide) (by decide), h 2 3 0 1 (by decide) (by decide), h 3 0 1 2 (by decide) (by decide), h 3 1 0 2 (by decide) (by decide), h 3 2 0 1 (by decide) (by decide)]
 
-/-- the sum over all choices of six pages -/
-def S (v : Nat → Nat) (F : (Nat → Nat) → Int) : Int := PS (down 9) F v
-/-- the variables 6, 7, 8 are fixed -/
-theorem S_eq (v : Nat → Nat) (F : (Nat → Nat) → Int) : S v F = PS (down 6) F v := by
-  have hu : ∀ e, upd v e (v e) = v := by
-    intro e; funext i; simp only [upd]; split
+/-- the sum over all choices of eight pages -/
+def S (v : Nat → Nat) (F : (Nat → Nat) → Int) : Int := PS (down 12) F v
+theorem PS_fixed (d : Nat) (hd : 8 ≤ d) (F : (Nat → Nat) → Int) (v : Nat → Nat) : PS (down (d + 1)) F v = PS (down d) F v := by
+  have hu : upd v d (v d) = v := by
+    funext i; simp only [upd]; split
     · rename_i h; rw [h]
     · rfl
-  show st 8 (v 8) (fun a => st 7 (upd v 8 a 7) fun b => st 6 (upd (upd v 8 a) 7 b 6) fun c => PS (down 6) F (upd (upd (upd v 8 a) 7 b) 6 c)) = _
-  show PS (down 6) F (upd (upd (upd v 8 (v 8)) 7 (upd v 8 (v 8) 7)) 6 (upd (upd v 8 (v 8)) 7 (upd v 8 (v 8) 7) 6)) = _
-  rw [hu, hu, hu]
+  have hb : Nat.blt d 8 = false := by
+    cases h : Nat.blt d 8
+    · rfl
+    · have := Nat.le_of_ble_eq_true h; omega
+  show st d (v d) (fun x => PS (down d) F (upd v d x)) = _
+  unfold st
+  rw [hb]
+  show PS (down d) F (upd v d (v d)) = _
+  rw [hu]
+/-- the variables `8, …, 11` are fixed -/
+theorem S_eq (v : Nat → Nat) (F : (Nat → Nat) → Int) : S v F = PS (down 8) F v := by
+  unfold S
+  rw [PS_fixed 11 (by decide), PS_fixed 10 (by decide), PS_fixed 9 (by decide), PS_fixed 8 (by decide)]
 
 section
 variable (v : Nat → Nat)
@@ -70,265 +113,228 @@ theorem PS_const_arg (r : Int) : ∀ (L : List Nat) (f f' : Nat → Nat), PS L (
     simp only [PS]
     have h : ∀ g, (fun x => PS L (fun _ => r) (upd g e x)) = fun _ => PS L (fun _ => r) f := fun g => funext fun x => PS_const_arg r L _ _
     rw [h f, h f']; exact st_const _ _ _ _
-theorem S_const (r : Int) : S v (fun _ => r) = r * Int.ofNat (ones 48 6) := by
+theorem S_const (r : Int) : S v (fun _ => r) = r * Int.ofNat (ones 48 8) := by
   have h1 := S_smul v r fun _ => 1
-  have h2 := pack_eq_PS 6 (fun _ => 1) (Nat.le_refl 6)
+  have h2 := pack_eq_PS 8 (fun _ => 1) (Nat.le_refl 8)
   rw [pack_ones, PS_const_arg _ _ _ v] at h2
-  have h3 : S v (fun _ => 1) = Int.ofNat (ones 48 6) := by rw [S_eq]; exact h2.symm
+  have h3 : S v (fun _ => 1) = Int.ofNat (ones 48 8) := by rw [S_eq]; exact h2.symm
   rw [h3] at h1
   simpa using h1
+theorem S_bs (F : Bool → (Nat → Nat) → Int) : S v (fun f => bs fun o => F o f) = bs fun o => S v (F o) := by simp only [bs, S_add]
 theorem S_sym3 {α : Type} (F : α → α → α → (Nat → Nat) → Int) (a b c : α) : S v (fun f => sym3 (fun p q r => F p q r f) a b c) = sym3 (fun p q r => S v (F p q r)) a b c := by
   simp only [sym3, S_add]
 theorem S_half3 {α : Type} (F : α → α → α → (Nat → Nat) → Int) (a b c : α) : S v (fun f => half3 (fun p q r => F p q r f) a b c) = half3 (fun p q r => S v (F p q r)) a b c := by
   simp only [half3, S_add]
+theorem S_sym4 {α : Type} (F : α → α → α → α → (Nat → Nat) → Int) (a b c d : α) : S v (fun f => sym4 (fun p q r s => F p q r s f) a b c d) = sym4 (fun p q r s => S v (F p q r s)) a b c d := by
+  simp only [sym4, sym3, S_add]
+theorem S_half4 {α : Type} (F : α → α → α → α → (Nat → Nat) → Int) (a b c d : α) : S v (fun f => half4 (fun p q r s => F p q r s f) a b c d) = half4 (fun p q r s => S v (F p q r s)) a b c d := by
+  simp only [half4, half3, S_add]
 end
+
+/-! ### Every term uses every edge at most once -/
+def three : List Nat := [0, 1, 2]
+def four : List Nat := [0, 1, 2, 3]
+theorem mem_threeL {a : Nat} (h : a < 3) : a ∈ three := by
+  have : a = 0 ∨ a = 1 ∨ a = 2 := by omega
+  simpa [three] using this
+theorem mem_fourL {a : Nat} (h : a < 4) : a ∈ four := by
+  have : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by omega
+  simpa [four] using this
+theorem all34 (p : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Bool)
+    (h : (three.all fun i0 => three.all fun i1 => three.all fun i2 => four.all fun j0 => four.all fun j1 => four.all fun j2 => four.all fun j3 =>
+      !(decide (P3 i0 i1 i2) && decide (P4 j0 j1 j2 j3)) || p i0 i1 i2 j0 j1 j2 j3) = true) {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3) : p i0 i1 i2 j0 j1 j2 j3 = true := by
+  have h0 := List.all_eq_true.1 h i0 (mem_threeL hi.1)
+  have h1 := List.all_eq_true.1 h0 i1 (mem_threeL hi.2.1)
+  have h2 := List.all_eq_true.1 h1 i2 (mem_threeL hi.2.2.1)
+  have h3 := List.all_eq_true.1 h2 j0 (mem_fourL hj.1)
+  have h4 := List.all_eq_true.1 h3 j1 (mem_fourL hj.2.1)
+  have h5 := List.all_eq_true.1 h4 j2 (mem_fourL hj.2.2.1)
+  have h6 := List.all_eq_true.1 h5 j3 (mem_fourL hj.2.2.2.1)
+  rw [decide_eq_true hi, decide_eq_true hj] at h6
+  simpa using h6
+section
+variable {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3)
+include hi hj
+theorem perm0 : ed i0 j0 ≠ ed i1 j1 ∧ (down 12).Perm (((down 12).filter fun i => !(Nat.beq i (ed i0 j0) || Nat.beq i (ed i1 j1))) ++ [ed i0 j0, ed i1 j1]) := by
+  have h := all34 (fun i0 i1 _ j0 j1 _ _ => !(Nat.beq (ed i0 j0) (ed i1 j1)) && (down 12).isPerm (((down 12).filter fun i => !(Nat.beq i (ed i0 j0) || Nat.beq i (ed i1 j1))) ++ [ed i0 j0, ed i1 j1]))
+    (by decide +kernel) hi hj
+  rw [Bool.and_eq_true] at h
+  refine ⟨fun e => ?_, List.isPerm_iff.1 h.2⟩
+  have := h.1
+  rw [e, Nat.beq_refl] at this
+  exact Bool.noConfusion this
+theorem perm1 : (down 12).Perm [ed i0 j0, ed i0 j1, ed i1 j0, ed i1 j1, ed i2 j0, ed i2 j1, ed i0 j2, ed i1 j2, ed i2 j2, ed i0 j3, ed i1 j3, ed i2 j3] :=
+  List.isPerm_iff.1 (all34 (fun i0 i1 i2 j0 j1 j2 j3 => (down 12).isPerm [ed i0 j0, ed i0 j1, ed i1 j0, ed i1 j1, ed i2 j0, ed i2 j1, ed i0 j2, ed i1 j2, ed i2 j2, ed i0 j3, ed i1 j3, ed i2 j3]) (by decide +kernel) hi hj)
+theorem perm2 : (down 12).Perm [ed i0 j0, ed i0 j1, ed i0 j2, ed i0 j3, ed i1 j0, ed i1 j1, ed i1 j2, ed i1 j3, ed i2 j0, ed i2 j1, ed i2 j2, ed i2 j3] :=
+  List.isPerm_iff.1 (all34 (fun i0 i1 i2 j0 j1 j2 j3 => (down 12).isPerm [ed i0 j0, ed i0 j1, ed i0 j2, ed i0 j3, ed i1 j0, ed i1 j1, ed i1 j2, ed i1 j3, ed i2 j0, ed i2 j1, ed i2 j2, ed i2 j3]) (by decide +kernel) hi hj)
+theorem perm3 : (down 12).Perm [ed i1 j3, ed i2 j2, ed i0 j0, ed i0 j1, ed i1 j0, ed i1 j1, ed i0 j2, ed i1 j2, ed i2 j0, ed i2 j1, ed i0 j3, ed i2 j3] :=
+  List.isPerm_iff.1 (all34 (fun i0 i1 i2 j0 j1 j2 j3 => (down 12).isPerm [ed i1 j3, ed i2 j2, ed i0 j0, ed i0 j1, ed i1 j0, ed i1 j1, ed i0 j2, ed i1 j2, ed i2 j0, ed i2 j1, ed i0 j3, ed i2 j3]) (by decide +kernel) hi hj)
+/-! ### The lists of steps are correct -/
+theorem step1 (h : j2 < j3) : okSched 6 [ed i2 j3, ed i1 j3, ed i0 j3, ed i2 j2, ed i1 j2, ed i0 j2] (ix4 sch1 i0 i1 j2 j3) = true := by
+  have h1 := all34 (fun i0 i1 i2 _ _ j2 j3 => !(Nat.blt j2 j3) || okSched 6 [ed i2 j3, ed i1 j3, ed i0 j3, ed i2 j2, ed i1 j2, ed i0 j2] (ix4 sch1 i0 i1 j2 j3)) (by decide +kernel) hi hj
+  rwa [blt_true.2 h, Bool.not_true, Bool.false_or] at h1
+theorem step2 (h : i1 < i2) : okSched 8 [ed i2 j3, ed i2 j2, ed i2 j1, ed i2 j0, ed i1 j3, ed i1 j2, ed i1 j1, ed i1 j0] (ix4 sch2 i0 j0 j1 j2) = true := by
+  have h1 := all34 (fun i0 i1 i2 j0 j1 j2 j3 => !(Nat.blt i1 i2) || okSched 8 [ed i2 j3, ed i2 j2, ed i2 j1, ed i2 j0, ed i1 j3, ed i1 j2, ed i1 j1, ed i1 j0] (ix4 sch2 i0 j0 j1 j2)) (by decide +kernel) hi hj
+  rwa [blt_true.2 h, Bool.not_true, Bool.false_or] at h1
+theorem step3 (h : i1 < i2) : okSched 8 [ed i2 j3, ed i0 j3, ed i2 j1, ed i2 j0, ed i1 j2, ed i0 j2, ed i1 j1, ed i1 j0] (ix4 sch3 i0 j0 j1 j2) = true := by
+  have h1 := all34 (fun i0 i1 i2 j0 j1 j2 j3 => !(Nat.blt i1 i2) || okSched 8 [ed i2 j3, ed i0 j3, ed i2 j1, ed i2 j0, ed i1 j2, ed i0 j2, ed i1 j1, ed i1 j0] (ix4 sch3 i0 j0 j1 j2)) (by decide +kernel) hi hj
+  rwa [blt_true.2 h, Bool.not_true, Bool.false_or] at h1
+theorem rOK_spec {x y : Nat → Nat} (h : rOK x y = true) (hc : cy false (x i0) (y j0) (y j1) = true) : gap33 true (x i0) (y j1) (y j0) (x i1) (y j2) = rfl12 (gap33 false (x i0) (y j0) (y j1) (x i1) (y j2)) := by
+  have h0 := List.all_eq_true.1 h i0 (mem_threeL hi.1)
+  have h1 := List.all_eq_true.1 h0 i1 (mem_threeL hi.2.1)
+  have h2 := List.all_eq_true.1 h1 j0 (mem_fourL hj.1)
+  have h3 := List.all_eq_true.1 h2 j1 (mem_fourL hj.2.1)
+  have h4 := List.all_eq_true.1 h3 j2 (mem_fourL hj.2.2.1)
+  rw [beq_ne hi.2.2.2.1, beq_ne hj.2.2.2.2.1, beq_ne hj.2.2.2.2.2.1, beq_ne hj.2.2.2.2.2.2.2.1, hc] at h4
+  exact Nat.eq_of_beq_eq_true h4
+end
+
+/-! ### Number of rows -/
+/-- every table in the list has at most `m` rows -/
+def len (m : Nat) (T : List (List (List Nat))) : Bool := T.all fun A => Nat.ble A.length m
+theorem gl_all {α : Type} (P : α → Prop) (d : α) (hd : P d) : ∀ (T : List α) (k : Nat), (∀ A, A ∈ T → P A) → P (gl d T k)
+  | [], _, _ => hd
+  | A :: _, 0, h => h A (List.mem_cons_self)
+  | _ :: T, k + 1, h => gl_all P d hd T k fun A hA => h A (List.mem_cons_of_mem _ hA)
+theorem gl_len {m : Nat} {T : List (List (List Nat))} (h : len m T = true) (k : Nat) : (gl [] T k).length ≤ m :=
+  gl_all (fun A => A.length ≤ m) [] (Nat.zero_le _) T k fun A hA => Nat.le_of_ble_eq_true (List.all_eq_true.1 h A hA)
+theorem tab1_len : ∀ w, (tab1 w).all (len 16) = true := by decide +kernel
+theorem tab2_len : len 40 tab2 = true := by decide +kernel
+theorem tab3_len : len 100 tab3 = true := by decide +kernel
+theorem tab1_len' (w : Bool) (i j : Nat) : (gl [] (gl [] (tab1 w) i) j).length ≤ 16 := by
+  have h : len 16 (gl [] (tab1 w) i) = true :=
+    gl_all (fun A => len 16 A = true) [] rfl (tab1 w) _ fun A hA => List.all_eq_true.1 (tab1_len w) A hA
+  exact gl_len h _
+theorem gt1_eq (w : Bool) : gt1 w = (tab1 w).map fun l => l.map gt3 := by
+  cases w
+  · exact gtab1a_eq
+  · exact gtab1b_eq
 
 section
 variable (x y v : Nat → Nat) (hv : ∀ e, v e < 3)
 include hv
-theorem S_T0 {i0 i1 i2 j0 j1 j2 : Nat} (hi : P3 i0 i1 i2) (hj : P3 j0 j1 j2) : S v (fun f => T0 x y (cf f) i0 i1 j0 j1) = (n0 x y v i0 i1 j0 j1 : Int) := by
-  have h : ed i0 j0 ≠ ed i1 j1 ∧ (down 9).Perm (((down 9).filter fun i => !(Nat.beq i (ed i0 j0) || Nat.beq i (ed i1 j1))) ++ [ed i0 j0, ed i1 j1]) := by
-    rcases hi with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-    rcases hj with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> decide
-  exact (M0_eq v hv (x i0) (y j0) (x i1) (y j1) _ _ h.1 h.2).symm
-theorem S_T1 {i0 i1 i2 j0 j1 j2 : Nat} (hi : P3 i0 i1 i2) (hj : P3 j0 j1 j2) :
-    S v (fun f => T1 x y (cf f) i0 i1 i2 j0 j1 j2) = (n1 x y v fA i0 i1 i2 j0 j1 j2 : Int) - (n1 x y v fB i0 i1 i2 j0 j1 j2 : Int) := by
-  have h : (down 9).Perm [ed i0 j0, ed i1 j0, ed i2 j0, ed i0 j1, ed i1 j1, ed i2 j1, ed i0 j2, ed i1 j2, ed i2 j2] := by
-    rcases hi with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-    rcases hj with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> decide
-  exact (M1_eq v hv (x i0) (x i1) (x i2) (y j0) (y j1) (y j2) _ _ _ _ _ _ _ _ _ h).symm
-theorem S_T2 {i0 i1 i2 j0 j1 j2 : Nat} (hi : P3 i0 i1 i2) (hj : P3 j0 j1 j2) :
-    S v (fun f => T2 x y (cf f) i0 i1 i2 j0 j1 j2) = (n2 x y v fA i0 i1 i2 j0 j1 j2 : Int) - (n2 x y v fB i0 i1 i2 j0 j1 j2 : Int) := by
-  have h : (down 9).Perm [ed i0 j0, ed i0 j1, ed i0 j2, ed i1 j0, ed i1 j1, ed i1 j2, ed i2 j0, ed i2 j1, ed i2 j2] := by
-    rcases hi with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-    rcases hj with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> decide
-  exact (M1_eq v hv (y j0) (y j1) (y j2) (x i0) (x i1) (x i2) _ _ _ _ _ _ _ _ _ h).symm
-theorem S_T3 {i0 i1 i2 j0 j1 j2 : Nat} (hi : P3 i0 i1 i2) (hj : P3 j0 j1 j2) :
-    S v (fun f => T3 x y (cf f) i0 i1 i2 j0 j1 j2) = (n3 x y v fA i0 i1 i2 j0 j1 j2 : Int) - (n3 x y v fB i0 i1 i2 j0 j1 j2 : Int) := by
-  have h : (down 9).Perm [ed i2 j1, ed i1 j2, ed i0 j0, ed i1 j0, ed i0 j1, ed i1 j1, ed i2 j0, ed i0 j2, ed i2 j2] := by
-    rcases hi with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-    rcases hj with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> decide
-  exact (M3_eq v hv (x i0) (y j0) (x i1) (y j1) (x i2) (y j2) _ _ _ _ _ _ _ _ _ h).symm
-
+theorem S_T0 {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3) : S v (fun f => T0 x y (cf f) i0 i1 j0 j1) = (n0 x y v i0 i1 j0 j1 : Int) :=
+  (M0_eq v hv (x i0) (y j0) (x i1) (y j1) _ _ (perm0 hi hj).1 (perm0 hi hj).2).symm
 omit hv in
-theorem sym3N_cast (f : Nat → Nat → Nat → Nat) : ((sym3N f : Nat) : Int) = sym3 (fun a b c => (f a b c : Int)) 0 1 2 := by
-  show ((f 0 1 2 + f 0 2 1 + (f 1 0 2 + f 1 2 0) + (f 2 0 1 + f 2 1 0) : Nat) : Int) = _
-  simp only [Int.natCast_add, sym3]
-omit hv in
-theorem half3N_cast (f : Nat → Nat → Nat → Nat) : ((half3N f : Nat) : Int) = half3 (fun a b c => (f a b c : Int)) 0 1 2 := by
-  show ((f 0 1 2 + f 1 0 2 + f 2 0 1 : Nat) : Int) = _
-  simp only [Int.natCast_add, half3]
-omit hv in
-theorem half3_sub {α : Type} (f g : α → α → α → Int) (a b c : α) : half3 (fun p q r => f p q r - g p q r) a b c = half3 f a b c - half3 g a b c := by simp only [half3]; omega
-
-omit hv in
-theorem cast2 (a b c : Nat) : ((Nat.add (Nat.mul a b) (Nat.mul 2 c) : Nat) : Int) = (a : Int) * (b : Int) + 2 * (c : Int) := by
-  show ((a * b + 2 * c : Nat) : Int) = _
-  rw [Int.natCast_add, Int.natCast_mul, Int.natCast_mul]; rfl
-omit hv in
-theorem cast3 (a o c : Nat) : ((Nat.add (Nat.mul (Nat.mul 36 a) o) (Nat.mul 2 c) : Nat) : Int) = 36 * ((a : Int) * Int.ofNat o) + 2 * (c : Int) := by
-  show ((36 * a * o + 2 * c : Nat) : Int) = _
-  rw [Int.natCast_add, Int.natCast_mul, Int.natCast_mul, Int.natCast_mul, Int.mul_assoc]; rfl
-
-theorem S_H : S v (fun f => H x y (cf f) 0 1 2 0 1 2) = (ZP x y v : Int) - (ZN x y v : Int) := by
-  simp only [H_half, S_sub, S_smul, S_add, S_const]
-  rw [S_sym3 v (fun i0 i1 _ f => sym3 (fun j0 j1 _ => T0 x y (cf f) i0 i1 j0 j1) 0 1 2),
-    S_sym3 v (fun i0 i1 i2 f => half3 (T1 x y (cf f) i0 i1 i2) 0 1 2), S_sym3 v (fun j0 j1 j2 f => half3 (fun i0 i1 i2 => T2 x y (cf f) i0 i1 i2 j0 j1 j2) 0 1 2),
-    S_sym3 v (fun i0 i1 i2 f => half3 (T3 x y (cf f) i0 i1 i2) 0 1 2)]
-  have e0 := sym3_P (f := fun i0 i1 _ => S v fun f => sym3 (fun j0 j1 _ => T0 x y (cf f) i0 i1 j0 j1) 0 1 2) (g := fun i0 i1 _ => ((sym3N fun j0 j1 _ => n0 x y v i0 i1 j0 j1 : Nat) : Int)) fun i0 i1 i2 hi => by
-    rw [S_sym3 v (fun j0 j1 _ f => T0 x y (cf f) i0 i1 j0 j1), sym3N_cast]
-    exact sym3_P fun j0 j1 j2 hj => S_T0 x y v hv hi hj
-  have e1 := sym3_P (f := fun i0 i1 i2 => S v fun f => half3 (T1 x y (cf f) i0 i1 i2) 0 1 2)
-      (g := fun i0 i1 i2 => ((half3N (n1 x y v fA i0 i1 i2) : Nat) : Int) - ((half3N (n1 x y v fB i0 i1 i2) : Nat) : Int)) fun i0 i1 i2 hi => by
-    rw [S_half3 v (fun j0 j1 j2 f => T1 x y (cf f) i0 i1 i2 j0 j1 j2), half3N_cast, half3N_cast, ← half3_sub]
-    exact half3_P fun j0 j1 j2 hj => S_T1 x y v hv hi hj
-  have e2 := sym3_P (f := fun j0 j1 j2 => S v fun f => half3 (fun i0 i1 i2 => T2 x y (cf f) i0 i1 i2 j0 j1 j2) 0 1 2)
-      (g := fun j0 j1 j2 => ((half3N fun i0 i1 i2 => n2 x y v fA i0 i1 i2 j0 j1 j2 : Nat) : Int) - ((half3N fun i0 i1 i2 => n2 x y v fB i0 i1 i2 j0 j1 j2 : Nat) : Int)) fun j0 j1 j2 hj => by
-    rw [S_half3 v (fun i0 i1 i2 f => T2 x y (cf f) i0 i1 i2 j0 j1 j2), half3N_cast, half3N_cast, ← half3_sub]
-    exact half3_P fun i0 i1 i2 hi => S_T2 x y v hv hi hj
-  have e3 := sym3_P (f := fun i0 i1 i2 => S v fun f => half3 (T3 x y (cf f) i0 i1 i2) 0 1 2)
-      (g := fun i0 i1 i2 => ((half3N (n3 x y v fA i0 i1 i2) : Nat) : Int) - ((half3N (n3 x y v fB i0 i1 i2) : Nat) : Int)) fun i0 i1 i2 hi => by
-    rw [S_half3 v (fun j0 j1 j2 f => T3 x y (cf f) i0 i1 i2 j0 j1 j2), half3N_cast, half3N_cast, ← half3_sub]
-    exact half3_P fun j0 j1 j2 hj => S_T3 x y v hv hi hj
-  rw [sym3_sub] at e1 e2 e3
-  rw [e0, e1, e2, e3, ← sym3N_cast, ← sym3N_cast, ← sym3N_cast, ← sym3N_cast, ← sym3N_cast, ← sym3N_cast, ← sym3N_cast]
-  have hP : (ZP x y v : Int) = (cA : Int) * ((sym3N fun i0 i1 _ => sym3N fun j0 j1 _ => n0 x y v i0 i1 j0 j1 : Nat) : Int) + 2 * (nT x y v fB : Int) := cast2 _ _ _
-  have hN : (ZN x y v : Int) = 36 * ((cB : Int) * Int.ofNat (ones 48 6)) + 2 * (nT x y v fA : Int) := cast3 _ _ _
-  have hT : ∀ F, (nT x y v F : Int) = ((sym3N fun i0 i1 i2 => half3N (n1 x y v F i0 i1 i2) : Nat) : Int) + ((sym3N fun j0 j1 j2 => half3N fun i0 i1 i2 => n2 x y v F i0 i1 i2 j0 j1 j2 : Nat) : Int)
-      + ((sym3N fun i0 i1 i2 => half3N (n3 x y v F i0 i1 i2) : Nat) : Int) := by
-    intro F
-    show ((_ + _ + _ : Nat) : Int) = _
-    rw [Int.natCast_add, Int.natCast_add]
-  rw [hP, hN, hT, hT]
-  omega
-end
-
-/-! ## Bounds for the digits -/
-theorem vl_bound (p : Nat → Nat) (X a b c : Nat) : -65536 ≤ vl p X a b c ∧ vl p X a b c ≤ 65536 := by
-  have h : dig X (Nat.add (Nat.add (Nat.mul 9 (p a)) (Nat.mul 3 (p b))) (p c)) < 65536 := Nat.mod_lt _ (by decide)
-  unfold vl; omega
-theorem mul_bound {u v : Int} (hu : -65536 ≤ u ∧ u ≤ 65536) (hv : -65536 ≤ v ∧ v ≤ 65536) : -4294967296 ≤ u * v ∧ u * v ≤ 4294967296 := by
-  have h1 : 0 ≤ (65536 - u) * (65536 + v) := Int.mul_nonneg (by omega) (by omega)
-  have h2 : 0 ≤ (65536 + u) * (65536 - v) := Int.mul_nonneg (by omega) (by omega)
-  have h3 : 0 ≤ (65536 - u) * (65536 - v) := Int.mul_nonneg (by omega) (by omega)
-  have h4 : 0 ≤ (65536 + u) * (65536 + v) := Int.mul_nonneg (by omega) (by omega)
-  have e1 : (65536 - u) * (65536 + v) = 4294967296 + 65536 * v - 65536 * u - u * v := by grind
-  have e2 : (65536 + u) * (65536 - v) = 4294967296 - 65536 * v + 65536 * u - u * v := by grind
-  have e3 : (65536 - u) * (65536 - v) = 4294967296 - 65536 * v - 65536 * u + u * v := by grind
-  have e4 : (65536 + u) * (65536 + v) = 4294967296 + 65536 * v + 65536 * u + u * v := by grind
-  omega
-theorem lsum_bound {α : Type} (F : α → Int) (h : ∀ a, -4294967296 ≤ F a ∧ F a ≤ 4294967296) : ∀ L : List α, -(4294967296 * (L.length : Int)) ≤ lsum F L ∧ lsum F L ≤ 4294967296 * (L.length : Int)
-  | [] => by simp [lsum]
-  | a :: L => by
-    have h1 := h a
-    have h2 := lsum_bound F h L
-    simp only [lsum, List.length_cons, Int.natCast_add]; omega
-theorem tb_length (x0 x1 x2 : Nat) : (tb x0 x1 x2).length ≤ 23 := by
-  unfold tb
-  cases Nat.beq x1 x0 <;> cases Nat.beq x2 x0 <;> cases Nat.beq x2 x1 <;> decide
-theorem t1_bound (x0 x1 x2 y c0 c1 c2 z a b c z' a' b' c' : Nat) : -98784247808 ≤ t1 x0 x1 x2 y c0 c1 c2 z a b c z' a' b' c' ∧ t1 x0 x1 x2 y c0 c1 c2 z a b c z' a' b' c' ≤ 98784247808 := by
-  unfold t1
-  have h := lsum_bound (fun R => vl (prm c0 c1 c2) (ent R (gap1 x0 x1 x2 y z)) a b c * vl (prm c0 c1 c2) (ent R (gap1 x0 x1 x2 y z')) a' b' c') (fun R => mul_bound (vl_bound _ _ _ _ _) (vl_bound _ _ _ _ _)) (tb c0 c1 c2)
-  have hl := tb_length c0 c1 c2
-  cases (cyc x0 x1 x2 && cyc x2 y x0)
-  · simp
-  · simp only [Bool.cond_true]; omega
-theorem t3_bound (x y t a b u v w a' b' u' v' w' : Nat) : -120259084288 ≤ t3 x y t a b u v w a' b' u' v' w' ∧ t3 x y t a b u v w a' b' u' v' w' ≤ 120259084288 := by
-  unfold t3
-  have h := lsum_bound (fun R => vl (prm t t t) (ent R (gap3 x y a b)) u v w * vl (prm t t t) (ent R (gap3 x y a' b')) u' v' w') (fun R => mul_bound (vl_bound _ _ _ _ _) (vl_bound _ _ _ _ _)) tab3
-  have hl : tab3.length = 28 := by decide
-  rw [hl] at h; omega
-theorem t0_bound (x y u v c d : Nat) : 0 ≤ t0 x y u v c d ∧ t0 x y u v c d ≤ 1 := by
-  unfold t0
-  cases ((cyc x u y != cyc x v y) && Nat.beq c d) <;> simp
-theorem sym3_bound {α : Type} {f : α → α → α → Int} {M : Int} (h : ∀ u v w, -M ≤ f u v w ∧ f u v w ≤ M) (a b c : α) : -(6 * M) ≤ sym3 f a b c ∧ sym3 f a b c ≤ 6 * M := by
-  have h1 := h a b c
-  have h2 := h a c b
-  have h3 := h b a c
-  have h4 := h b c a
-  have h5 := h c a b
-  have h6 := h c b a
-  simp only [sym3]; omega
-section
-variable {ι κ : Type} (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat)
-/-- crude bounds; they only have to be smaller than `2 ^ 47 / 36` -/
-theorem G_bound (i0 i1 i2 : ι) (j0 j1 j2 : κ) : -320000000000 ≤ G x y c i0 i1 i2 j0 j1 j2 ∧ G x y c i0 i1 i2 j0 j1 j2 ≤ 320000000000 := by
-  have h0 := t0_bound (x i0) (y j0) (x i1) (y j1) (c i0 j0) (c i1 j1)
-  have h1 := t1_bound (x i0) (x i1) (x i2) (y j0) (c i0 j0) (c i1 j0) (c i2 j0) (y j1) (c i0 j1) (c i1 j1) (c i2 j1) (y j2) (c i0 j2) (c i1 j2) (c i2 j2)
-  have h2 := t1_bound (y j0) (y j1) (y j2) (x i0) (c i0 j0) (c i0 j1) (c i0 j2) (x i1) (c i1 j0) (c i1 j1) (c i1 j2) (x i2) (c i2 j0) (c i2 j1) (c i2 j2)
-  have h3 := t3_bound (x i0) (y j0) (c i0 j0) (x i1) (y j1) (c i1 j0) (c i0 j1) (c i1 j1) (x i2) (y j2) (c i2 j0) (c i0 j2) (c i2 j2)
-  have eA : (cA : Int) = 59652324 := rfl
-  have eB : (cB : Int) = 3186624 := rfl
-  unfold G T2 T0 T1 T3
-  rw [eA, eB]
-  dsimp only
-  omega
-theorem H_bound (i0 i1 i2 : ι) (j0 j1 j2 : κ) : -140737488355328 ≤ H x y c i0 i1 i2 j0 j1 j2 ∧ H x y c i0 i1 i2 j0 j1 j2 < 140737488355328 := by
-  have h := sym3_bound (fun i0 i1 i2 => sym3_bound (G_bound x y c i0 i1 i2) j0 j1 j2) i0 i1 i2
-  unfold H; omega
-/-- `H` only depends on the pages of the nine edges -/
-theorem H_pages (c' : ι → κ → Nat) (i0 i1 i2 : ι) (j0 j1 j2 : κ) (h : ∀ i j, (i = i0 ∨ i = i1 ∨ i = i2) → (j = j0 ∨ j = j1 ∨ j = j2) → c i j = c' i j) :
-    H x y c i0 i1 i2 j0 j1 j2 = H x y c' i0 i1 i2 j0 j1 j2 := by
-  unfold H
-  refine sym3_congr (P := fun i => i = i0 ∨ i = i1 ∨ i = i2) ?_ (by simp) (by simp) (by simp)
-  intro k0 k1 k2 h0 h1 h2
-  refine sym3_congr (P := fun j => j = j0 ∨ j = j1 ∨ j = j2) ?_ (by simp) (by simp) (by simp)
-  intro l0 l1 l2 g0 g1 g2
-  unfold G T2 T0 T1 T3
-  simp only [h _ _ h0 g0, h _ _ h0 g1, h _ _ h0 g2, h _ _ h1 g0, h _ _ h1 g1, h _ _ h1 g2, h _ _ h2 g0, h _ _ h2 g1, h _ _ h2 g2]
-end
-
-theorem okN_48 {d : Nat} {F : (Nat → Nat) → Nat} (lF : Local d F) (hF : ∀ f, F f < 2 ^ 48)
-    (h : okN (Nat.mul (Nat.pow 2 47) (ones 48 d)) (pack 48 d F) = true) (f : Nat → Nat) (hf : ∀ i, i < d → f i < 3) : 2 ^ 47 ≤ F f :=
-  okN_one (c := 47) lF hF h f hf
-
-/-- the pages `f` with the values `v` for the edges 6, 7, 8 -/
-def mrg (v f : Nat → Nat) : Nat → Nat := fun i => if i < 6 then f i else v i
-theorem ent_lt {L : List Nat} (h : ∀ a, a ∈ L → a < 3) : ∀ e, ent L e < 3 := by
-  induction L with
-  | nil => intro e; show 0 < 3; decide
-  | cons a L ih =>
-    intro e
-    cases e with
-    | zero => exact h a (List.mem_cons_self)
-    | succ e => exact ih (fun b hb => h b (List.mem_cons_of_mem _ hb)) e
-theorem word_nonneg' (x y : Nat → Nat) (a b c : Nat) (ha : a < 3) (hb : b < 3) (hc : c < 3) (h : okS x y (env a b c) = true) (f : Nat → Nat) (hf : ∀ i, i < 6 → f i < 3) :
-    0 ≤ H x y (cf (mrg (env a b c) f)) 0 1 2 0 1 2 := by
-  have hv : ∀ e, env a b c e < 3 := ent_lt (by intro d hd; simp only [List.mem_cons, List.not_mem_nil, or_false] at hd; omega)
-  have hv0 : mrg (env a b c) (fun _ => 0) = env a b c := by
-    funext i
-    unfold mrg
-    split
-    · rename_i hi
-      match i, hi with
-      | 0, _ => rfl
-      | 1, _ => rfl
-      | 2, _ => rfl
-      | 3, _ => rfl
-      | 4, _ => rfl
-      | 5, _ => rfl
+theorem off_eq (F : (Nat → Nat) → Int) (b : Bool) (k : Nat) (n : Int) (h : n = PS (down 12) (fun f => F f + bif b then (k : Int) * (Kg : Int) else 0) v) :
+    S v F = n - ((bif b then Nat.mul k Kg else 0 : Nat) : Int) * Int.ofNat (ones 48 8) := by
+  have h1 : (bif b then (k : Int) * (Kg : Int) else 0) = ((bif b then Nat.mul k Kg else 0 : Nat) : Int) := by
+    cases b
     · rfl
-  generalize env a b c = v at *
-  let D : (Nat → Nat) → Nat := fun f => Int.toNat (H x y (cf (mrg v f)) 0 1 2 0 1 2 + 140737488355328)
-  have hD : ∀ f, ((D f : Nat) : Int) = H x y (cf (mrg v f)) 0 1 2 0 1 2 + 140737488355328 := fun f => Int.toNat_of_nonneg (by have := H_bound x y (cf (mrg v f)) 0 1 2 0 1 2; omega)
-  have h2 : (2 : Nat) ^ 47 = 140737488355328 := by decide
-  have lt : ∀ f, D f < 2 ^ (47 + 1) := by
-    intro f
-    have := H_bound x y (cf (mrg v f)) 0 1 2 0 1 2
-    have e := hD f
-    rw [Nat.pow_succ, h2]; omega
-  have loc : Local 6 D := by
-    intro f f' hff
-    have : mrg v f = mrg v f' := by
-      funext i
-      unfold mrg
-      split
-      · rename_i hi; exact hff i hi
-      · rfl
-    show Int.toNat _ = Int.toNat _
-    rw [this]
-  have e : ((pack 48 6 D : Nat) : Int) = (ZP x y v : Int) - (ZN x y v : Int) + ((Nat.mul (Nat.pow 2 47) (ones 48 6) : Nat) : Int) := by
-    rw [pack_eq_PS 6 D (Nat.le_refl 6)]
-    have h1 := S_add v (fun f => H x y (cf f) 0 1 2 0 1 2) fun _ => 140737488355328
-    rw [S_H x y v hv, S_const, S_eq] at h1
-    have h3 : (fun f => ((D f : Nat) : Int)) = fun f => H x y (cf (mrg v f)) 0 1 2 0 1 2 + 140737488355328 := funext hD
-    rw [h3]
-    have h4 : ∀ o : Nat, (140737488355328 : Int) * Int.ofNat o = ((Nat.mul (Nat.pow 2 47) o : Nat) : Int) := by
-      intro o
-      show (140737488355328 : Int) * (o : Int) = ((2 ^ 47 * o : Nat) : Int)
-      rw [h2, Int.natCast_mul]; rfl
-    rw [← h4, ← h1]
-    have h5 := PS_arg (mrg v) (down 6) (fun f => H x y (cf f) 0 1 2 0 1 2 + 140737488355328) (fun _ => 0)
-      (fun f e x he => by
-        have := mem_down he
-        funext i
-        simp only [mrg, upd]
-        by_cases e1 : i = e
-        · subst e1; simp [this]
-        · simp [e1])
-      (fun f e he => by have := mem_down he; simp [mrg, this])
-    rw [hv0] at h5
-    exact h5
-  have e' : pack 48 6 D = Nat.sub (Nat.add (ZP x y v) (Nat.mul (Nat.pow 2 47) (ones 48 6))) (ZN x y v) := by
-    show _ = ZP x y v + Nat.mul (Nat.pow 2 47) (ones 48 6) - ZN x y v
-    omega
-  unfold okS at h
-  rw [← e'] at h
-  have := okN_48 loc lt h f hf
-  have e1 := hD f
-  omega
-theorem mem_three {a : Nat} (h : a < 3) : a ∈ [0, 1, 2] := by
-  have : a = 0 ∨ a = 1 ∨ a = 2 := by omega
-  simpa using this
-/-- One evaluation proves the inequality for the positions `x, y` and all choices of the pages. -/
-theorem word_nonneg (x y : Nat → Nat) (h : okW x y = true) (f : Nat → Nat) (hf : ∀ i, f i < 3) : 0 ≤ H x y (cf f) 0 1 2 0 1 2 := by
-  have h1 := List.all_eq_true.1 h (f 6) (mem_three (hf 6))
-  have h2 := List.all_eq_true.1 h1 (f 7) (mem_three (hf 7))
-  have h3 := List.all_eq_true.1 h2 (f 8) (mem_three (hf 8))
-  have h4 := word_nonneg' x y (f 6) (f 7) (f 8) (hf 6) (hf 7) (hf 8) h3 f fun i _ => hf i
-  have h5 : H x y (cf (mrg (env (f 6) (f 7) (f 8)) f)) 0 1 2 0 1 2 = H x y (cf f) 0 1 2 0 1 2 := by
-    apply H_pages
-    intro i j hi hj
-    rcases hi with rfl | rfl | rfl <;> rcases hj with rfl | rfl | rfl <;> rfl
-  rw [h5] at h4; exact h4
+    · exact (Int.natCast_mul k Kg).symm
+  rw [h, h1]
+  have h2 := S_add v F fun _ => ((bif b then Nat.mul k Kg else 0 : Nat) : Int)
+  rw [S_const] at h2
+  unfold S at *
+  rw [h2]; omega
+theorem S_T1 (w o : Bool) {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3) (h : j2 < j3) :
+    S v (fun f => T1 x y (cf f) w o i0 i1 i2 j0 j1 j2 j3) = (n1 x y v w o i0 i1 i2 j0 j1 j2 j3 : Int) - (c1 x y w o i0 i1 i2 j0 j1 j2 j3 : Int) * Int.ofNat (ones 48 8) := by
+  have h1 := M1_eq v hv (tab1 w) (fun i j => Nat.le_trans (tab1_len' w i j) (by decide)) _ o (x i0) (x i1) (bif w then y j0 else x i2) (bif w then x i2 else y j0) (y j1) (y j2) (y j3) _ _ _ _ _ _ _ _ _ _ _ _
+    (step1 hi hj h) (perm1 hi hj)
+  rw [← gt1_eq] at h1
+  exact off_eq v _ _ 2 _ h1
+theorem S_T2 (o : Bool) {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3) (h : i1 < i2) :
+    S v (fun f => T2 x y (cf f) o i0 i1 i2 j0 j1 j2 j3) = (n2 x y v o i0 i1 i2 j0 j1 j2 j3 : Int) - (c2 x y o i0 i1 i2 j0 j1 j2 j3 : Int) * Int.ofNat (ones 48 8) := by
+  have h1 := M2_eq v hv tab2 (fun i => Nat.le_trans (gl_len tab2_len i) (by decide)) _ o (x i0) (y j0) (y j1) (y j2) (y j3) (x i1) (x i2) _ _ _ _ _ _ _ _ _ _ _ _ (step2 hi hj h) (perm2 hi hj)
+  rw [← gtab2_eq] at h1
+  exact off_eq v _ _ 2 _ h1
+theorem S_T3 (hr : rOK x y = true) {i0 i1 i2 j0 j1 j2 j3 : Nat} (hi : P3 i0 i1 i2) (hj : P4 j0 j1 j2 j3) (h : i1 < i2) :
+    S v (fun f => T3 x y (cf f) false i0 i1 i2 j0 j1 j2 j3 + T3 x y (cf f) true i0 i1 i2 j1 j0 j2 j3) = (n3' x y v i0 i1 i2 j0 j1 j2 j3 : Int) - (c3 x y i0 i1 i2 j0 j1 j2 j3 : Int) * Int.ofNat (ones 48 8) := by
+  have hi' : P3 i0 i2 i1 := ⟨hi.1, hi.2.2.1, hi.2.1, hi.2.2.2.2.1, hi.2.2.2.1, fun e => hi.2.2.2.2.2 e.symm⟩
+  have hj' : P4 j0 j1 j3 j2 := ⟨hj.1, hj.2.1, hj.2.2.2.1, hj.2.2.1, hj.2.2.2.2.1, hj.2.2.2.2.2.2.1, hj.2.2.2.2.2.1, hj.2.2.2.2.2.2.2.2.1, hj.2.2.2.2.2.2.2.1, fun e => hj.2.2.2.2.2.2.2.2.2 e.symm⟩
+  have h1 := M3_eq v hv tab3 (fun i => Nat.le_trans (gl_len tab3_len i) (by decide)) _ (x i0) (y j0) (y j1) (x i1) (y j2) (x i2) (y j3) _ _ _ _ _ _ _ _ _ _ _ _ (step3 hi hj h) (perm3 hi hj)
+    fun hc => ⟨rOK_spec hi hj hr hc, rOK_spec hi' hj' hr hc⟩
+  rw [show gl [] tab3 0 = dd_0 from rfl, show gl [] tab3 1 = dd_1 from rfl, ← gsA_eq, ← gsB_eq] at h1
+  exact off_eq v _ _ 4 _ h1
+
+omit hv in
+theorem bsN_cast (f : Bool → Nat) : ((bsN f : Nat) : Int) = bs fun o => (f o : Int) := addN_cast _ _
+omit hv in
+theorem sym3N_cast (f : Nat → Nat → Nat → Nat) (a b c : Nat) : ((sym3N f a b c : Nat) : Int) = sym3 (fun a b c => (f a b c : Int)) a b c := by simp only [sym3N, addN_cast, sym3]
+omit hv in
+theorem half3N_cast (f : Nat → Nat → Nat → Nat) (a b c : Nat) : ((half3N f a b c : Nat) : Int) = half3 (fun a b c => (f a b c : Int)) a b c := by simp only [half3N, addN_cast, half3]
+omit hv in
+theorem sym4N_cast (f : Nat → Nat → Nat → Nat → Nat) : ((sym4N f : Nat) : Int) = sym4 (fun a b c d => (f a b c d : Int)) 0 1 2 3 := by simp only [sym4N, addN_cast, sym3N_cast, sym4]
+omit hv in
+theorem half4N_cast (f : Nat → Nat → Nat → Nat → Nat) : ((half4N f : Nat) : Int) = half4 (fun a b c d => (f a b c d : Int)) 0 1 2 3 := by simp only [half4N, addN_cast, half3N_cast, half4]
+/-! ### Linear combinations -/
+omit hv in
+theorem sym3_lin {α : Type} (f g : α → α → α → Int) (o : Int) (a b c : α) : sym3 (fun p q r => f p q r - g p q r * o) a b c = sym3 f a b c - sym3 g a b c * o := by simp only [sym3, Int.add_mul]; omega
+omit hv in
+theorem half3_lin {α : Type} (f g : α → α → α → Int) (o : Int) (a b c : α) : half3 (fun p q r => f p q r - g p q r * o) a b c = half3 f a b c - half3 g a b c * o := by simp only [half3, Int.add_mul]; omega
+omit hv in
+theorem sym4_lin {α : Type} (f g : α → α → α → α → Int) (o : Int) (a b c d : α) : sym4 (fun p q r s => f p q r s - g p q r s * o) a b c d = sym4 f a b c d - sym4 g a b c d * o := by simp only [sym4, sym3_lin, Int.add_mul]; omega
+omit hv in
+theorem half4_lin {α : Type} (f g : α → α → α → α → Int) (o : Int) (a b c d : α) : half4 (fun p q r s => f p q r s - g p q r s * o) a b c d = half4 f a b c d - half4 g a b c d * o := by simp only [half4, half3_lin, Int.add_mul]; omega
+omit hv in
+theorem bs_lin (f g : Bool → Int) (r : Int) : bs (fun o => f o - g o * r) = bs f - bs g * r := by simp only [bs, Int.add_mul]; omega
+omit hv in
+/-- both directions for `t3` in one sum -/
+theorem T3_both {ι κ : Type} (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (i0 i1 i2 : ι) (j0 j1 j2 j3 : κ) :
+    bs (fun o => half3 (fun i0 i1 i2 => sym4 (T3 x y c o i0 i1 i2) j0 j1 j2 j3) i0 i1 i2) =
+      half3 (fun i0 i1 i2 => sym4 (fun j0 j1 j2 j3 => T3 x y c false i0 i1 i2 j0 j1 j2 j3 + T3 x y c true i0 i1 i2 j1 j0 j2 j3) j0 j1 j2 j3) i0 i1 i2 := by
+  have h : ∀ (f : κ → κ → κ → κ → Int), sym4 (fun j0 j1 j2 j3 => f j1 j0 j2 j3) j0 j1 j2 j3 = sym4 f j0 j1 j2 j3 := fun f => by simp only [sym4, sym3]; omega
+  have h1 : ∀ i0 i1 i2, sym4 (fun j0 j1 j2 j3 => T3 x y c false i0 i1 i2 j0 j1 j2 j3 + T3 x y c true i0 i1 i2 j1 j0 j2 j3) j0 j1 j2 j3 =
+      sym4 (T3 x y c false i0 i1 i2) j0 j1 j2 j3 + sym4 (T3 x y c true i0 i1 i2) j0 j1 j2 j3 := fun i0 i1 i2 => by
+    rw [sym4_add (T3 x y c false i0 i1 i2) (fun j0 j1 j2 j3 => T3 x y c true i0 i1 i2 j1 j0 j2 j3), h (T3 x y c true i0 i1 i2)]
+  simp only [h1, bs, half3]; omega
+omit hv in
+theorem ZP_cast (a b c o : Nat) : ((Nat.add (Nat.mul a b) (Nat.mul 2 (Nat.mul c o)) : Nat) : Int) = (a : Int) * (b : Int) + 2 * ((c : Int) * Int.ofNat o) := by
+  rw [addN_cast, mulN_cast, mulN_cast, mulN_cast]; rfl
+omit hv in
+theorem ZN_cast (a o c : Nat) : ((Nat.add (Nat.mul (Nat.mul 144 a) o) (Nat.mul 2 c) : Nat) : Int) = 144 * ((a : Int) * Int.ofNat o) + 2 * (c : Int) := by
+  rw [addN_cast, mulN_cast, mulN_cast, mulN_cast, Int.mul_assoc]; rfl
+
+omit hv in
+theorem fin_arith (A J a1 a2 a3 b1 b2 b3 B : Int) : A - 144 * B - 2 * ((a1 - b1 * J) + (a2 - b2 * J) + (a3 - b3 * J)) = (A + 2 * ((b1 + b2 + b3) * J)) - (144 * B + 2 * (a1 + a2 + a3)) := by
+  simp only [Int.add_mul]; omega
+omit hv in
+theorem nT_cast (F1 : Bool → Bool → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (F2 : Bool → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (F3 : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) :
+    ((nT F1 F2 F3 : Nat) : Int) = ((bsN fun w => bsN fun o => sym3N (fun i0 i1 i2 => half4N (F1 w o i0 i1 i2)) 0 1 2 : Nat) : Int) + ((bsN fun o => half3N (fun i0 i1 i2 => sym4N (F2 o i0 i1 i2)) 0 1 2 : Nat) : Int)
+      + ((half3N (fun i0 i1 i2 => sym4N (F3 i0 i1 i2)) 0 1 2 : Nat) : Int) := by
+  unfold nT; rw [addN_cast, addN_cast]
+omit hv in
+theorem sum1_cast (F K : Bool → Bool → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (J : Int) :
+    bs (fun w => bs fun o => sym3 (fun i0 i1 i2 => ((half4N (F w o i0 i1 i2) : Nat) : Int)) 0 1 2 - sym3 (fun i0 i1 i2 => ((half4N (K w o i0 i1 i2) : Nat) : Int)) 0 1 2 * J) =
+      ((bsN fun w => bsN fun o => sym3N (fun i0 i1 i2 => half4N (F w o i0 i1 i2)) 0 1 2 : Nat) : Int) - ((bsN fun w => bsN fun o => sym3N (fun i0 i1 i2 => half4N (K w o i0 i1 i2)) 0 1 2 : Nat) : Int) * J := by
+  simp only [bsN_cast, sym3N_cast, bs_lin]
+omit hv in
+theorem sum2_cast (F K : Bool → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (J : Int) :
+    bs (fun o => half3 (fun i0 i1 i2 => ((sym4N (F o i0 i1 i2) : Nat) : Int)) 0 1 2 - half3 (fun i0 i1 i2 => ((sym4N (K o i0 i1 i2) : Nat) : Int)) 0 1 2 * J) =
+      ((bsN fun o => half3N (fun i0 i1 i2 => sym4N (F o i0 i1 i2)) 0 1 2 : Nat) : Int) - ((bsN fun o => half3N (fun i0 i1 i2 => sym4N (K o i0 i1 i2)) 0 1 2 : Nat) : Int) * J := by
+  simp only [bsN_cast, half3N_cast, bs_lin]
+omit hv in
+theorem sum3_cast (F K : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (J : Int) :
+    half3 (fun i0 i1 i2 => ((sym4N (F i0 i1 i2) : Nat) : Int)) 0 1 2 - half3 (fun i0 i1 i2 => ((sym4N (K i0 i1 i2) : Nat) : Int)) 0 1 2 * J =
+      ((half3N (fun i0 i1 i2 => sym4N (F i0 i1 i2)) 0 1 2 : Nat) : Int) - ((half3N (fun i0 i1 i2 => sym4N (K i0 i1 i2)) 0 1 2 : Nat) : Int) * J := by
+  simp only [half3N_cast]
+theorem S_H (hr : rOK x y = true) : S v (fun f => H x y (cf f) 0 1 2 0 1 2 3) = (ZP x y v : Int) - (ZN x y v : Int) := by
+  simp only [H_half, T3_both, S_sub, S_smul, S_add, S_const, S_bs]
+  rw [S_sym3 v (fun i0 i1 _ f => sym4 (fun j0 j1 _ _ => T0 x y (cf f) i0 i1 j0 j1) 0 1 2 3),
+    bs_ext fun w => bs_ext fun o => S_sym3 v (fun i0 i1 i2 f => half4 (T1 x y (cf f) w o i0 i1 i2) 0 1 2 3) 0 1 2,
+    bs_ext fun o => S_half3 v (fun i0 i1 i2 f => sym4 (T2 x y (cf f) o i0 i1 i2) 0 1 2 3) 0 1 2,
+    S_half3 v (fun i0 i1 i2 f => sym4 (fun j0 j1 j2 j3 => T3 x y (cf f) false i0 i1 i2 j0 j1 j2 j3 + T3 x y (cf f) true i0 i1 i2 j1 j0 j2 j3) 0 1 2 3) 0 1 2]
+  have e0 := sym3_P (f := fun i0 i1 _ => S v fun f => sym4 (fun j0 j1 _ _ => T0 x y (cf f) i0 i1 j0 j1) 0 1 2 3) (g := fun i0 i1 _ => ((sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1 : Nat) : Int)) fun i0 i1 i2 hi => by
+    rw [S_sym4 v (fun j0 j1 _ _ f => T0 x y (cf f) i0 i1 j0 j1), sym4N_cast]
+    exact sym4_P fun j0 j1 j2 j3 hj => S_T0 x y v hv hi hj
+  have e1 := fun w o => sym3_P (f := fun i0 i1 i2 => S v fun f => half4 (T1 x y (cf f) w o i0 i1 i2) 0 1 2 3)
+      (g := fun i0 i1 i2 => ((half4N (n1 x y v w o i0 i1 i2) : Nat) : Int) - ((half4N (c1 x y w o i0 i1 i2) : Nat) : Int) * Int.ofNat (ones 48 8)) fun i0 i1 i2 hi => by
+    rw [S_half4 v (fun j0 j1 j2 j3 f => T1 x y (cf f) w o i0 i1 i2 j0 j1 j2 j3), half4N_cast, half4N_cast, ← half4_lin]
+    exact half4_P fun j0 j1 j2 j3 hj h => S_T1 x y v hv w o hi hj h
+  have e2 := fun o => half3_P (f := fun i0 i1 i2 => S v fun f => sym4 (T2 x y (cf f) o i0 i1 i2) 0 1 2 3)
+      (g := fun i0 i1 i2 => ((sym4N (n2 x y v o i0 i1 i2) : Nat) : Int) - ((sym4N (c2 x y o i0 i1 i2) : Nat) : Int) * Int.ofNat (ones 48 8)) fun i0 i1 i2 hi h => by
+    rw [S_sym4 v (fun j0 j1 j2 j3 f => T2 x y (cf f) o i0 i1 i2 j0 j1 j2 j3), sym4N_cast, sym4N_cast, ← sym4_lin]
+    exact sym4_P fun j0 j1 j2 j3 hj => S_T2 x y v hv o hi hj h
+  have e3 := half3_P (f := fun i0 i1 i2 => S v fun f => sym4 (fun j0 j1 j2 j3 => T3 x y (cf f) false i0 i1 i2 j0 j1 j2 j3 + T3 x y (cf f) true i0 i1 i2 j1 j0 j2 j3) 0 1 2 3)
+      (g := fun i0 i1 i2 => ((sym4N (n3' x y v i0 i1 i2) : Nat) : Int) - ((sym4N (c3 x y i0 i1 i2) : Nat) : Int) * Int.ofNat (ones 48 8)) fun i0 i1 i2 hi h => by
+    rw [S_sym4 v (fun j0 j1 j2 j3 f => T3 x y (cf f) false i0 i1 i2 j0 j1 j2 j3 + T3 x y (cf f) true i0 i1 i2 j1 j0 j2 j3), sym4N_cast, sym4N_cast, ← sym4_lin]
+    exact sym4_P fun j0 j1 j2 j3 hj => S_T3 x y v hv hr hi hj h
+  simp only [sym3_lin] at e1
+  simp only [half3_lin] at e2 e3
+  rw [e0, bs_ext fun w => bs_ext (e1 w), bs_ext e2, e3]
+  have hP : (ZP x y v : Int) = _ := ZP_cast cA (sym3N (fun i0 i1 _ => sym4N fun j0 j1 _ _ => n0 x y v i0 i1 j0 j1) 0 1 2) (nT (c1 x y) (c2 x y) (c3 x y)) (ones 48 8)
+  have hN : (ZN x y v : Int) = _ := ZN_cast cB (ones 48 8) (nT (n1 x y v) (n2 x y v) (n3' x y v))
+  rw [hP, hN, nT_cast, nT_cast, sum1_cast, sum2_cast, sum3_cast]
+  exact fin_arith _ _ _ _ _ _ _ _ _
+end
 end BookCrossing.Flag

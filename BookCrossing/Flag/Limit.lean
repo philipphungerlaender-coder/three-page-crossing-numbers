@@ -5,17 +5,17 @@ import BookCrossing.Limit
 namespace BookCrossing
 open BookCrossing.Flag
 
-/-- The 3-page crossing number `c` of `K_{m,n}` satisfies `0.0267 m² n² - m n (m + n) / 4 ≤ c ≤ m (m - 1) n (n - 1) / 36`. -/
+/-- The 3-page crossing number `c` of `K_{m,n}` satisfies `0.0275 m² n² - m n (m + n) / 4 ≤ c ≤ ⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`. -/
 theorem crossing_number_Kmn (m n c : Nat) (h : IsBookCrossingNumber m n 3 c) :
-    267 * (m * m * (n * n)) ≤ 10000 * c + 2500 * (m * n * (m + n)) ∧ 36 * c ≤ m * (m - 1) * (n * (n - 1)) := by
+    11 * (m * m * (n * n)) ≤ 400 * c + 100 * (m * n * (m + n)) ∧ c ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := by
   obtain ⟨⟨D, hD⟩, hmin⟩ := h
   constructor
   · rw [← hD]; exact lower_bound D
-  · exact Nat.le_trans (Nat.mul_le_mul_left 36 (hmin (drawing m n))) (drawing_crossings m n)
+  · exact Nat.le_trans (hmin (drawing m n)) (drawing_crossings m n)
 
-/-- For large `m` and `n`, the quotient `c / (m² n²)` lies between `0.0267 - ε` and `1 / 36 = 0.02777…`. -/
+/-- For large `m` and `n`, the quotient `c / (m² n²)` lies between `0.0275 - ε` and `1 / 36 = 0.02777…`. -/
 theorem limit_Kmn (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ c : Nat, IsBookCrossingNumber m n 3 c →
-    267 / 10000 - ε < (c : Rat) / ((m : Rat) * m * ((n : Rat) * n)) ∧ (c : Rat) / ((m : Rat) * m * ((n : Rat) * n)) ≤ 1 / 36 := by
+    11 / 400 - ε < (c : Rat) / ((m : Rat) * m * ((n : Rat) * n)) ∧ (c : Rat) / ((m : Rat) * m * ((n : Rat) * n)) ≤ 1 / 36 := by
   refine ⟨ε.den, fun m n hm hn c h => ?_⟩
   obtain ⟨h1, h2⟩ := crossing_number_Kmn m n c h
   have hd := ε.den_pos
@@ -28,8 +28,15 @@ theorem limit_Kmn (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n : Nat, N ≤ 
     intro k hk
     have p : (ε.den : Rat) ≤ k := by exact_mod_cast hk
     exact Rat.le_trans (one_le_mul_den ε hε) (Rat.mul_le_mul_of_nonneg_left p (Rat.le_of_lt hε))
-  have h1' : (267 : Rat) * ((m : Rat) * m * ((n : Rat) * n)) ≤ 10000 * c + 2500 * ((m : Rat) * n * (m + n)) := by exact_mod_cast h1
-  have h2' : 36 * c ≤ m * m * (n * n) := Nat.le_trans h2 (Nat.mul_le_mul (Nat.mul_le_mul_left m (Nat.sub_le m 1)) (Nat.mul_le_mul_left n (Nat.sub_le n 1)))
+  have h1' : (11 : Rat) * ((m : Rat) * m * ((n : Rat) * n)) ≤ 400 * c + 100 * ((m : Rat) * n * (m + n)) := by exact_mod_cast h1
+  have six : ∀ k : Nat, 6 * ((k - 1) * (k - 2) / 6) ≤ k * k := fun k =>
+    Nat.le_trans (Nat.mul_div_le _ 6) (Nat.mul_le_mul (Nat.sub_le k 1) (Nat.sub_le k 2))
+  have h2' : 36 * c ≤ m * m * (n * n) := by
+    have h4 := Nat.mul_le_mul (six m) (six n)
+    have h5 : 6 * ((m - 1) * (m - 2) / 6) * (6 * ((n - 1) * (n - 2) / 6)) = 36 * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) := by
+      generalize (m - 1) * (m - 2) / 6 = x; generalize (n - 1) * (n - 2) / 6 = y; grind
+    rw [h5] at h4
+    exact Nat.le_trans (Nat.mul_le_mul_left 36 h2) h4
   have h3 : (36 : Rat) * c ≤ (m : Rat) * m * ((n : Rat) * n) := by exact_mod_cast h2'
   constructor
   · rw [Rat.lt_div_iff hs]

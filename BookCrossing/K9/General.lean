@@ -1,0 +1,22 @@
+import BookCrossing.K9.Main
+import BookCrossing.Averaging
+/-! # A lower bound for all `m ≥ 9` -/
+namespace BookCrossing.K9
+open BookCrossing
+
+/-- Every 3-page drawing of `K_{m,n}` with `m = d + 9` has at least `m (m - 1) (n² - 12 n) / 48` crossings; asymptotically this is the fraction `1 / 12` of `m (m - 1) n² / 4`. -/
+theorem lower_bound_general (n : Nat) : ∀ d : Nat, ∀ D : BookDrawing (d + 9) n 3,
+    (d + 9) * (d + 9 - 1) * (n * n) ≤ 48 * crossings D + 12 * ((d + 9) * (d + 9 - 1)) * n := by
+  have key : ∀ d : Nat, ∀ D : BookDrawing (d + 9) n 3, 1 * ((d + 9) * (d + 9 - 1)) * (n * n) ≤ 48 * crossings D + 12 * ((d + 9) * (d + 9 - 1)) * n := by
+    intro d
+    induction d with
+    | zero =>
+      intro D
+      have h := lower_bound n D
+      show 1 * (9 * 8) * (n * n) ≤ 48 * crossings D + 12 * (9 * 8) * n
+      omega
+    | succ d ih => intro D; exact averaging (m := d + 9) (by omega) ih D
+  intro d D
+  have := key d D
+  rwa [Nat.one_mul] at this
+end BookCrossing.K9

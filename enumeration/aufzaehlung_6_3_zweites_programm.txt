@@ -1,0 +1,24 @@
+types 4374, orbits 70, symmetries 72, 2 s
+n=2 least cost 0 V(n)=0 difference 0 | multisets with cost <= 0: 6636, without good triple: 6636 | by cost 0:6636 | 15724 candidates, 2 s
+n=3 least cost 0 V(n)=0 difference 0 | multisets with cost <= 1: 87521, without good triple: 80887 | by cost 0:7371 1:80150 | 189703 candidates, 3 s
+n=4 least cost 1 V(n)=3 difference 2 | multisets with cost <= 3: 85755, without good triple: 54334 | by cost 1:54 2:2675 3:83026 | 145596 candidates, 5 s
+n=5 least cost 4 V(n)=6 difference 2 | multisets with cost <= 6: 56021, without good triple: 24248 | by cost 4:42 5:1519 6:54460 | 130060 candidates, 6 s
+n=6 least cost 8 V(n)=9 difference 1 | multisets with cost <= 10: 52410, without good triple: 9157 | by cost 8:90 9:3055 10:49265 | 133007 candidates, 8 s
+n=7 least cost 14 V(n)=15 difference 1 | multisets with cost <= 15: 42980, without good triple: 3710 | by cost 14:420 15:42560 | 88066 candidates, 9 s
+n=8 least cost 20 V(n)=21 difference 1 | multisets with cost <= 21: 40527, without good triple: 2601 | by cost 20:429 21:40098 | 122955 candidates, 10 s
+n=9 least cost 26 V(n)=27 difference 1 | multisets with cost <= 28: 39984, without good triple: 1743 | by cost 26:45 27:2628 28:37311 | 118530 candidates, 11 s
+n=10 least cost 34 V(n)=36 difference 2 | multisets with cost <= 36: 39564, without good triple: 1458 | by cost 34:45 35:207 36:39312 | 85179 candidates, 12 s
+n=11 least cost 43 V(n)=45 difference 2 | multisets with cost <= 45: 37944, without good triple: 1170 | by cost 43:45 44:162 45:37737 | 120693 candidates, 14 s
+n=12 least cost 54 V(n)=54 difference 0 | multisets with cost <= 55: 37287, without good triple: 1233 | by cost 54:2637 55:34650 | 112560 candidates, 15 s
+n=13 least cost 65 V(n)=66 difference 1 | multisets with cost <= 66: 39141, without good triple: 990 | by cost 65:126 66:39015 | 85215 candidates, 16 s
+n=14 least cost 77 V(n)=78 difference 1 | multisets with cost <= 78: 37440, without good triple: 828 | by cost 77:126 78:37314 | 120348 candidates, 18 s
+n=15 least cost 90 V(n)=90 difference 0 | multisets with cost <= 91: 36495, without good triple: 657 | by cost 90:2475 91:34020 | 111531 candidates, 19 s
+n=16 least cost 104 V(n)=105 difference 1 | multisets with cost <= 105: 38610, without good triple: 459 | by cost 104:45 105:38565 | 83493 candidates, 21 s
+n=17 least cost 119 V(n)=120 difference 1 | multisets with cost <= 120: 36900, without good triple: 288 | by cost 119:45 120:36855 | 118746 candidates, 22 s
+n=18 least cost 135 V(n)=135 difference 0 | multisets with cost <= 136: 36045, without good triple: 207 | by cost 135:2304 136:33741 | 110220 candidates, 24 s
+n=19 least cost 153 V(n)=153 difference 0 | multisets with cost <= 153: 38196, without good triple: 45 | by cost 153:38196 | 82554 candidates, 25 s
+n=20 least cost 171 V(n)=171 difference 0 | multisets with cost <= 171: 36657, without good triple: 45 | by cost 171:36657 | 117942 candidates, 27 s
+n=21 least cost 189 V(n)=189 difference 0 | multisets with cost <= 190: 35883, without good triple: 45 | by cost 189:2304 190:33579 | 109854 candidates, 28 s
+n=22 least cost 210 V(n)=210 difference 0 | multisets with cost <= 210: 38151, without good triple: 0 | by cost 210:38151 | 82419 candidates, 30 s
+n=23 least cost 231 V(n)=231 difference 0 | multisets with cost <= 231: 36612, without good triple: 0 | by cost 231:36612 | 117837 candidates, 32 s
+n=24 least cost 252 V(n)=252 difference 0 | multisets with cost <= 253: 35838, without good triple: 0 | by cost 252:2304 253:33534 | 109809 candidates, 34 s

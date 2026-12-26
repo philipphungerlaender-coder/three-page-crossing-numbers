@@ -1,0 +1,76 @@
+import BookCrossing.Flag.Lit
+import BookCrossing.Flag.Data
+/-! Products of the rows of the tables for the roots `a a b a b`. -/
+namespace BookCrossing.Flag
+set_option Elab.async false
+literal gb_0 := gt3 db_0 by val3 db_0
+literal gb_1 := gt3 db_1 by val3 db_1
+literal gb_4 := gt3 db_4 by val3 db_4
+literal gb_5 := gt3 db_5 by val3 db_5
+literal gb_9 := gt3 db_9 by val3 db_9
+literal gb_10 := gt3 db_10 by val3 db_10
+literal gb_11 := gt3 db_11 by val3 db_11
+literal gb_12 := gt3 db_12 by val3 db_12
+literal gb_13 := gt3 db_13 by val3 db_13
+literal gb_14 := gt3 db_14 by val3 db_14
+literal gb_15 := gt3 db_15 by val3 db_15
+literal gb_16 := gt3 db_16 by val3 db_16
+literal gb_17 := gt3 db_17 by val3 db_17
+literal gb_27 := gt3 db_27 by val3 db_27
+literal gb_28 := gt3 db_28 by val3 db_28
+literal gb_29 := gt3 db_29 by val3 db_29
+literal gb_30 := gt3 db_30 by val3 db_30
+literal gb_31 := gt3 db_31 by val3 db_31
+literal gb_32 := gt3 db_32 by val3 db_32
+literal gb_33 := gt3 db_33 by val3 db_33
+literal gb_34 := gt3 db_34 by val3 db_34
+literal gb_35 := gt3 db_35 by val3 db_35
+literal gb_36 := gt3 db_36 by val3 db_36
+literal gb_37 := gt3 db_37 by val3 db_37
+literal gb_38 := gt3 db_38 by val3 db_38
+literal gb_39 := gt3 db_39 by val3 db_39
+literal gb_41 := gt3 db_41 by val3 db_41
+literal gb_44 := gt3 db_44 by val3 db_44
+literal gb_45 := gt3 db_45 by val3 db_45
+literal gb_46 := gt3 db_46 by val3 db_46
+literal gb_47 := gt3 db_47 by val3 db_47
+literal gb_48 := gt3 db_48 by val3 db_48
+literal gb_49 := gt3 db_49 by val3 db_49
+literal gb_50 := gt3 db_50 by val3 db_50
+literal gb_51 := gt3 db_51 by val3 db_51
+literal gb_52 := gt3 db_52 by val3 db_52
+literal gb_53 := gt3 db_53 by val3 db_53
+literal gb_90 := gt3 db_90 by val3 db_90
+literal gb_91 := gt3 db_91 by val3 db_91
+literal gb_92 := gt3 db_92 by val3 db_92
+literal gb_93 := gt3 db_93 by val3 db_93
+literal gb_95 := gt3 db_95 by val3 db_95
+literal gb_98 := gt3 db_98 by val3 db_98
+literal gb_99 := gt3 db_99 by val3 db_99
+literal gb_100 := gt3 db_100 by val3 db_100
+literal gb_101 := gt3 db_101 by val3 db_101
+literal gb_102 := gt3 db_102 by val3 db_102
+literal gb_103 := gt3 db_103 by val3 db_103
+literal gb_104 := gt3 db_104 by val3 db_104
+literal gb_105 := gt3 db_105 by val3 db_105
+literal gb_106 := gt3 db_106 by val3 db_106
+literal gb_107 := gt3 db_107 by val3 db_107
+literal gb_108 := gt3 db_108 by val3 db_108
+literal gb_109 := gt3 db_109 by val3 db_109
+literal gb_110 := gt3 db_110 by val3 db_110
+literal gb_112 := gt3 db_112 by val3 db_112
+literal gb_113 := gt3 db_113 by val3 db_113
+literal gb_116 := gt3 db_116 by val3 db_116
+literal gb_126 := gt3 db_126 by val3 db_126
+literal gb_127 := gt3 db_127 by val3 db_127
+literal gb_128 := gt3 db_128 by val3 db_128
+literal gb_129 := gt3 db_129 by val3 db_129
+literal gb_130 := gt3 db_130 by val3 db_130
+literal gb_132 := gt3 db_132 by val3 db_132
+literal gb_135 := gt3 db_135 by val3 db_135
+literal gb_136 := gt3 db_136 by val3 db_136
+literal gb_137 := gt3 db_137 by val3 db_137
+literal gb_139 := gt3 db_139 by val3 db_139
+literal gb_140 := gt3 db_140 by val3 db_140
+literal gb_142 := gt3 db_142 by val3 db_142
+end BookCrossing.Flag

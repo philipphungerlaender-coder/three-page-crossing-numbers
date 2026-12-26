@@ -113,9 +113,9 @@ theorem sum_drop {m n k : Nat} (D : BookDrawing (m + 1) n k) : sumFin (m + 1) (f
   · rw [ite_eq_left h, ite_eq_left h]; exact h1 p q
   · rw [ite_eq_right h, ite_eq_right h]; omega
 
-/-- From `m` to `m + 1`: `x` and `y` are the coefficients for `m`, multiplied by `m (m - 1)`. -/
-theorem averaging {m n k x y z : Nat} (hm : 2 ≤ m) (H : ∀ D : BookDrawing m n k, x * (m * (m - 1)) * (n * n) ≤ z * crossings D + y * (m * (m - 1)) * n) (D : BookDrawing (m + 1) n k) :
-    x * ((m + 1) * m) * (n * n) ≤ z * crossings D + y * ((m + 1) * m) * n := by
+/-- From `m` to `m + 1`: `x` and `y` are the coefficients for `m`, multiplied by `m (m - 1)`. In the applications `X` is `n²` and `Y` is linear in `n`. -/
+theorem averaging {m n k x y z X Y : Nat} (hm : 2 ≤ m) (H : ∀ D : BookDrawing m n k, x * (m * (m - 1)) * X ≤ z * crossings D + y * (m * (m - 1)) * Y) (D : BookDrawing (m + 1) n k) :
+    x * ((m + 1) * m) * X ≤ z * crossings D + y * ((m + 1) * m) * Y := by
   have h1 := sum_drop D
   have mono : ∀ (N : Nat) (F G : Fin N → Nat), (∀ i, F i ≤ G i) → sumFin N F ≤ sumFin N G := by
     intro N
@@ -132,7 +132,7 @@ theorem averaging {m n k x y z : Nat} (hm : 2 ≤ m) (H : ∀ D : BookDrawing m 
     induction N with
     | zero => intro F; rfl
     | succ N ih => intro F; rw [sumFin_last, sumFin_last, ih, Nat.mul_add]
-  have h2 := mono (m + 1) (fun _ => x * (m * (m - 1)) * (n * n)) (fun i => z * crossings (drop D i) + y * (m * (m - 1)) * n) fun i => H (drop D i)
+  have h2 := mono (m + 1) (fun _ => x * (m * (m - 1)) * X) (fun i => z * crossings (drop D i) + y * (m * (m - 1)) * Y) fun i => H (drop D i)
   rw [const, sumFin_add, mul, const] at h2
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 2 := ⟨m - 2, by omega⟩
   have e0 : d + 2 - 1 = d + 1 := rfl
@@ -141,9 +141,9 @@ theorem averaging {m n k x y z : Nat} (hm : 2 ≤ m) (H : ∀ D : BookDrawing m 
     have e : (d + 2 + 1) * crossings D = (d + 1) * crossings D + 2 * crossings D := by rw [← Nat.add_mul]
     omega
   rw [h3] at h2
-  have h4 : (d + 1) * (x * ((d + 2 + 1) * (d + 2)) * (n * n)) ≤ (d + 1) * (z * crossings D + y * ((d + 2 + 1) * (d + 2)) * n) := by
-    have e1 : (d + 1) * (x * ((d + 2 + 1) * (d + 2)) * (n * n)) = (d + 2 + 1) * (x * ((d + 2) * (d + 1)) * (n * n)) := by grind
-    have e2 : (d + 1) * (z * crossings D + y * ((d + 2 + 1) * (d + 2)) * n) = z * ((d + 1) * crossings D) + (d + 2 + 1) * (y * ((d + 2) * (d + 1)) * n) := by grind
+  have h4 : (d + 1) * (x * ((d + 2 + 1) * (d + 2)) * X) ≤ (d + 1) * (z * crossings D + y * ((d + 2 + 1) * (d + 2)) * Y) := by
+    have e1 : (d + 1) * (x * ((d + 2 + 1) * (d + 2)) * X) = (d + 2 + 1) * (x * ((d + 2) * (d + 1)) * X) := by grind
+    have e2 : (d + 1) * (z * crossings D + y * ((d + 2 + 1) * (d + 2)) * Y) = z * ((d + 1) * crossings D) + (d + 2 + 1) * (y * ((d + 2) * (d + 1)) * Y) := by grind
     rw [e1, e2]; exact h2
   exact Nat.le_of_mul_le_mul_left h4 (Nat.succ_pos d)
 end BookCrossing

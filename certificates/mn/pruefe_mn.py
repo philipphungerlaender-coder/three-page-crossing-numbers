@@ -1,13 +1,14 @@
-"""Second check of the certificate for all m and n, without Lean (NumPy, exact 64-bit integers, about one second).
+"""Second check of the certificate for all m and n, without Lean (NumPy, exact 64-bit integers).
 
-Reads the integer vectors from BookCrossing/Flag/Data.lean and tests for all 20 orders of three vertices a and three vertices b
-and all 3^9 choices of the pages of the nine edges that
+Reads the integer functions from BookCrossing/Flag/Data.lean and tests for all cyclic orders of three vertices a and four vertices b
+and all 3^12 choices of the pages of the twelve edges that
 
-    sum over all 36 orders of the vertices of  [ A * crossing(a0 b0, a1 b1) - B - T1 - T2 - T3 ]  >= 0,
+    sum over all 144 ways to name the vertices of  [ A * crossing(a0 b0, a1 b1) - B - T1 - T2 - T3 ]  >= 0,
 
-where T1, T2, T3 are the products of the vectors for two further vertices (see Section 6 of the paper).
+where T1, T2, T3 are the products of the functions for two further vertices or pairs of vertices (see Section 6 of the paper).
+The names of the pages do not matter, so the page of the first edge can be 0 and the first other page can be 1.
 Call: python3 pruefe_mn.py [path of Data.lean]"""
-import itertools, os, re, sys
+import itertools, os, re, sys, time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -15,91 +16,122 @@ path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "Boo
 text = open(path).read()
 A = int(re.search(r"def cA : Nat := (\d+)", text).group(1))
 B = int(re.search(r"def cB : Nat := (\d+)", text).group(1))
+start = time.time()
 
-
-def table(name):
-    """array [vector, arc, c0, c1, c2]"""
-    block = re.search(r"def " + name + r" : List \(List Nat\) := \[\n(.*?)\]\n\n", text + "\n\n", re.S).group(1)
+# the functions: rows of numbers with 16 bits, u + 2^15
+ROWS = {}
+for name, block in re.findall(r"^def (d[abcd]_\d+) : List \(List Nat\) := \[\n(.*?)\]\n", text, re.M | re.S):
     rows = [[int(x, 16) for x in re.findall(r"0x[0-9a-f]+", line)] for line in block.split("\n") if "0x" in line]
-    return np.array([[[((x >> (16 * k)) & 65535) - 16384 for k in range(27)] for x in row] for row in rows], dtype=np.int64).reshape(len(rows), len(rows[0]), 3, 3, 3)
+    pages = 27 if name[1] in "ab" else 81
+    ROWS[name] = np.array([[((x >> (16 * k)) & 65535) - 32768 for x in row for k in range(pages)] for row in rows], dtype=np.int64)
 
 
-TAB1, TAB3 = [table(f"tab1_{i}") for i in range(5)], table("tab3")
-print("vectors:", [len(t) for t in TAB1], len(TAB3), " largest entry:", max(np.abs(t).max() for t in TAB1 + [TAB3]))
+def names_of(table):
+    """entries of a list of lists in the order of the file: name or None"""
+    body = re.search(r"^def " + table + r" : [^=]*:= (\[.*?\])\n(?=\n|def |end )", text, re.M | re.S).group(1)
+    return [x if x != "[]" else None for x in re.findall(r"d[abcd]_\d+|\[\]", body)]
+
+
+def gram(name):
+    """matrix of the sums of products; every entry is smaller than 2^38"""
+    return None if name is None else ROWS[name].T @ ROWS[name]
+
+
+GRAM1 = [[gram(x) for x in names_of(t)] for t in ("tab1a", "tab1b")]
+GRAM2 = [gram(x) for x in names_of("tab2")]
+GRAM3 = [gram(x) for x in names_of("tab3")]
+print("functions:", sum(len(x) for x in ROWS.values()), " largest value:", max(np.abs(x).max() for x in ROWS.values()), flush=True)
 
 
 def cyc(x, y, z):
     return x < y < z or y < z < x or z < x < y
 
 
-def names(c):
-    """new names of the pages: in the order in which they appear at the roots, the others by size"""
-    seen = list(dict.fromkeys(c))
-    rest = [x for x in range(3) if x not in seen]
-    return {x: i for i, x in enumerate(seen + rest)}
+def order(points, o):
+    """do the points lie on the circle in this order (o = 0) or in the opposite one (o = 1)?"""
+    p = [(x - points[0]) % 7 if o == 0 else (points[0] - x) % 7 for x in points]
+    return all(s < t for s, t in zip(p, p[1:]))
 
 
-PATTERN = {(0, 0, 0): 0, (0, 0, 1): 1, (0, 1, 0): 2, (0, 1, 1): 3, (0, 1, 2): 4}
-GRAM1 = np.zeros((3, 3, 3, 4, 27, 4, 27), np.int64)          # pages at the roots, arc and pages of z, arc and pages of z'
-for c in itertools.product(range(3), repeat=3):
-    p = names(c)
-    t = TAB1[PATTERN[tuple(p[x] for x in c)]]
-    q = [p[0], p[1], p[2]]
-    v = t[:, :, q][:, :, :, q][:, :, :, :, q].reshape(len(t), 4, 27)
-    GRAM1[c] = np.einsum("rgi,rhj->gihj", v, v)
-GRAM3 = np.zeros((3, 6, 27, 6, 27), np.int64)
-for c in range(3):
-    p = names([c])
-    q = [p[0], p[1], p[2]]
-    v = TAB3[:, :, q][:, :, :, q][:, :, :, :, q].reshape(len(TAB3), 6, 27)
-    GRAM3[c] = np.einsum("rgi,rhj->gihj", v, v)
-
-F = np.array(list(itertools.product(range(3), repeat=9)), dtype=np.int64).reshape(-1, 3, 3)      # F[:, i, j] = page of a_i b_j
-S3 = list(itertools.permutations(range(3)))
+def gap(points, o, z):
+    """number of the arc between consecutive points that contains z"""
+    f = (lambda x: (x - points[0]) % 7) if o == 0 else (lambda x: (points[0] - x) % 7)
+    return sum(f(x) < f(z) for x in points[1:])
 
 
-def arc1(x0, x1, x2, y, z):
-    return 0 if cyc(x0, z, x1) else 1 if cyc(x1, z, x2) else 2 if cyc(x2, z, y) else 3
+def gap2(points, o, x, y):
+    """number for the arcs that contain x and y; if both are in the same arc, their order counts"""
+    g, h = gap(points, o, x), gap(points, o, y)
+    f = (lambda p: (p - points[0]) % 7) if o == 0 else (lambda p: (points[0] - p) % 7)
+    return 2 * g + (0 if f(x) < f(y) else 1) if g == h else 6 + 2 * g + (0 if h == (g + 1) % 3 else 1)
 
 
-def arc3(x, y, a, b):
-    if cyc(x, a, y):
-        return (0 if cyc(x, a, b) else 1) if cyc(x, b, y) else 2
-    return 3 if cyc(x, b, y) else 4 if cyc(y, a, b) else 5
+# all choices of the pages up to their names
+F = np.array(list(itertools.product(range(3), repeat=11)), dtype=np.int64)
+F = np.hstack([np.zeros((len(F), 1), np.int64), F])
+first = np.argmax(F > 0, axis=1)
+F = F[(F.max(axis=1) == 0) | (F[np.arange(len(F)), first] == 1)].reshape(-1, 3, 4)      # F[:, i, j] = page of a_i b_j
 
 
-def term1(X, Y, C, i, j):
-    """three roots X[i], one root Y[j[0]]; C[:, a, b] is the page of the edge between X[a] and Y[b]"""
-    x, y = [X[k] for k in i], [Y[k] for k in j]
-    if not (cyc(x[0], x[1], x[2]) and cyc(x[2], y[0], x[0])):
-        return 0
-    code = lambda k: 9 * C[:, i[0], k] + 3 * C[:, i[1], k] + C[:, i[2], k]
-    return GRAM1[C[:, i[0], j[0]], C[:, i[1], j[0]], C[:, i[2], j[0]], arc1(*x, y[0], y[1]), code(j[1]), arc1(*x, y[0], y[2]), code(j[2])]
+def rename(root, s):
+    """names of the pages: the page of the first fixed edge is 0, the next other page that occurs at the fixed edges is 1.
+    If there is none, the two other pages get their names in the two possible ways s = 1, 2."""
+    c0 = root[:, 0]
+    second = (c0 + s) % 3
+    for k in range(root.shape[1] - 1, 0, -1):
+        second = np.where(root[:, k] != c0, root[:, k], second)
+    new = np.full((len(root), 3), 2, np.int64)
+    r = np.arange(len(root))
+    new[r, second] = 1
+    new[r, c0] = 0
+    return new, (root == c0[:, None]).all(axis=1)
 
 
-def term3(X, Y, C, i, j):
-    code = lambda a, b: 9 * C[:, a, j[0]] + 3 * C[:, i[0], b] + C[:, a, b]
-    g = [arc3(X[i[0]], Y[j[0]], X[i[k]], Y[j[k]]) for k in (1, 2)]
-    return GRAM3[C[:, i[0], j[0]], g[0], code(i[1], j[1]), g[1], code(i[2], j[2])]
+def code(columns):
+    x = 0
+    for c in columns:
+        x = 3 * x + c
+    return x
 
 
-def crossing(X, Y, C, i, j):
-    x, y, u, v = X[i[0]], Y[j[0]], X[i[1]], Y[j[1]]
-    alternate = (min(x, y) < u < max(x, y)) != (min(x, y) < v < max(x, y))
-    return (C[:, i[0], j[0]] == C[:, i[1], j[1]]).astype(np.int64) * alternate
+def add(total, grams, root, g, left, h, right, npages):
+    """subtracts the products for the fixed edges 'root' and the pages 'left', 'right' at the further vertices"""
+    r = np.arange(len(root))
+    for s in (1, 2):
+        new, constant = rename(root, s)
+        N = lambda c: new[r, c]
+        t = code([N(root[:, k]) for k in range(root.shape[1])])
+        i, j = g * npages + code([N(c) for c in left]), h * npages + code([N(c) for c in right])
+        for v in np.unique(t):
+            if grams[v] is None:
+                continue
+            m = (t == v) & (constant if s == 2 else True)
+            total[m] -= grams[v][i[m], j[m]]
 
 
 worst = None
-for places in itertools.combinations(range(6), 3):
-    X = list(places)
-    Y = [p for p in range(6) if p not in places]
-    total = np.zeros(len(F), np.int64)
-    for i in S3:
-        for j in S3:
-            total += A * crossing(X, Y, F, i, j) - B - term1(X, Y, F, i, j) - term1(Y, X, F.transpose(0, 2, 1), j, i) - term3(X, Y, F, i, j)
+for X in ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 2, 4)):            # up to rotation, all positions of three vertices on seven places
+    Y = [p for p in range(7) if p not in X]
+    total = np.full(len(F), -144 * B, np.int64)
+    for i in itertools.permutations(range(3)):
+        for j in itertools.permutations(range(4)):
+            x, y, c = [X[k] for k in i], [Y[k] for k in j], F[:, i][:, :, j]
+            if cyc(x[0], x[1], y[0]) != cyc(x[0], y[1], y[0]):
+                total += A * (c[:, 0, 0] == c[:, 1, 1])
+            for o in (0, 1):
+                for w, pts in enumerate(([x[0], x[1], x[2], y[0], y[1]], [x[0], x[1], y[0], x[2], y[1]])):
+                    if order(pts, o):
+                        add(total, GRAM1[w], c[:, :, :2].reshape(-1, 6), gap(pts, o, y[2]), c[:, :, 2].T, gap(pts, o, y[3]), c[:, :, 3].T, 27)
+                pts = [x[0]] + y
+                if order(pts, o):
+                    add(total, GRAM2, c[:, 0], gap(pts, o, x[1]), c[:, 1].T, gap(pts, o, x[2]), c[:, 2].T, 81)
+                pts = [x[0], y[0], y[1]]
+                if order(pts, o):
+                    pages = lambda k, l: [c[:, k, 0], c[:, k, 1], c[:, 0, l], c[:, k, l]]
+                    add(total, GRAM3, c[:, 0, :2], gap2(pts, o, x[1], y[2]), pages(1, 2), gap2(pts, o, x[2], y[3]), pages(2, 3), 81)
     m = int(total.min())
     worst = m if worst is None else min(worst, m)
-    print("a at", places, " smallest sum:", m)
+    print("a at", X, " smallest sum:", m, " time:", round(time.time() - start, 1), "s", flush=True)
 print("All sums nonnegative:", worst >= 0)
 print("Bound: B/(2A) =", B / (2 * A), "  fraction of C(m,2) C(n,2): 2B/A =", 2 * B / A)
 sys.exit(0 if worst >= 0 else 1)

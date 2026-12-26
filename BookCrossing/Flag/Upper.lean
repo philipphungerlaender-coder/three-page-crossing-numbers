@@ -77,17 +77,30 @@ theorem T_succ (m : Nat) : T (m + 1) = T m + m / 3 := by
     · rw [ite_eq_right fun h2 => h h2.2, ite_eq_right h]
   rw [h1, h2, class_count _ (Nat.mod_lt _ (by decide))]
   omega
-theorem T_le : ∀ m : Nat, 6 * T m ≤ m * (m - 1)
+/-- the exact number: `(m - 1) (m - 2) / 6`, rounded down -/
+theorem T_eq : ∀ m : Nat, 6 * T (m + 1) + (if (m + 1) % 3 = 0 then 2 else 0) = m * (m - 1)
   | 0 => by decide
-  | 1 => by decide
-  | m + 2 => by
-    have h := T_le (m + 1)
-    have h1 : m + 1 - 1 = m := rfl
-    have h2 : m + 2 - 1 = m + 1 := rfl
+  | m + 1 => by
+    have h := T_eq m
+    have h2 : m + 1 - 1 = m := rfl
     rw [T_succ, h2]
-    rw [h1] at h
-    have e : (m + 2) * (m + 1) = (m + 1) * m + 2 * (m + 1) := by grind
-    rw [e]; omega
+    have e : (m + 1) * m = m * (m - 1) + 2 * m := by
+      cases m with
+      | zero => rfl
+      | succ k => have : k + 1 - 1 = k := rfl
+                  rw [this]; grind
+    rw [e]
+    split at h <;> split <;> omega
+/-- closed formula -/
+theorem T_div (m : Nat) : T m = (m - 1) * (m - 2) / 6 := by
+  cases m with
+  | zero => decide
+  | succ m =>
+    have h := T_eq m
+    have h1 : m + 1 - 1 = m := rfl
+    have h2 : m + 1 - 2 = m - 1 := rfl
+    rw [h1, h2]
+    split at h <;> omega
 
 /-- only chords between the same two classes cross, and only if the ends are in the same order -/
 theorem crossing_classes (m n i j p q : Nat) (hi : i < m) (hj : j < m) (hp : p < n) (hq : q < n) (hpq : p < q) (hc : (i % 3 + p % 3) % 3 = (j % 3 + q % 3) % 3)
@@ -108,7 +121,8 @@ theorem crossing_classes (m n i j p q : Nat) (hi : i < m) (hj : j < m) (hp : p <
     | exact absurd hc (by decide)
     | omega
 
-theorem drawing_crossings (m n : Nat) : 36 * crossings (drawing m n) ≤ m * (m - 1) * (n * (n - 1)) := by
+/-- number of crossings of the drawing -/
+theorem drawing_crossings (m n : Nat) : crossings (drawing m n) ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := by
   have h1 : crossings (drawing m n) ≤ sumFin n fun p => sumFin n fun q => T m * if p.val < q.val ∧ p.val % 3 = q.val % 3 then 1 else 0 := by
     apply sumFin_le; intro p
     apply sumFin_le; intro q
@@ -136,9 +150,6 @@ theorem drawing_crossings (m n : Nat) : 36 * crossings (drawing m n) ≤ m * (m 
       | zero => intro F; rfl
       | succ N ih => intro F; rw [sumFin_last, sumFin_last, ih, Nat.mul_add]
     rw [sumFin_congr fun p => mul n _, mul]; rfl
-  rw [h2] at h1
-  have h3 := Nat.mul_le_mul (T_le m) (T_le n)
-  have h4 : 6 * T m * (6 * T n) = 36 * (T m * T n) := by grind
-  rw [h4] at h3
-  exact Nat.le_trans (Nat.mul_le_mul_left 36 h1) h3
+  rw [h2, T_div, T_div] at h1
+  exact h1
 end BookCrossing.Flag

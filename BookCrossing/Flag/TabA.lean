@@ -1,0 +1,76 @@
+import BookCrossing.Flag.Lit
+import BookCrossing.Flag.Data
+/-! Products of the rows of the tables for the roots `a a a b b`. -/
+namespace BookCrossing.Flag
+set_option Elab.async false
+literal ga_0 := gt3 da_0 by val3 da_0
+literal ga_1 := gt3 da_1 by val3 da_1
+literal ga_3 := gt3 da_3 by val3 da_3
+literal ga_4 := gt3 da_4 by val3 da_4
+literal ga_5 := gt3 da_5 by val3 da_5
+literal ga_9 := gt3 da_9 by val3 da_9
+literal ga_10 := gt3 da_10 by val3 da_10
+literal ga_11 := gt3 da_11 by val3 da_11
+literal ga_12 := gt3 da_12 by val3 da_12
+literal ga_13 := gt3 da_13 by val3 da_13
+literal ga_14 := gt3 da_14 by val3 da_14
+literal ga_15 := gt3 da_15 by val3 da_15
+literal ga_16 := gt3 da_16 by val3 da_16
+literal ga_17 := gt3 da_17 by val3 da_17
+literal ga_28 := gt3 da_28 by val3 da_28
+literal ga_29 := gt3 da_29 by val3 da_29
+literal ga_30 := gt3 da_30 by val3 da_30
+literal ga_31 := gt3 da_31 by val3 da_31
+literal ga_32 := gt3 da_32 by val3 da_32
+literal ga_33 := gt3 da_33 by val3 da_33
+literal ga_34 := gt3 da_34 by val3 da_34
+literal ga_35 := gt3 da_35 by val3 da_35
+literal ga_36 := gt3 da_36 by val3 da_36
+literal ga_37 := gt3 da_37 by val3 da_37
+literal ga_38 := gt3 da_38 by val3 da_38
+literal ga_39 := gt3 da_39 by val3 da_39
+literal ga_41 := gt3 da_41 by val3 da_41
+literal ga_42 := gt3 da_42 by val3 da_42
+literal ga_43 := gt3 da_43 by val3 da_43
+literal ga_44 := gt3 da_44 by val3 da_44
+literal ga_45 := gt3 da_45 by val3 da_45
+literal ga_46 := gt3 da_46 by val3 da_46
+literal ga_47 := gt3 da_47 by val3 da_47
+literal ga_48 := gt3 da_48 by val3 da_48
+literal ga_50 := gt3 da_50 by val3 da_50
+literal ga_51 := gt3 da_51 by val3 da_51
+literal ga_52 := gt3 da_52 by val3 da_52
+literal ga_82 := gt3 da_82 by val3 da_82
+literal ga_83 := gt3 da_83 by val3 da_83
+literal ga_84 := gt3 da_84 by val3 da_84
+literal ga_86 := gt3 da_86 by val3 da_86
+literal ga_87 := gt3 da_87 by val3 da_87
+literal ga_88 := gt3 da_88 by val3 da_88
+literal ga_91 := gt3 da_91 by val3 da_91
+literal ga_92 := gt3 da_92 by val3 da_92
+literal ga_93 := gt3 da_93 by val3 da_93
+literal ga_95 := gt3 da_95 by val3 da_95
+literal ga_96 := gt3 da_96 by val3 da_96
+literal ga_97 := gt3 da_97 by val3 da_97
+literal ga_100 := gt3 da_100 by val3 da_100
+literal ga_102 := gt3 da_102 by val3 da_102
+literal ga_104 := gt3 da_104 by val3 da_104
+literal ga_105 := gt3 da_105 by val3 da_105
+literal ga_106 := gt3 da_106 by val3 da_106
+literal ga_109 := gt3 da_109 by val3 da_109
+literal ga_110 := gt3 da_110 by val3 da_110
+literal ga_113 := gt3 da_113 by val3 da_113
+literal ga_115 := gt3 da_115 by val3 da_115
+literal ga_119 := gt3 da_119 by val3 da_119
+literal ga_120 := gt3 da_120 by val3 da_120
+literal ga_122 := gt3 da_122 by val3 da_122
+literal ga_123 := gt3 da_123 by val3 da_123
+literal ga_127 := gt3 da_127 by val3 da_127
+literal ga_129 := gt3 da_129 by val3 da_129
+literal ga_132 := gt3 da_132 by val3 da_132
+literal ga_140 := gt3 da_140 by val3 da_140
+literal ga_142 := gt3 da_142 by val3 da_142
+literal ga_150 := gt3 da_150 by val3 da_150
+literal ga_154 := gt3 da_154 by val3 da_154
+literal ga_156 := gt3 da_156 by val3 da_156
+end BookCrossing.Flag

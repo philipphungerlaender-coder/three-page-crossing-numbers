@@ -1,33 +1,33 @@
 import BookCrossing.Num.Pack
 import BookCrossing.Sums
 /-! Numbers whose digits are the values of an integer function on the choices of finitely many pages.
-The variables `0, …, 5` run through all pages, the variables from 6 on keep their value.
+The variables `0, …, 7` run through all pages, the variables from 8 on keep their value.
 The variables can be treated in any order, and a product of functions of different variables gives a product of numbers. -/
 namespace BookCrossing.Flag
 open BookCrossing BookCrossing.Num
 
-/-- all three values of the variable `e`, or only the value `c` if `e ≥ 6` -/
-def st (e c : Nat) (g : Nat → Int) : Int := bif Nat.blt e 6 then g 0 + (W 48 e : Int) * (g 1 + (W 48 e : Int) * g 2) else g c
+/-- all three values of the variable `e`, or only the value `c` if `e ≥ 8` -/
+def st (e c : Nat) (g : Nat → Int) : Int := bif Nat.blt e 8 then g 0 + (W 48 e : Int) * (g 1 + (W 48 e : Int) * g 2) else g c
 
 theorem st_congr {e c : Nat} {g h : Nat → Int} (H : ∀ x, g x = h x) : st e c g = st e c h := by rw [funext H]
 theorem st_add (e c : Nat) (g h : Nat → Int) : st e c (fun x => g x + h x) = st e c g + st e c h := by
   unfold st
-  cases Nat.blt e 6
+  cases Nat.blt e 8
   · rfl
   · simp only [Bool.cond_true]; generalize (W 48 e : Int) = u; grind
 theorem st_smul (e c : Nat) (r : Int) (g : Nat → Int) : st e c (fun x => r * g x) = r * st e c g := by
   unfold st
-  cases Nat.blt e 6
+  cases Nat.blt e 8
   · rfl
   · simp only [Bool.cond_true]; generalize (W 48 e : Int) = u; grind
 theorem st_comm (e c e' c' : Nat) (g : Nat → Nat → Int) : st e c (fun x => st e' c' fun y => g x y) = st e' c' fun y => st e c fun x => g x y := by
   unfold st
-  cases Nat.blt e 6 <;> cases Nat.blt e' 6 <;> simp only [Bool.cond_true, Bool.cond_false]
+  cases Nat.blt e 8 <;> cases Nat.blt e' 8 <;> simp only [Bool.cond_true, Bool.cond_false]
   generalize (W 48 e : Int) = u
   generalize (W 48 e' : Int) = v
   grind
 
-/-- `∑ F(f) 2 ^ (48 ∑ 3 ^ e f(e))`, where the variables in the list with numbers below 6 have the values `0, 1, 2` -/
+/-- `∑ F(f) 2 ^ (48 ∑ 3 ^ e f(e))`, where the variables in the list with numbers below 8 have the values `0, 1, 2` -/
 def PS : List Nat → ((Nat → Nat) → Int) → (Nat → Nat) → Int
   | [], F, f => F f
   | e :: L, F, f => st e (f e) fun x => PS L F (upd f e x)
@@ -123,14 +123,14 @@ theorem PS_arg (φ : (Nat → Nat) → Nat → Nat) : ∀ (L : List Nat) (F : (N
     simp only [PS, h' f e (List.mem_cons_self)]
     exact st_congr fun x => by rw [PS_arg φ L F _ (fun f e x he => h f e x (List.mem_cons_of_mem _ he)) (fun f e he => h' f e (List.mem_cons_of_mem _ he)), h f e x (List.mem_cons_self)]
 /-- the natural number `pack` as a sum over all variables below `d` -/
-theorem pack_eq_PS : ∀ (d : Nat) (F : (Nat → Nat) → Nat), d ≤ 6 → ((pack 48 d F : Nat) : Int) = PS (down d) (fun f => (F f : Int)) fun _ => 0
+theorem pack_eq_PS : ∀ (d : Nat) (F : (Nat → Nat) → Nat), d ≤ 8 → ((pack 48 d F : Nat) : Int) = PS (down d) (fun f => (F f : Int)) fun _ => 0
   | 0, _, _ => rfl
-  | d + 1, F, hd6 => by
+  | d + 1, F, hd8 => by
     have hd : ∀ e, e ∈ down d → e ≠ d := fun e he => by have := mem_down he; omega
-    have hb : Nat.blt d 6 = true := Nat.ble_eq_true_of_le hd6
+    have hb : Nat.blt d 8 = true := Nat.ble_eq_true_of_le hd8
     have key : ∀ x, PS (down d) (fun f => (F (upd f d x) : Int)) (fun _ => 0) = PS (down d) (fun f => (F f : Int)) (upd (fun _ => 0) d x) := fun x =>
       PS_arg (fun f => upd f d x) (down d) (fun f => (F f : Int)) _ (fun f e y he => (upd_comm (hd e he) f y x)) (fun f e he => upd_ne (hd e he) f x)
-    simp only [pack, down, PS, Int.natCast_add, Int.natCast_mul, pack_eq_PS d _ (by omega : d ≤ 6), key]
+    simp only [pack, down, PS, Int.natCast_add, Int.natCast_mul, pack_eq_PS d _ (by omega : d ≤ 8), key]
     unfold st
     rw [hb]; rfl
 end BookCrossing.Flag

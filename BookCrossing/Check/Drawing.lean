@@ -100,6 +100,10 @@ theorem pairs_mono {ι : Type} {F G : ι → ι → Int} {R : ι → ι → Prop
     simp only [pairs]
     exact Int.add_le_add (lsum_mono fun b hb => h a b (hL.1 b hb)) (pairs_mono h L hL.2)
 
+theorem pairs_map {ι κ : Type} (φ : κ → ι) (F : ι → ι → Int) : ∀ L : List κ, pairs F (L.map φ) = pairs (fun a b => F (φ a) (φ b)) L
+  | [] => rfl
+  | a :: L => by simp only [List.map_cons, pairs, lsum_map, pairs_map φ F L]
+
 theorem sum_eq_lsum {ι : Type} (F : ι → Nat) : ∀ L : List ι, (((L.map F).sum : Nat) : Int) = lsum (fun a => (F a : Int)) L
   | [] => rfl
   | a :: L => by simp only [List.map_cons, List.sum_cons, lsum, Int.natCast_add, sum_eq_lsum F L]
@@ -182,9 +186,9 @@ theorem cr_eq_cnt {m n : Nat} (D : BookDrawing m n 3) (σ : Fin m → Fin m) (h�
   · rw [ite_eq_right fun h => x1 h.1, show ((tyOf D σ x p).fn i.val == (tyOf D σ y q).fn j.val) = false from Bool.eq_false_iff.mpr fun h => x1 (e1.mpr (beq_iff_eq.mp h))]; rfl
   · rw [ite_eq_right fun h => x1 h.1, show ((tyOf D σ x p).fn i.val == (tyOf D σ y q).fn j.val) = false from Bool.eq_false_iff.mpr fun h => x1 (e1.mpr (beq_iff_eq.mp h))]; rfl
 
-/-- Every drawing gives a list of types whose double sum is at most twice the number of crossings plus the self-crossing numbers. -/
-theorem exists_types {m : Nat} (hm : 0 < m) (s : Nat) (hself : ∀ x : Ty m, Ty.co x x ≤ s) (n : Nat) (D : BookDrawing m n 3) :
-    ∃ T : List (Ty m), T.length = n ∧ dsum (fun x y => (Ty.co x y : Int)) T ≤ 2 * crossings D + s * n := by
+/-- Every drawing gives a list of types that force at most as many crossings. -/
+theorem exists_types_pairs {m : Nat} (hm : 0 < m) (n : Nat) (D : BookDrawing m n 3) :
+    ∃ T : List (Ty m), T.length = n ∧ pairs (fun x y => (Ty.co x y : Int)) T ≤ crossings D := by
   obtain ⟨σ, hσ, hs⟩ := exists_sorting D.a D.a_inj
   have hgap := fun p => exists_gap m (fun r => D.a (σ r)) hσ (D.b p)
   let g : Fin n → Nat := fun p => Classical.choose (hgap p)
@@ -234,11 +238,17 @@ theorem exists_types {m : Nat} (hm : 0 < m) (s : Nat) (hself : ∀ x : Ty m, Ty.
     · exact absurd (D.b_inj _ _ h) hne
     · rw [cr_symm D hne, Ty.co_symm]; exact Int.ofNat_le.mpr (ord q p h)
   refine ⟨(List.finRange n).map ty, by rw [List.length_map, List.length_finRange], ?_⟩
-  rw [dsum_map, dsum_eq_pairs _ fun p q => by rw [Ty.co_symm], crossings_eq_pairs]
-  have h1 := pairs_mono two (List.finRange n) (List.pairwise_lt_finRange n)
-  have h2 : lsum (fun p => (Ty.co (ty p) (ty p) : Int)) (List.finRange n) ≤ (s : Int) * n := by
-    have := lsum_mono (L := List.finRange n) (F := fun p => (Ty.co (ty p) (ty p) : Int)) (G := fun _ => (s : Int)) fun p _ => Int.ofNat_le.mpr (hself (ty p))
-    rw [lsum_const, List.length_finRange] at this; exact this
+  rw [pairs_map, crossings_eq_pairs]
+  exact pairs_mono two (List.finRange n) (List.pairwise_lt_finRange n)
+
+/-- The double sum is at most twice the number of crossings plus the self-crossing numbers. -/
+theorem exists_types {m : Nat} (hm : 0 < m) (s : Nat) (hself : ∀ x : Ty m, Ty.co x x ≤ s) (n : Nat) (D : BookDrawing m n 3) :
+    ∃ T : List (Ty m), T.length = n ∧ dsum (fun x y => (Ty.co x y : Int)) T ≤ 2 * crossings D + s * n := by
+  obtain ⟨T, h1, h2⟩ := exists_types_pairs hm n D
+  refine ⟨T, h1, ?_⟩
+  rw [dsum_eq_pairs _ fun x y => by rw [Ty.co_symm]]
+  have h3 := lsum_mono (L := T) (F := fun x => (Ty.co x x : Int)) (G := fun _ => (s : Int)) fun x _ => Int.ofNat_le.mpr (hself x)
+  rw [lsum_const, h1] at h3
   omega
 
 /-- number of crossing pairs of edges at two copies of a vertex, if all edges are on one page -/
