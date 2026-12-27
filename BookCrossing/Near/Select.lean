@@ -1,7 +1,5 @@
 import BookCrossing.Near.Middle
-/-!
-# Choosing six vertices
--/
+/-! # Choosing six vertices -/
 namespace BookCrossing.Struct
 open BookCrossing
 

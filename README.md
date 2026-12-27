@@ -1,43 +1,43 @@
-# Three-page crossing numbers of complete bipartite graphs
+# Book crossing numbers of complete bipartite graphs
 
 [![Lean proofs](https://github.com/philipphungerlaender-coder/three-page-crossing-numbers/actions/workflows/verify.yml/badge.svg)](https://github.com/philipphungerlaender-coder/three-page-crossing-numbers/actions/workflows/verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25609297.svg)](https://doi.org/10.5281/zenodo.25609297)
 
-**Status: proved.** Every bound in the table below has a complete proof in Lean 4. The proofs use only the three standard axioms of Lean, and `lake comparator` confirms that they show exactly the statements in [`Challenge.lean`](Challenge.lean).
+**Status: proved.** All results in the first part of this page have a complete proof in Lean 4. The proofs use only the three standard axioms of Lean, and `lake comparator` confirms that they show exactly the statements in [`Challenge.lean`](Challenge.lean).
 
-The 3-page crossing number ν₃(G) is the least number of crossings in a drawing of G with all vertices on a line and every edge in one of three half-planes bounded by this line (a book drawing with three pages).
+The k-page crossing number ν_k(G) is the least number of crossings in a drawing of G with all vertices on a line and every edge in one of k half-planes bounded by this line (a book drawing with k pages). Most results here are about three pages, the last one is about four to eight pages.
 
-**All m and n:** De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) gave a drawing of K_{m,n} with U(m,n) = ⌊(m − 1)(m − 2)/6⌋⌊(n − 1)(n − 2)/6⌋ crossings. It is optimal up to at most (m + n)²/2 crossings:
+**All m and n:** De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) gave a drawing of K_{m,n} for every k. For three pages it has U(m,n) = ⌊(m − 1)(m − 2)/6⌋⌊(n − 1)(n − 2)/6⌋ crossings. It is optimal up to at most (m + n)²/2 crossings:
 
 > U(m,n) − (m + n)²/2 ≤ ν₃(K_{m,n}) ≤ U(m,n) for all m and n.
 
-So ν₃(K_{m,n})/(m²n²) converges to **1/36** for m, n → ∞. A drawing in which every vertex has the same number of edges on each of the three pages has at least U(m,n) crossings.
+So ν₃(K_{m,n})/(m²n²) converges to **1/36** for m, n → ∞. There is also a constant C with ν₃(K_{m,n}) ≥ U(m,n) − C n²/m for all m ≤ n. A drawing in which every vertex has the same number of edges on each of the three pages has at least U(m,n) crossings.
 
 **For which m and n is the drawing optimal?** There is a number N such that for all m, n ≥ N
 
 > ν₃(K_{m,n}) = U(m,n) if and only if neither m nor n leaves the remainder 1 modulo 3, or exactly one of them leaves the remainder 1 and the other one is divisible by 3 and smaller.
 
-**The exact value for large m ≤ n:** For every ε > 0 there is a number N such that for all n ≥ m ≥ N
+**The exact value for large m ≤ n:** There is a number N such that for all n ≥ m ≥ N
 
 > ν₃(K_{m,n}) = U(m,n) − g(m,n),
 
-where for m ≡ 1 (mod 3) we need n ≤ (2 − ε)m, or n ≤ (3 − ε)m if n is divisible by 3. If m does not leave the remainder 1 modulo 3, there is no condition on n/m. Here
+where for m ≡ 1 (mod 3) we need n ≤ 7m²/8. If m does not leave the remainder 1 modulo 3, there is no condition on n. The number g(m,n) is defined as follows. For m ≡ 1 (mod 3) let a = ⌊m/3⌋. For i ∈ {0, 1, 2} let n₀ = ⌊n/3⌋ − i, n₁ = ⌊(n − n₀)/2⌋, n₂ = ⌈(n − n₀)/2⌉, j = n₂ − n₀, j′ = n₁ − n₀ and t = n₀(n₀ − 1)/2 + n₁(n₁ − 1)/2 + n₂(n₂ − 1)/2 − ⌊(n − 1)(n − 2)/6⌋. For integers k, l ≥ 0 let
 
-| m mod 3 | n mod 3 | g(m,n) |
-|---|---|---|
-| 1 | 1 | max(⌊n/3⌋, 2⌊n/3⌋ − ⌊m/3⌋ − 1) |
-| 1 | 2 | 2⌊n/3⌋ − 1 |
-| 1 | 0 | 2⌊n/3⌋ − 2⌊m/3⌋ − 1 |
-| 2 | 1 | 2⌊m/3⌋ − 1 |
-| all other cases | | 0 |
+> g_{i,k,l}(m,n) = (k + l)n₀ − a(k(k − j) + l(l − j′)) − kl + max(κ_j(k), κ_{j′}(l)) − (a² + a − 1)t,
 
-For all 4 ≤ m ≤ n this is an upper bound. For m ≡ 1 (mod 3) the factors 2 and 3 are best possible: there are better drawings for n ≥ 2m + 5 (n ≡ 1), n ≥ 2m + 6 (n ≡ 2) and n ≥ 3m + 3 (n ≡ 0).
+where κ₀(k) = k(k − 1)/2, and κ_j(k) = ⌊(k − j)²/4⌋ for k ≥ j ≥ 1 and κ_j(k) = 0 for k < j.
 
-The proofs give no useful value of N.
+For 4 ≤ m ≤ n the number g(m,n) is the maximum of g_{i,k,l}(m,n) over i ∈ {0, 1, 2} and all k, l ≥ 0 (for i = 0 only over k, l ≤ ⌊m/3⌋) if m ≡ 1 (mod 3), g(m,n) = 2⌊m/3⌋ − 1 if m ≡ 2 and n ≡ 1 (mod 3), and g(m,n) = 0 otherwise.
+
+For all 4 ≤ m ≤ n the number U(m,n) − g(m,n) is an upper bound. If n ≤ 2m + 3, the maximum for m ≡ 1 (mod 3) is 2⌊n/3⌋ − 2⌊m/3⌋ − 1, max(⌊n/3⌋, 2⌊n/3⌋ − ⌊m/3⌋ − 1) and 2⌊n/3⌋ − 1 for n ≡ 0, 1 and 2 (mod 3).
+
+For m ≡ 1 (mod 3) and n > 7m²/8 we know the value asymptotically. If m and n/m are large, then the difference U(m,n) − ν₃(K_{m,n}) is asymptotically n²/(6m): for every ε > 0 there are N and K such that it lies between (1/6 − ε)n²/m and (1/6 + ε)n²/m for all m ≥ N with m ≡ 1 (mod 3) and all n ≥ Km. For all m ≡ 1 (mod 3) with m ≥ 4 and all n it is at least (n − 2)²/(6m + 3) − (2m + 1)/12.
+
+The proofs give no useful values of N and C.
 
 **K_{6,n}:** ν₃(K_{6,n}) = 3⌊(n − 1)(n − 2)/6⌋ − e(n) with e(n) = 2 for n = 10, 11, e(n) = 1 for n = 4, …, 9, 13, 14, 16, 17, and e(n) = 0 for all other n. So the value is known for every n.
 
-**K_{9,n}:** ν₃(K_{9,n}) = 9⌊(n − 1)(n − 2)/6⌋ for all n ≥ 1443, and 3/2 · n(n − 3) − 9 ≤ ν₃(K_{9,n}) ≤ 9⌊(n − 1)(n − 2)/6⌋ for all n.
+**K_{9,n}:** ν₃(K_{9,n}) = 9⌊(n − 1)(n − 2)/6⌋ for all n ≥ 15, and 3/2 · n(n − 3) − 7 ≤ ν₃(K_{9,n}) ≤ 9⌊(n − 1)(n − 2)/6⌋ for all n.
 
 **K_{8,n}:** For all n ≥ 4, ν₃(K_{8,n}) is smaller than 7⌊(n − 1)(n − 2)/6⌋, by at least 1, 3 and 2 for n ≡ 0, 1 and 2 (mod 3). For all n ≥ 198 the difference is exactly 1, 3 and 2.
 
@@ -53,17 +53,29 @@ So ν₃(K_{m,n}) is now known for every m ≤ 9 and all large n (for m = 4 by d
 
 > ν₃(K_{m,n}) ≤ 3D/(3D + 2) · a(3a − 1)/12 · (n + 3D + 1)².
 
-| Graph | Proved for all n | Asymptotic constant lim ν₃/n² |
+| Graph (three pages) | Proved for all n | Asymptotic constant lim ν₃/n² |
 |---|---|---|
 | K_{5,n} | 71n² − 1140n ≤ 228 ν₃ and ν₃ ≤ f₅(n) | **71/228**, exact |
 | K_{7,n} | 1581n² − 20622n ≤ 1964 ν₃ and ν₃ ≤ f₇(n) | **1581/1964**, exact |
 | K_{8,n} | 7n² − 21n − 300 ≤ 6 ν₃ | **7/6**, exact |
-| K_{m,n}, m ≥ 9 | 48 ν₃ ≥ m(m − 1)(n² − 3n − 6) | at least m(m − 1)/48 |
+| K_{m,n}, m ≥ 9 | 48 ν₃ ≥ m(m − 1)(n² − 3n − 6), and 8 ν₃ ≥ m(m − 1)⌊(n − 1)(n − 2)/6⌋ for n ≥ 15 | at least m(m − 1)/48 |
 | K_{10,n} | the bounds above | between 1.875 and 402/203 ≈ 1.9803 |
 
-The general construction with U(m,n) crossings is optimal for m = 6 and n ≥ 18 and for m = 9 and n ≥ 1443. For fixed m and n → ∞ it is asymptotically optimal for m = 8, but not for m = 5 (where it gives 1/3) and not for m = 4, 7, 10, 13, …
+The general construction with U(m,n) crossings is optimal for m = 6 and n ≥ 18 and for m = 9 and n ≥ 15. For fixed m and n → ∞ it is asymptotically optimal for m = 8, but not for m = 5 (where it gives 1/3) and not for m = 4, 7, 10, 13, …
 
-The paper is in [`paper/`](paper/three-page-crossing-numbers.pdf). The results were first published on Zenodo on 24 December 2026. All versions, further certificates and all drawings are there: [10.5281/zenodo.25609297](https://doi.org/10.5281/zenodo.25609297).
+**Four to eight pages:** For k = 4, 5, 6, 7 and 8 pages and large m and n, the drawing of de Klerk, Pasechnik and Salazar has at most 1.03, 1.08, 1.14, 1.21 and 1.28 times the minimum number of crossings. For all m and n
+
+| k | lower bound for ν_k(K_{m,n}) | upper bound |
+|---|---|---|
+| 4 | 0.0153 m²n² − mn(m + n − 1)/4 | m(m − 1)n(n − 1)/64 |
+| 5 | 0.00934 m²n² − mn(m + n − 1)/4 | m(m − 1)n(n − 1)/100 |
+| 6 | 0.0061 m²n² − mn(m + n − 1)/4 | m(m − 1)n(n − 1)/144 |
+| 7 | 0.00422 m²n² − mn(m + n − 1)/4 | m(m − 1)n(n − 1)/196 |
+| 8 | 0.00307 m²n² − mn(m + n − 1)/4 | m(m − 1)n(n − 1)/256 |
+
+The upper bound m(m − 1)n(n − 1)/(4k²) holds for every number k of pages.
+
+The paper is in [`paper/`](paper/book-crossing-numbers.pdf). The results were first published on Zenodo on 24 December 2026. All versions, further certificates and all drawings are there: [10.5281/zenodo.25609297](https://doi.org/10.5281/zenodo.25609297).
 
 ## Check it yourself
 
@@ -75,9 +87,9 @@ cd three-page-crossing-numbers
 lake comparator
 ```
 
-`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. On two processor cores, `lake build` takes about 30 minutes and `lake comparator` about 80 minutes, with up to 3.5 GB of memory per process. On a computer with 8 GB of memory, build with at most two processes at a time (`LEAN_NUM_THREADS=2 lake build`). The library does not depend on Mathlib.
+`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. On two processor cores, `lake build` takes about 35 minutes and `lake comparator` about 100 minutes, with up to about 4 GB of memory per process of the build and up to 6 GB for the last step of the comparator. On a computer with 8 GB of memory, build with at most two processes at a time (`LEAN_NUM_THREADS=2 lake build`). The library does not depend on Mathlib.
 
-To trust the results, it is enough to read `Challenge.lean`: about 50 lines of definitions, followed by the statements.
+To trust the results, it is enough to read `Challenge.lean`: about 70 lines of definitions, followed by the statements.
 
 | Theorem | Statement |
 |---|---|
@@ -86,37 +98,44 @@ To trust the results, it is enough to read `Challenge.lean`: about 50 lines of d
 | `K7.crossing_number_K7n`, `K7.crossing_number_K7n_large`, `K7.limit_K7n` | bounds for all n, exact value for all sufficiently large n and limit for K_{7,n} |
 | `K8.crossing_number_K8n`, `K8.limit_K8n` | bounds and limit for K_{8,n} |
 | `K8.crossing_number_K8n_upper`, `K8.crossing_number_K8n_exact` | better upper bound for all n ≥ 4, exact value for all n ≥ 198 |
-| `K9.crossing_number_K9n`, `K9.crossing_number_K9n_exact`, `K9.limit_K9n` | bounds for all n, exact value for n ≥ 1443 and limit for K_{9,n} |
-| `K9.lower_bound_general` | lower bound for all m ≥ 9 |
+| `K9.crossing_number_K9n`, `K9.crossing_number_K9n_exact`, `K9.limit_K9n` | bounds for all n, exact value for n ≥ 15 and limit for K_{9,n} |
+| `K9.lower_bound_general`, `K9.lower_bound_general_exact` | lower bounds for all m ≥ 9 |
 | `crossing_number_one_mod_three` | better upper bound for m = 4, 7, 10, 13, … and n → ∞ |
 | `crossing_number_Kmn`, `limit_Kmn` | bounds for all m and n, and the limit 1/36 for m, n → ∞ |
 | `crossing_number_Kmn_eq_iff` | for all sufficiently large m and n: the crossing number is U(m,n) if and only if the condition above holds |
 | `crossing_number_Kmn_upper` | upper bound U(m,n) − g(m,n) for all 4 ≤ m ≤ n (g is called `gain`) |
-| `crossing_number_Kmn_exact` | exact value U(m,n) − g(m,n) for all sufficiently large m ≤ n, under the condition above if m ≡ 1 (mod 3) |
+| `crossing_number_Kmn_exact` | exact value U(m,n) − g(m,n) for all sufficiently large m ≤ n, with n ≤ 7m²/8 if m ≡ 1 (mod 3) |
+| `crossing_number_Kmn_threshold` | for large m ≡ 1 (mod 3) the numbers with i = 0 in the definition of g suffice up to about n = δ_n m², but not for larger n, where δ_n = 4 − 8√2/3 = 0.2287… if n ≢ 2 (mod 3) and δ_n = 4/9 if n ≡ 2 (mod 3) |
+| `crossing_number_Kmn_error` | lower bound U(m,n) − C n²/m for all m ≤ n |
+| `crossing_number_one_mod_three_wide`, `crossing_number_one_mod_three_order` | the difference to U(m,n) for m ≡ 1 (mod 3): asymptotic value if n/m is not bounded, lower bound for all n |
 | `crossings_balanced` | lower bound U(m,n) for all drawings with the same number of edges on each page at every vertex |
+| `crossing_number_four_pages`, `crossing_number_five_pages`, `crossing_number_six_pages`, `crossing_number_seven_pages`, `crossing_number_eight_pages` | bounds for four to eight pages |
+| `crossing_number_pages_upper`, `exists_crossing_number_pages` | upper bound for every number of pages; the crossing numbers exist |
 
 ## How the proof works
 
 1. A drawing of K_{m,n} is turned into a list of n types. A type records the gap between the m fixed vertices in which a vertex lies, and the pages of its m edges.
 2. For every pair of types the number of forced crossings is compared with a sum of squares of integer functions. The functions were found by semidefinite programming. The Lean kernel evaluates the inequality for all pairs of types.
 3. For m = 5 and m = 7 the types in a list with the fewest forced crossings satisfy additional local conditions. A case distinction then gives the exact constant. If n is large, the cases of equality show that a best list can be replaced by one with only six types, and the least cost of such a list is computed for every remainder of n modulo 114 or 982. For m = 8 there are many optimal lists of three types. A list that contains none of them satisfies a stronger inequality. If a list contains one of them, it can be removed, or all other types belong to a short list of 249 types. For this short list, searches through all lists of up to 8 types and an induction with 27 small sums of squares give the exact value.
-4. For m = 6 the kernel searches through all small lists of types with few crossings. Longer lists either contain three types that can be removed, or a small list with fewer crossings than expected, and an induction gives the value for every n. For m = 9 the inequality in step 2 is sharp enough to show that the types of a drawing with few crossings lie close to one of two optimal types if n is large. For the types close to them the kernel searches through all lists of up to 7 types, and an induction with three small sums of squares gives the exact value.
+4. For m = 6 the kernel searches through all small lists of types with few crossings. Longer lists either contain three types that can be removed, or a small list with fewer crossings than expected, and an induction gives the value for every n. For m = 9 all optimal lists of three types are removed first. A list without such triples satisfies a stronger inequality. It is sufficient unless the list has at most two crossings more than expected with one of the triples. In this case its types belong to short lists, for which small sums of squares, a search through all lists of up to 7 types and an induction give the exact value.
 5. The upper bounds come from explicit drawings: drawings with six types for m = 5 and m = 7, drawings with seven types for m = 8 and with five types for m = 4, 7, 10, 13, …, and the construction of de Klerk, Pasechnik and Salazar otherwise.
 6. The lower bound for all m and n is a flag algebra proof. For fixed vertices of a drawing, squares of sums over all further vertices are combined such that the inequality holds for every drawing of K_{3,4}. The kernel checks all 5 · 3¹² such drawings. Equality holds for the subdrawings of the drawing of de Klerk, Pasechnik and Salazar. Most of the error terms disappear when every vertex is replaced by many copies. A further term measures how far the edges at the vertices are from being distributed evenly among the three pages, and it bounds the remaining error by (m + n)²/2.
-7. The theorem for large m and n is a stability argument. By step 6, almost all subdrawings of K_{3,4} in a drawing with at most U(m,n) crossings satisfy the inequality with equality. Doubling a vertex and a second, small certificate show that almost all of them are subdrawings of the drawing of de Klerk, Pasechnik and Salazar. So the whole drawing is close to it, and an optimal drawing is close to it at every vertex. An inequality for four vertices, which the kernel checks in 65,124 cases, then shows that such a drawing has at least U(m,n) crossings if the condition holds. If it does not hold, the drawings in step 5 have fewer crossings.
-8. For the exact value in the remaining cases, the same inequality is used in a slightly stronger form. In an optimal drawing only a bounded number of edges between opposite groups of vertices are on another page than in the drawing of de Klerk, Pasechnik and Salazar, and all of them cost crossings except for at most two. The function g counts how many crossings these two edges can save.
+7. The theorems for large m and n are stability arguments. By step 6, almost all subdrawings of K_{3,4} in a drawing with at most U(m,n) crossings satisfy the inequality with equality. Doubling a vertex and a second, small certificate show that almost all of them are subdrawings of the drawing of de Klerk, Pasechnik and Salazar. So the whole drawing is close to it, and an optimal drawing is close to it at every vertex.
+8. An inequality for two vertices of each part, which the kernel checks in 65,124 cases, then gives the number of crossings of an optimal drawing up to a few terms. Only few edges between opposite groups of vertices are on another page than in the drawing of de Klerk, Pasechnik and Salazar, and all of them cost crossings except for the ones at two corners. The number g(m,n) is the largest number of crossings that k edges at one corner and l edges at the other one can save. For m ≡ 1 (mod 3) and larger n it is better if the three groups of the larger part do not have almost the same size. Up to n = 7m²/8 three possibilities remain (i = 0, 1, 2 in the definition of g).
+9. The lower bounds for four to eight pages are flag algebra proofs, too, but for one page at a time. The inequality contains a weight for every edge of K_{4,4}. If the inequalities for all pages of a drawing are added, the weights add up to the same number for every drawing. For every number of pages the kernel checks 10 · 2¹⁶ = 655,360 cases.
 
-`BookCrossing/Num` and `BookCrossing/Check` contain the general part, `BookCrossing/K5` to `K9` the certificates, searches and main theorems for fixed m, `BookCrossing/One` the drawings for m = 4, 7, 10, 13, …, `BookCrossing/Cyclic` the evaluation for m = 8 and m = 9 and the removal of optimal triples for m = 8, `BookCrossing/Finite` the search and the induction for m = 8 and m = 9, `BookCrossing/Flag` the proof for all m and n, and `BookCrossing/Stable`, `Near`, `Optimal`, `Any`, `Full`, `Sharp`, `Value` and `Large.lean` the theorems for large m and n. The programs that produced the certificates are in [`certificates/`](certificates/README.md). They are not needed for checking. `certificates/m9/pruefe_exakt.py` and `certificates/m9/pruefe_kurz.py` (K_{9,n}), `certificates/m7/pruefe_k7.py` (K_{7,n}), `certificates/m57/pruefe_werte.py` and `certificates/m57/pruefe_k57.py` (exact values for m = 5 and m = 7), `certificates/m8/pruefe_k8.py` (K_{8,n}) and `certificates/mn/pruefe_mn.py` (all m and n) check the certificates a second time without Lean, and `certificates/m8/genau/pruefe_genau.py` checks the searches and the short list for m = 8. `certificates/stable/pruefe_stable.py`, `pruefe_lokal.py` and `pruefe_lokal_frei.py` in the same directory check the finite computations for the theorems about large m and n. `certificates/one/pruefe_familie.py` counts the crossings of the drawings for m = 8 and m = 4, 7, 10, 13, …
+`BookCrossing/Num` and `BookCrossing/Check` contain the general part, `BookCrossing/K5` to `K9` the certificates, searches and main theorems for fixed m, `BookCrossing/One` and `BookCrossing/Ratio` the drawings for m = 4, 7, 10, 13, …, `BookCrossing/Cyclic` the evaluation for m = 8 and m = 9 and the removal of optimal triples, `BookCrossing/Finite` the search and the induction for m = 8 and m = 9, `BookCrossing/Flag` the proof for all m and n, and `BookCrossing/Stable`, `Near`, `Optimal`, `Quad`, `Exact`, `Lower`, `Square`, `Ratio`, `Wide`, `Large.lean` and `Error.lean` the theorems for large m and n. `BookCrossing/OnePage` contains the proof for four to eight pages. The programs that produced the certificates are in [`certificates/`](certificates/README.md). They are not needed for checking. `certificates/m9/pruefe_k9.py` (K_{9,n}), `certificates/m7/pruefe_k7.py` (K_{7,n}), `certificates/m57/pruefe_werte.py` and `certificates/m57/pruefe_k57.py` (exact values for m = 5 and m = 7), `certificates/m8/pruefe_k8.py` (K_{8,n}), `certificates/mn/pruefe_mn.py` (all m and n) and `certificates/one_page/pruefe_eine_seite.py` (four to eight pages) check the certificates a second time without Lean, and `certificates/m8/genau/pruefe_genau.py` checks the searches and the short list for m = 8. `certificates/stable/pruefe_stable.py` and `pruefe_lokal.py` in the same directory check the finite computations for the theorems about large m and n. `certificates/one/pruefe_familie.py` and `certificates/stable/pruefe_klassen.py` count the crossings of the drawings for m = 8 and m = 4, 7, 10, 13, …
 
 ## Open
 
-- What is ν₃(K_{m,n}) for large m ≡ 1 (mod 3) if n is larger than 2m (or 3m if n is divisible by 3)? Formula (4) of the paper gives better drawings. For n ≡ 2 (mod 3) a local search found nothing better than its least value in all tested cases. For the other n it is not always optimal: for K_{16,48}, for example, there is a drawing with one crossing less (`certificates/stable/search`).
+- What is the exact value of ν₃(K_{m,n}) for large m ≡ 1 (mod 3) and n > 7m²/8?
 - For which fixed m that do not leave the remainder 1 modulo 3 is the drawing of de Klerk, Pasechnik and Salazar asymptotically optimal for n → ∞? This is true for all but finitely many m. It is false for m = 5.
 - What are the least possible values of N?
+- Is the drawing of de Klerk, Pasechnik and Salazar asymptotically optimal for every number k ≥ 4 of pages, that is, does ν_k(K_{m,n})/(m²n²) converge to 1/(4k²) for m, n → ∞?
 
 ## Citation
 
-> P. Hungerländer, *Three-page crossing numbers of complete bipartite graphs*, Zenodo, 2026, https://doi.org/10.5281/zenodo.25609297
+> P. Hungerländer, *Book crossing numbers of complete bipartite graphs*, Zenodo, 2026, https://doi.org/10.5281/zenodo.25609297
 
 ## Use of AI
 

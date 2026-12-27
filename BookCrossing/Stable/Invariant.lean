@@ -1,8 +1,6 @@
 import BookCrossing.Stable.Sharp
 import BookCrossing.Stable.SmallCheck
-/-!
-# The value of the second certificate depends only on the pattern
--/
+/-! # The value of the second certificate depends only on the pattern -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag
 

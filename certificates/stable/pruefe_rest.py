@@ -1,10 +1,10 @@
-"""Counts the crossings of the drawings in zeichnungen_rest.txt from the definition and compares them with U(m, n) and, for m = 1 (mod 3), with the least value of formula (4) of the paper."""
+"""Counts the crossings of the drawings in zeichnungen_rest.txt from the definition and compares them with U(m, n) - g(m, n) from Theorem 2 of the paper.
+For m = 1 (mod 3) the two numbers are equal. The other drawings have fewer crossings, so for these pairs the condition m, n >= N in Theorem 2(b) is necessary."""
 import itertools, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "search"))
-from five import least
+from gain import U, gain
 def crossings(tokens):
-    ia, edges = 0, []
-    for t in tokens: ia += t == 'a'
+    edges = []
     pa = [i for i, t in enumerate(tokens) if t == 'a']
     for i, t in enumerate(tokens):
         if t != 'a': edges += [(min(i, p), max(i, p), int(c)) for p, c in zip(pa, t[1:])]
@@ -17,7 +17,7 @@ for line in open(os.path.join(H, 'zeichnungen_rest.txt')):
     if line.startswith('#'): continue
     head, t = line.split('|'); m, n, c = map(int, head.split()); t = t.split()
     assert t.count('a') == m and len(t) == m + n and all(x == 'a' or (x[0] == 'b' and len(x) == m + 1 and set(x[1:]) <= set('012')) for x in t)
-    k = crossings(t); U = (m - 1) * (m - 2) // 6 * ((n - 1) * (n - 2) // 6); ok &= k == c and k < U
-    f = least(m, n)[0]; ok &= m % 3 == 2 or k - U < f
-    print(f'K_{{{m},{n}}}: {k} crossings, U = {U}, difference {k - U}' + ('' if m % 3 == 2 else f', formula (4) gives {f}'))
+    k = crossings(t); value = U(m, n) - gain(m, n); ok &= k == c and (k == value if m % 3 == 1 else k < value)
+    print(f'K_{{{m},{n}}}: {k} crossings, U = {U(m, n)}, U - g = {value}')
 print('all drawings confirmed' if ok else 'ERROR')
+sys.exit(not ok)

@@ -4,9 +4,7 @@ import BookCrossing.Stable.Zero2
 import BookCrossing.Stable.Zero3
 import BookCrossing.Stable.Zero4
 import BookCrossing.Stable.Wit
-/-!
-# All patterns that are not in `D3` or `D4` are rare
--/
+/-! # All patterns that are not in `D3` or `D4` are rare -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag
 

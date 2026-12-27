@@ -210,8 +210,6 @@ theorem few_unbalanced_aux {m n : Nat} (D : BookDrawing m n 3) (E : Nat) (hc : c
   have d4 : 2 * (2400000 * e * ((m : Int) + n)) = 4800000 * e * n + m * (4800000 * e) := by grind
   omega
 
-theorem balA_other {m n : Nat} (D : BookDrawing m n 3) (E : Nat) (y : Fin n) : BalA (other D) E y ↔ BalB D E y := Iff.rfl
-
 /-- almost all vertices of a good drawing use the pages equally often -/
 theorem few_unbalanced (E : Nat) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, crossings D ≤ U m n → 100 * cn (fun x => ¬ BalA D E x) ≤ m ∧ 100 * cn (fun y => ¬ BalB D E y) ≤ n := by
   refine ⟨4800000 * (E * E * (E * E)) + 1, fun m n hm hn D hD => ⟨few_unbalanced_aux D E hD (by omega) (by omega) (by omega) (by omega), ?_⟩⟩

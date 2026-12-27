@@ -1,7 +1,5 @@
 import BookCrossing.Stable.Invariant
-/-!
-# Every drawing of `K_{3,4}` has one of finitely many patterns
--/
+/-! # Every drawing of `K_{3,4}` has one of finitely many patterns -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag
 

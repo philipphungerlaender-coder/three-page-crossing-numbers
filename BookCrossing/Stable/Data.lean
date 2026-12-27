@@ -1,5 +1,7 @@
-/-! The patterns of drawings of `K_{3,4}` for which the certificate holds with equality.
-`Di` contains for the cyclic order `k` and the pages `pr` of the edges `8, …, 11` the numbers `r + 6561 c`, where `r` gives the pages of the edges `0, …, 7` and `c` is a witness. -/
+/-!
+The patterns of drawings of `K_{3,4}` for which the certificate holds with equality.
+`Di` contains for the cyclic order `k` and the pages `pr` of the edges `8, …, 11` the numbers `r + 6561 c`, where `r` gives the pages of the edges `0, …, 7` and `c` is a witness.
+-/
 namespace BookCrossing.Stable
 set_option maxRecDepth 16384
 

@@ -59,17 +59,14 @@ theorem refl_gN (hM : M ≠ 0) (q : Fin N) (j : Nat) (hj : j < 3) : X.refl.gN j 
   show ((6 - X.σ w) / 2 % 3 = j) ↔ _
   have h1 := X.hσ w; have h2 := X.par2 w q hM
   rcases (by omega : X.σ w = 0 ∨ X.σ w = 1 ∨ X.σ w = 2 ∨ X.σ w = 3 ∨ X.σ w = 4 ∨ X.σ w = 5 ∨ X.σ w = 6) with h | h | h | h | h | h | h <;> rw [h] at h2 ⊢ <;> omega)
-end Line
-
-namespace Line
-variable {a b : Nat} (X : Line (3 * a) (3 * b))
-theorem Glob.refl {T : Int} (h : X.Glob T) (q : Fin (3 * b)) (hM : 3 * a ≠ 0) : X.refl.Glob T := by
+variable {a b : Nat}
+theorem Glob.refl {T : Int} (h : X.Glob a b T) (q : Fin N) (hM : M ≠ 0) : X.refl.Glob a b T := by
   refine ⟨fun i hi => ?_, fun j hj => ?_, ?_, ?_⟩
   · rw [X.refl_gM q i hi]; exact h.sM _ (Nat.mod_lt _ (by omega))
   · rw [X.refl_gN hM q j hj]; exact h.sN _ (Nat.mod_lt _ (by omega))
   · rw [Su_ext fun w => Su_ext fun t => ic_congr (X.refl_off w t)]; exact h.off
   · rw [Su_ext fun w => Su_ext fun s => ic_congr (show X.refl.ivR w s ∨ X.refl.ivL w s ↔ X.ivR w s ∨ X.ivL w s by rw [X.refl_ivR, X.refl_ivL]; exact Or.comm)]; exact h.iv
-theorem fine_refl {K : Int} (q : Fin (3 * b)) (h : X.refl.Fine K q) : X.Fine K q := by
+theorem fine_refl {K : Int} (q : Fin N) (h : X.refl.Fine a b K q) : X.Fine a b K q := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   rw [Su_ext fun s => ic_congr (show X.refl.ivR q s ∨ X.refl.ivL q s ↔ X.ivR q s ∨ X.ivL q s by rw [X.refl_ivR, X.refl_ivL]; exact Or.comm)] at h1
   rw [Su_ext fun s => ic_congr (show X.refl.nb q s = 1 ∧ X.refl.off q s ↔ X.nb q s = 1 ∧ X.off q s by
@@ -81,18 +78,19 @@ theorem fine_refl {K : Int} (q : Fin (3 * b)) (h : X.refl.Fine K q) : X.Fine K q
   exact ⟨h1, h2, h4, h3⟩
 
 /-- **Every vertex with few crossings lies almost as in the normal drawing.** -/
-theorem fine {K : Int} (hK : 1 ≤ K) (ha : 1000000 * (K * K) ≤ a) (hb : 1000000 * (K * K) ≤ b)
-    (hX : X.Glob (1000000 * (K * K))) (q : Fin (3 * b)) (h10 : 10 * (Su fun s => ic (X.ivR q s ∨ X.ivL q s)) ≤ 9 * a)
-    (hc : 2 * X.cr q ≤ 3 * ((a : Int) * a * b) + 18 * ((a : Int) * a)) : X.Fine K q := by
+theorem fine (hm : M ≤ 3 * a) (hm2 : 3 * a ≤ M + 2) {K : Int} (hK : 1 ≤ K) (ha : 2000000 * (K * K) ≤ a) (hb : 2000000 * (K * K) ≤ b)
+    (hX : X.Glob a b (2000000 * (K * K))) (q : Fin N) (h10 : 10 * (Su fun s => ic (X.ivR q s ∨ X.ivL q s)) ≤ 9 * a)
+    (hc : 2 * X.cr q ≤ 3 * ((a : Int) * a * b) + 40 * ((a : Int) * a)) : X.Fine a b K q := by
   have hKK : 1 ≤ K * K := by have := Int.mul_nonneg (show 0 ≤ K - 1 by omega) (show 0 ≤ K + 1 by omega); grind
   by_cases h : ∃ s, X.ivL q s
   · obtain ⟨s, hs⟩ := h
     apply X.fine_refl
-    refine X.refl.fine_R hK ha hb (Glob.refl X hX q (by omega)) q (fun t ht => ?_) ?_ (by rw [X.refl_cr]; exact hc)
+    refine X.refl.fine_R hm hm2 hK ha hb (Glob.refl X hX q (by omega)) q (fun t ht => ?_) ?_ (by rw [X.refl_cr]; exact hc)
     · have ht := (X.refl_ivL q t).1 ht
       unfold ivL at hs; unfold ivR at ht
       have := X.oQQ s t (by omega); omega
     · rw [Su_ext fun s => ic_congr (show X.refl.ivR q s ∨ X.refl.ivL q s ↔ X.ivR q s ∨ X.ivL q s by rw [X.refl_ivR, X.refl_ivL]; exact Or.comm)]; exact h10
-  · exact X.fine_R hK ha hb hX q (fun s hs => h ⟨s, hs⟩) h10 hc
+  · exact X.fine_R hm hm2 hK ha hb hX q (fun s hs => h ⟨s, hs⟩) h10 hc
+
 end Line
 end BookCrossing.Stable.Star

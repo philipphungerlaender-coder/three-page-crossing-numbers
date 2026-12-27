@@ -1,4 +1,4 @@
-"""Least value of formula (4) of the paper for m = 3a + 1 over all x_0, ..., x_4 with sum n, for n = 1 (mod 3) also with m and n exchanged, minus U(m, n).
+"""Least number of crossings of the drawings with the types s_0, ..., s_4 in Section 3 of the paper for m = 3a + 1 over all x_0, ..., x_4 with sum n, for n = 1 (mod 3) also with m and n exchanged, minus U(m, n).
 Call: python3 five.py m,n m,n ..."""
 import sys
 

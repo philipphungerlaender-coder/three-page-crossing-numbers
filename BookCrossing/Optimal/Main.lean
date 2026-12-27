@@ -30,11 +30,11 @@ theorem exists_bound : ∀ (n : Nat) (f : Fin n → Nat), ∃ B, ∀ i, f i < B
     · have := h j; omega
 
 section
-variable {L a b : Nat} {D : BookDrawing (3 * a) (3 * b) 3} {sb : Fin (3 * b) → Nat} {sa : Fin (3 * a) → Nat} (h : NearGlobal L a b D sb sa)
+variable {m n L a b : Nat} {D : BookDrawing m n 3} {sb : Fin n → Nat} {sa : Fin m → Nat} (h : Regular L a b D sb sa)
   {Λ : Nat} (hA : ∀ s, D.a s < Λ) (hB : ∀ v, D.b v < Λ)
 
 /-- the drawing seen from the second part -/
-def lineB : Line (3 * a) (3 * b) where
+def lineB : Line m n where
   P := D.b
   Q := D.a
   σ := sb
@@ -55,7 +55,7 @@ def lineB : Line (3 * a) (3 * b) where
   hP := hB
   hQ := hA
 /-- the drawing seen from the first part -/
-def lineA : Line (3 * b) (3 * a) where
+def lineA : Line n m where
   P := D.a
   Q := D.b
   σ := sa
@@ -76,7 +76,7 @@ def lineA : Line (3 * b) (3 * a) where
   hP := hA
   hQ := hB
 
-theorem cr_lineB (q : Fin (3 * b)) : (lineB h hA hB).cr q ≤ cv D q := by
+theorem cr_lineB (q : Fin n) : (lineB h hA hB).cr q ≤ cv D q := by
   have e : cv D q = Su fun s => Su fun t => Su fun w => Flag.kr D s t q w := by
     unfold cv KK
     rw [Su_comm]
@@ -91,7 +91,7 @@ theorem cr_lineB (q : Fin (3 * b)) : (lineB h hA hB).cr q ≤ cv D q := by
     rw [ite_eq_left ⟨h3, (Flag.alternate_other _ _ _ _).1 h4⟩]
     exact Int.le_refl 1
   · rw [h2]; exact kr_nonneg D s t q w
-theorem cr_lineA (q : Fin (3 * a)) : (lineA h hA hB).cr q ≤ cv (Flag.other D) q := by
+theorem cr_lineA (q : Fin m) : (lineA h hA hB).cr q ≤ cv (Flag.other D) q := by
   have e : cv (Flag.other D) q = Su fun s => Su fun t => Su fun w => Flag.kr (Flag.other D) s t q w := by
     unfold cv KK
     rw [Su_comm]
@@ -108,18 +108,18 @@ theorem cr_lineA (q : Fin (3 * a)) : (lineA h hA hB).cr q ≤ cv (Flag.other D) 
   · rw [h2]; exact kr_nonneg (Flag.other D) s t q w
 
 include h in
-theorem off_eq (v : Fin (3 * b)) (s : Fin (3 * a)) : off D sb sa v s ≠ 0 ↔ (D.page s v).val ≠ (sb v + sa s - 1) / 2 % 3 := by
+theorem off_eq (v : Fin n) (s : Fin m) : off D sb sa v s ≠ 0 ↔ (D.page s v).val ≠ (sb v + sa s - 1) / 2 % 3 := by
   have h1 := h.rb v; have h2 := h.ra s; have h3 := (D.page s v).isLt
   unfold off gb ga
   rcases h1 with h1 | h1 | h1 | h1 <;> rcases h2 with h2 | h2 | h2 <;> rw [h1, h2] <;> omega
-theorem offB (v : Fin (3 * b)) (s : Fin (3 * a)) : (lineB h hA hB).off v s ↔ off D sb sa v s ≠ 0 := (off_eq h v s).symm
-theorem offA (s : Fin (3 * a)) (v : Fin (3 * b)) : (lineA h hA hB).off s v ↔ off D sb sa v s ≠ 0 := by
+theorem offB (v : Fin n) (s : Fin m) : (lineB h hA hB).off v s ↔ off D sb sa v s ≠ 0 := (off_eq h v s).symm
+theorem offA (s : Fin m) (v : Fin n) : (lineA h hA hB).off s v ↔ off D sb sa v s ≠ 0 := by
   rw [off_eq h v s]
   show (D.page s v).val ≠ (sa s + sb v - 1) / 2 % 3 ↔ _
   rw [Nat.add_comm (sa s) (sb v)]
-theorem invB (v : Fin (3 * b)) (s : Fin (3 * a)) : ((lineB h hA hB).ivR v s ∨ (lineB h hA hB).ivL v s) ↔ inv D sb sa v s := Iff.rfl
-theorem invA (s : Fin (3 * a)) (v : Fin (3 * b)) : ((lineA h hA hB).ivR s v ∨ (lineA h hA hB).ivL s v) ↔ inv D sb sa v s := Or.comm
-theorem globB : (lineB h hA hB).Glob (L : Int) := by
+theorem invB (v : Fin n) (s : Fin m) : ((lineB h hA hB).ivR v s ∨ (lineB h hA hB).ivL v s) ↔ inv D sb sa v s := Iff.rfl
+theorem invA (s : Fin m) (v : Fin n) : ((lineA h hA hB).ivR s v ∨ (lineA h hA hB).ivL s v) ↔ inv D sb sa v s := Or.comm
+theorem globB : (lineB h hA hB).Glob a b (L : Int) := by
   refine ⟨fun i hi => ?_, fun j hj => ?_, ?_, ?_⟩
   · have e : (lineB h hA hB).gM i = ((count fun s => ga sa s = i : Nat) : Int) := by
       rw [count_eq]
@@ -131,7 +131,7 @@ theorem globB : (lineB h hA hB).Glob (L : Int) := by
     rw [e]; have := h.sizeb j hj; exact_mod_cast this
   · rw [Su_ext fun w => Su_ext fun t => ic_congr (offB h hA hB w t), ← count_sum]; exact_mod_cast h.total
   · rw [Su_ext fun w => Su_ext fun t => ic_congr (invB h hA hB w t), ← count_sum]; exact_mod_cast h.invtotal
-theorem globA : (lineA h hA hB).Glob (L : Int) := by
+theorem globA : (lineA h hA hB).Glob b a (L : Int) := by
   refine ⟨fun i hi => ?_, fun j hj => ?_, ?_, ?_⟩
   · have e : (lineA h hA hB).gM i = ((count fun v => gb sb v = i : Nat) : Int) := by rw [count_eq]; rfl
     rw [e]; have := h.sizeb i hi; exact_mod_cast this
@@ -145,33 +145,45 @@ theorem globA : (lineA h hA hB).Glob (L : Int) := by
   · rw [Su_ext fun w => Su_ext fun t => ic_congr (invA h hA hB w t), Su_comm, ← count_sum, Int.mul_comm (b : Int) a]; exact_mod_cast h.invtotal
 end
 
-theorem four_crossings {a b : Nat} {D : BookDrawing (3 * a) (3 * b) 3} (hD : ∀ D' : BookDrawing (3 * a) (3 * b) 3, crossings D ≤ crossings D') :
+theorem four_crossings {m n a b : Nat} (hm : m ≤ 3 * a) (hn : n ≤ 3 * b) {D : BookDrawing m n 3} (hD : ∀ D' : BookDrawing m n 3, crossings D ≤ crossings D') :
     4 * (crossings D : Int) ≤ 9 * ((a : Int) * a * (b * b)) := by
-  have h1 := Nat.le_trans (hD (Flag.drawing (3 * a) (3 * b))) (Flag.drawing_crossings (3 * a) (3 * b))
-  have h2 : ∀ k : Nat, 2 * ((3 * k - 1) * (3 * k - 2) / 6) ≤ 3 * (k * k) := by
-    intro k
-    have e : (3 * k - 1) * (3 * k - 2) ≤ 3 * k * (3 * k) := Nat.mul_le_mul (by omega) (by omega)
+  have h1 := Nat.le_trans (hD (Flag.drawing m n)) (Flag.drawing_crossings m n)
+  have h2 : ∀ k l : Nat, l ≤ 3 * k → 2 * ((l - 1) * (l - 2) / 6) ≤ 3 * (k * k) := by
+    intro k l hl
+    have e : (l - 1) * (l - 2) ≤ 3 * k * (3 * k) := Nat.mul_le_mul (by omega) (by omega)
     have e2 : 3 * k * (3 * k) = 9 * (k * k) := by grind
     rw [e2] at e
     omega
-  have h3 := Nat.mul_le_mul (h2 a) (h2 b)
-  have e1 : 2 * ((3 * a - 1) * (3 * a - 2) / 6) * (2 * ((3 * b - 1) * (3 * b - 2) / 6)) = 4 * ((3 * a - 1) * (3 * a - 2) / 6 * ((3 * b - 1) * (3 * b - 2) / 6)) := by grind
+  have h3 := Nat.mul_le_mul (h2 a m hm) (h2 b n hn)
+  have e1 : 2 * ((m - 1) * (m - 2) / 6) * (2 * ((n - 1) * (n - 2) / 6)) = 4 * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) := by grind
   have e2 : 3 * (a * a) * (3 * (b * b)) = 9 * (a * a * (b * b)) := by grind
   rw [e1, e2] at h3
   have h4 : 4 * crossings D ≤ 9 * (a * a * (b * b)) := by omega
   exact_mod_cast h4
 /-- the bound for the crossings on the edges at one vertex -/
-theorem cost_bound {a b c x : Int} (hb : 0 < b) (h1 : 4 * c ≤ 9 * (a * a * (b * b))) (h2 : 3 * b * x ≤ 2 * c + 3 * b * (3 * a * (3 * a))) :
-    2 * x ≤ 3 * (a * a * b) + 18 * (a * a) := cancel (c := 3 * b) (by omega) (by grind)
+theorem cost_bound {a b c x m n : Int} (hb : 1 ≤ b) (m0 : 0 ≤ m) (hm : m ≤ 3 * a) (hn : 3 * b ≤ n + 2) (hn2 : n ≤ 3 * b) (h1 : 4 * c ≤ 9 * (a * a * (b * b))) (h2 : n * x ≤ 2 * c + n * (m * m)) :
+    2 * x ≤ 3 * (a * a * b) + 40 * (a * a) := by
+  have a0 : 0 ≤ a := by omega
+  have n0 : 1 ≤ n := by omega
+  have aa := Int.mul_nonneg a0 a0
+  have g1 : m * m ≤ 9 * (a * a) := by have := Int.mul_le_mul hm hm m0 (by omega); grind
+  have g2 := Int.mul_le_mul_of_nonneg_left g1 (by omega : 0 ≤ n)
+  refine Classical.byContradiction fun hx => ?_
+  have g3 : 3 * (a * a * b) + 22 * (a * a) + 1 ≤ 2 * x - 18 * (a * a) := by omega
+  have g4 := Int.mul_le_mul_of_nonneg_left g3 (by omega : 0 ≤ n)
+  have aab := Int.mul_nonneg aa (by omega : 0 ≤ b)
+  have g5 := Int.mul_nonneg (by omega : 0 ≤ n - (3 * b - 2)) (by omega : 0 ≤ 3 * (a * a * b) + 22 * (a * a) + 1)
+  have g6 := Int.mul_nonneg aa (by omega : 0 ≤ b - 1)
+  grind
 
 end BookCrossing.Stable.Star
 
 namespace BookCrossing.Stable
 open BookCrossing Star
-/-- **Step 4, second part.** If an optimal drawing is close to the normal drawing on the whole, then it is close to it at every vertex. -/
-theorem near_of_optimal (L : Nat) : ∃ L' N : Nat, ∀ a b : Nat, N ≤ a → N ≤ b → ∀ (D : BookDrawing (3 * a) (3 * b) 3) (sb : Fin (3 * b) → Nat) (sa : Fin (3 * a) → Nat),
-    (∀ D' : BookDrawing (3 * a) (3 * b) 3, crossings D ≤ crossings D') → NearGlobal L' a b D sb sa → Near L a b D sb sa := by
-  refine ⟨1000000 * ((L + 1) * (L + 1)), 1000000 * ((L + 1) * (L + 1)), fun a b ha hb D sb sa hD h => ?_⟩
+/-- **The structure at every vertex.** If an optimal drawing is close to the normal drawing on the whole, then it is close to it at every vertex. -/
+theorem close_of_optimal (L : Nat) : ∃ L' N : Nat, ∀ m n a b : Nat, N ≤ a → N ≤ b → m ≤ 3 * a → 3 * a ≤ m + 2 → n ≤ 3 * b → 3 * b ≤ n + 2 → ∀ (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat),
+    (∀ D' : BookDrawing m n 3, crossings D ≤ crossings D') → Regular L' a b D sb sa → Close L a b D sb sa := by
+  refine ⟨2000000 * ((L + 1) * (L + 1)), 2000000 * ((L + 1) * (L + 1)), fun m n a b ha hb hm hm2 hn hn2 D sb sa hD h => ?_⟩
   obtain ⟨B1, hB1⟩ := exists_bound _ D.a
   obtain ⟨B2, hB2⟩ := exists_bound _ D.b
   have hA : ∀ s, D.a s < B1 + B2 := fun s => by have := hB1 s; omega
@@ -181,34 +193,34 @@ theorem near_of_optimal (L : Nat) : ∃ L' N : Nat, ∀ a b : Nat, N ≤ a → N
   have a0 : 0 < a := by omega
   have b0 : 0 < b := by omega
   have hK : (1 : Int) ≤ ((L + 1 : Nat) : Int) := by omega
-  have cT : ((1000000 * ((L + 1) * (L + 1)) : Nat) : Int) = 1000000 * (((L + 1 : Nat) : Int) * ((L + 1 : Nat) : Int)) := by simp only [Int.natCast_mul]; rfl
-  have ha' : 1000000 * (((L + 1 : Nat) : Int) * ((L + 1 : Nat) : Int)) ≤ (a : Int) := by rw [← cT]; exact_mod_cast ha
-  have hb' : 1000000 * (((L + 1 : Nat) : Int) * ((L + 1 : Nat) : Int)) ≤ (b : Int) := by rw [← cT]; exact_mod_cast hb
-  have hc := four_crossings hD
-  have hD2 : ∀ D' : BookDrawing (3 * b) (3 * a) 3, crossings (Flag.other D) ≤ crossings D' := fun D' => by
+  have cT : ((2000000 * ((L + 1) * (L + 1)) : Nat) : Int) = 2000000 * (((L + 1 : Nat) : Int) * ((L + 1 : Nat) : Int)) := by simp only [Int.natCast_mul]; rfl
+  have ha' : 2000000 * (((L + 1 : Nat) : Int) * ((L + 1 : Nat) : Int)) ≤ (a : Int) := by rw [← cT]; exact_mod_cast ha
+  have hb' : 2000000 * (((L + 1 : Nat) : Int) * ((L + 1 : Nat) : Int)) ≤ (b : Int) := by rw [← cT]; exact_mod_cast hb
+  have hc := four_crossings hm hn hD
+  have hD2 : ∀ D' : BookDrawing n m 3, crossings (Flag.other D) ≤ crossings D' := fun D' => by
     rw [Flag.crossings_other, ← Flag.crossings_other D']; exact hD _
-  have fB : ∀ v, (lineB h hA hB).Fine ((L + 1 : Nat) : Int) v := fun v => by
-    refine (lineB h hA hB).fine hK ha' hb' (by rw [← cT]; exact globB h hA hB) v ?_ ?_
+  have fB : ∀ v, (lineB h hA hB).Fine a b ((L + 1 : Nat) : Int) v := fun v => by
+    refine (lineB h hA hB).fine hm hm2 hK ha' hb' (by rw [← cT]; exact globB h hA hB) v ?_ ?_
     · rw [Su_ext fun s => ic_congr (invB h hA hB v s), ← count_eq]; exact_mod_cast h.invb v
     · have h1 := cv_bound D hD v
       have h2 := cr_lineB h hA hB v
-      have h3 := cost_bound (a := a) (b := b) (c := crossings D) (x := cv D v) (by omega) hc (by push_cast at h1; exact h1)
+      have h3 := cost_bound (a := a) (b := b) (c := crossings D) (x := cv D v) (m := m) (n := n) (by omega) (by omega) (by omega) (by omega) (by omega) hc h1
       omega
-  have fA : ∀ s, (lineA h hA hB).Fine ((L + 1 : Nat) : Int) s := fun s => by
-    refine (lineA h hA hB).fine hK hb' ha' (by rw [← cT]; exact globA h hA hB) s ?_ ?_
+  have fA : ∀ s, (lineA h hA hB).Fine b a ((L + 1 : Nat) : Int) s := fun s => by
+    refine (lineA h hA hB).fine hn hn2 hK hb' ha' (by rw [← cT]; exact globA h hA hB) s ?_ ?_
     · rw [Su_ext fun v => ic_congr (invA h hA hB s v), ← count_eq]; exact_mod_cast h.inva s
     · have h1 := cv_bound (Flag.other D) hD2 s
       have h2 := cr_lineA h hA hB s
       rw [Flag.crossings_other] at h1
-      have h3 := cost_bound (a := b) (b := a) (c := crossings D) (x := cv (Flag.other D) s) (by omega) (by rw [Int.mul_comm ((b : Int) * b)]; exact hc) (by push_cast at h1; exact h1)
+      have h3 := cost_bound (a := b) (b := a) (c := crossings D) (x := cv (Flag.other D) s) (m := n) (n := m) (by omega) (by omega) (by omega) (by omega) (by omega) (by rw [Int.mul_comm ((b : Int) * b)]; exact hc) h1
       omega
   -- from `L + 1` to `L`
   have down : ∀ (c x : Nat), ((L + 1 : Nat) : Int) * (c : Int) ≤ (x : Int) → L * c ≤ x := fun c x hx => by
     have h1 : (L + 1) * c ≤ x := by exact_mod_cast hx
     exact Nat.le_trans (Nat.mul_le_mul_right c (by omega)) h1
-  have scale : ∀ c x : Nat, 1000000 * ((L + 1) * (L + 1)) * c ≤ 1000000 * ((L + 1) * (L + 1)) * x + x ∧ 1000000 * ((L + 1) * (L + 1)) * x ≤ 1000000 * ((L + 1) * (L + 1)) * c + x →
+  have scale : ∀ c x : Nat, 2000000 * ((L + 1) * (L + 1)) * c ≤ 2000000 * ((L + 1) * (L + 1)) * x + x ∧ 2000000 * ((L + 1) * (L + 1)) * x ≤ 2000000 * ((L + 1) * (L + 1)) * c + x →
       L * c ≤ L * x + x ∧ L * x ≤ L * c + x := fun c x hx => by
-    generalize hT : 1000000 * ((L + 1) * (L + 1)) = T at hx
+    generalize hT : 2000000 * ((L + 1) * (L + 1)) = T at hx
     have hT2 : L ≤ T := by omega
     rcases Nat.le_total c x with h1 | h1
     · obtain ⟨d, rfl⟩ := Nat.le.dest h1

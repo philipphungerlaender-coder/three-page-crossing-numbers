@@ -41,14 +41,6 @@ theorem single_le (F : Fin n → Nat) (i : Fin n) : F i ≤ sumFin n F := by
       · exact Nat.le_add_right _ _
       · exact Nat.le_trans (ih hi) (Nat.le_add_left _ _)
   exact h _ (List.mem_finRange i)
-/-- an index where `F` is at most its mean value -/
-theorem exists_le_mean (F : Fin n → Nat) (hn : 0 < n) : ∃ i, n * F i ≤ sumFin n F := by
-  refine Classical.byContradiction fun h => ?_
-  have h1 : ∀ i, sumFin n F + 1 ≤ n * F i := fun i => Nat.lt_of_not_le fun k => h ⟨i, k⟩
-  have h2 := sum_le h1
-  rw [sum_const, sum_mul] at h2
-  have h3 := Nat.le_of_mul_le_mul_left h2 hn
-  omega
 end
 
 /-! ## Numbers of indices -/
@@ -81,10 +73,6 @@ theorem cn_or (p q : Fin n → Prop) : cn (fun i => p i ∨ q i) ≤ cn p + cn q
   have h2 : cn (fun i => (p i ∨ q i) ∧ p i) ≤ cn p := cn_mono fun i h => h.2
   have h3 : cn (fun i => (p i ∨ q i) ∧ ¬ p i) ≤ cn q := cn_mono fun i h => h.1.resolve_left h.2
   omega
-theorem cn_pos {i : Fin n} (h : p i) : 0 < cn p := by
-  unfold cn
-  refine Nat.lt_of_lt_of_le ?_ (single_le _ i)
-  simp [h]
 theorem cn_exists (h : 0 < cn p) : ∃ i, p i := by
   refine Classical.byContradiction fun k => ?_
   have : cn p ≤ cn (fun _ : Fin n => ¬ True) := cn_mono fun i hi => absurd ⟨i, hi⟩ k
@@ -153,21 +141,5 @@ theorem cn_eq (i : Fin n) : cn (fun j => j = i) = 1 := by
   congr 2
   funext j
   by_cases h : j = i <;> simp [h]
-/-- a part with exactly `k` elements -/
-theorem exists_part (k : Nat) (h : k ≤ cn p) : ∃ q : Fin n → Prop, (∀ i, q i → p i) ∧ cn q = k := by
-  have key : ∀ d (p : Fin n → Prop), cn p = k + d → ∃ q : Fin n → Prop, (∀ i, q i → p i) ∧ cn q = k := by
-    intro d
-    induction d with
-    | zero => exact fun p hp => ⟨p, fun _ h => h, hp⟩
-    | succ d ih =>
-      intro p hp
-      obtain ⟨i, hi⟩ := cn_exists (p := p) (by omega)
-      have h1 := cn_split p fun j => j = i
-      have h2 : cn (fun j => p j ∧ j = i) = 1 := by
-        rw [← cn_eq i]
-        exact cn_congr fun j => ⟨fun h => h.2, fun h => ⟨h ▸ hi, h⟩⟩
-      obtain ⟨q, hq, hk⟩ := ih (fun j => p j ∧ ¬ j = i) (by omega)
-      exact ⟨q, fun j hj => (hq j hj).1, hk⟩
-  exact key (cn p - k) p (by omega)
 end
 end BookCrossing.Struct

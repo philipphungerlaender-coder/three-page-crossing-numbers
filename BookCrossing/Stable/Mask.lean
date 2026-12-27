@@ -34,14 +34,6 @@ theorem dlt_local (d r : Nat) {f f' : Nat → Nat} (h : ∀ i, i < d → f i = f
 def ix3 : Nat → (Nat → Nat) → Nat
   | 0, _ => 0
   | d + 1, f => ix3 d f + f d * 3 ^ d
-theorem ix3_lt : ∀ (d : Nat) (f : Nat → Nat), (∀ i, i < d → f i < 3) → ix3 d f < 3 ^ d
-  | 0, _, _ => Nat.zero_lt_one
-  | d + 1, f, h => by
-    have h1 := ix3_lt d f fun i hi => h i (by omega)
-    have h2 := h d (by omega)
-    simp only [ix3, Nat.pow_succ]
-    have : f d * 3 ^ d ≤ 2 * 3 ^ d := Nat.mul_le_mul_right _ (by omega)
-    omega
 theorem dlt_zero : ∀ (d r : Nat) (f : Nat → Nat), (∀ i, i < d → f i < 3) → r < 3 ^ d → ix3 d f ≠ r → dlt d r f = 0
   | 0, r, f, _, hr, h => by exact absurd (by simp only [ix3]; omega) h
   | d + 1, r, f, hf, hr, h => by

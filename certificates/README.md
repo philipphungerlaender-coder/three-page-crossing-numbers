@@ -1,6 +1,6 @@
 # Certificates of the formal proof
 
-These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data.lean`, `K9/Data.lean`, `K9/Exact/`, `Flag/Data.lean` and `Stable/SmallData.lean`, and the lists in `K6/Exact/`, `K5/Core.lean`, `K7/Core.lean` and `Stable/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 9, Clarabel are needed.
+These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data.lean`, `K9/Data.lean`, `K9/Opt.lean`, `K9/Short.lean`, `K9/Vectors.lean`, `K9/Exact/`, `Flag/Data.lean`, `Stable/SmallData.lean` and `OnePage/Data4.lean` to `Data8.lean`, and the lists in `K6/Exact/`, `K5/Core.lean`, `K7/Core.lean` and `Stable/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 9, Clarabel are needed.
 
 A new run gives slightly different functions, and the parameters below are typical values. The rounding steps are deterministic.
 
@@ -29,29 +29,15 @@ The files `u64.json`, `un64.json` (u on 21 further types with sharp inequalities
 
 ## m = 9 (directory `m9`)
 
-The programs work for every m divisible by 3 and use functions that are given relative to the gap of a vertex. Two small C++ libraries are needed:
+The programs for the certificate and for multisets with one or two types outside of the short list F₀ are in `m9/suche`, the ones for the short list F₀ in `m9/kurz`.
 
-    g++ -O3 -march=native -fopenmp -shared -fPIC sep.cpp -o sep.so
-    g++ -O3 -march=native -shared -fPIC hess.cpp -o hess.so
+The certificate consists of functions on the one-page types, two terms for the clusters and two inequalities for the diagonal. `suche/sqpw.py` finds it numerically: it keeps a matrix of low rank and solves a sequence of quadratic programs, in which the violated pairs of types are added step by step. `suche/runde9.py` rounds the functions and checks all pairs exactly. `suche/nahform.py` finds the vectors for multisets with one or two types outside of F₀, and `suche/lean_daten.py` writes `K9/Data.lean`, `K9/Opt.lean`, `K9/Short.lean` and `K9/Vectors.lean`. The calls are listed in [`m9/suche/README.md`](m9/suche/README.md). The two numerical solutions are included. With them the last three programs reproduce the four Lean files exactly in a few seconds.
 
-`rel.py` contains the types, the costs, the symmetries and the spaces of functions, `ipm.py` the interior point method. The bounds are attained, so the values of the sum of squares at many pairs of types are fixed. They are determined first (`exakt.py`, `exakt_ad.py`, `gram9.py`, `gram_vor.py`), then rounded exactly (`exq.py`), and only the rest is rounded with some slack. The steps are
+`kurz/kurz.py` reads F₀ and the 65 classes of its types from `K9/Vectors.lean`, computes the least costs between the classes and writes the files in `K9/Exact` except `Facts1.lean`: the three quadratic forms (with Clarabel) and the parts of the search. It reproduces these files exactly:
 
-- `bordad.py`: numerical solution with the linear terms and the inequality for the diagonal. Pairs of types and functions are added step by step, and the constant error is minimized. This takes a few hours for m = 9.
-- `qx.py`: exact part
-- `restb.py`: rest, with some slack
-- `rundeb.py`: rounding, exact check of all pairs, lists of the types close to the optimal types I and II
-- `lean_exakt.py`: Lean file `K9/Data.lean`
-- `kurz/kurz.py`: the shorter lists, the three small quadratic forms and the parts of the search for each of the two lists, Lean files in `K9/Exact` (about two minutes)
-
-For m = 9 the final steps were (`a.npz` is a solution from `bordad.py`, `gram9.txt` contains the values of the sum of squares at the pairs of optimal types):
-
-    GRAM="$(cat gram9.txt)" S2=0.0166 python3 qx.py a.npz q.npz 240
-    AL=3 E0=3/2 O0=1/2 N1=1 S1=0.0002 DELTA=0.0008 DD=0.004 python3 restb.py q.npz a.npz r.npz 40 6000 6
-    AL=3 E0=3/2 O0=1/2 N1=1 S1=1/5000 python3 rundeb.py q.npz r.npz z.pkl 3600 0.0166
-    python3 lean_exakt.py z.pkl Data.lean K9 C9
     cd kurz && g++ -O2 -o gewicht gewicht.cpp && python3 kurz.py ../../../BookCrossing/K9
 
-The other calls and parameters are described at the top of each file. `pruefe_exakt.py` is independent of these programs. It reads `BookCrossing/K9/Data.lean`, recomputes the numbers of crossings from the positions of the vertices and tests all inequalities in exact integers (less than a minute, only NumPy). It also recomputes the number 1443 in the theorem. `pruefe_kurz.py` does the same for the two short lists and the files in `K9/Exact`, and repeats the search with another method (a few seconds).
+`m9/pruefe_k9.py` is independent of these programs. It reads the Lean files, recomputes the numbers of crossings from the positions of the vertices and tests all statements of the proof in exact integers: the clusters, the inequality for all pairs of types, the two inequalities for the diagonal, the crossings of every type with the good triples, the short list with its quadratic forms and the search, the vectors for the types outside of F₀, and finally the bounds for all n ≥ 15 (about half a minute, only NumPy).
 
 ## m = 7 (directory `m7`)
 
@@ -106,12 +92,20 @@ The programs for the certificate are in `m8/suche`, the ones for the short list 
 
 The better drawings for these m do not need a certificate. `pruefe_familie.py` counts their crossings from the definition for m ≤ 19 and n ≤ 30, checks the weights for n → ∞, and counts the crossings of the drawings for m = 8 and n ≤ 30.
 
+`feste_m.py` (a few seconds) belongs to the open questions in the paper, not to a theorem. For fixed m = 3a + 1 and n → ∞ it extends the six types for m = 7 to 2a + 2 types, solves the linear equations for their weights in exact fractions and tests a necessary condition for optimality for all types.
+
 ## All m and n (directory `mn`)
 
-The programs are in `mn/programme`. The steps are described in [`mn/README.md`](mn/README.md).
+The programs are in `mn/programs`. The steps are described in [`mn/README.md`](mn/README.md).
 
 `mn/pruefe_mn.py` is independent of these programs. It reads `BookCrossing/Flag/Data.lean`, recomputes all cases of the inequality from the definitions in exact integers and prints the resulting bound (less than half a minute, only NumPy).
 
+## Four to eight pages (directory `one_page`)
+
+The programs that were used to find `BookCrossing/OnePage/Data4.lean` to `Data8.lean` and the steps are described in [`one_page/README.md`](one_page/README.md).
+
+`one_page/pruefe_eine_seite.py` is independent of these programs. It reads the five files, recomputes the crossings from the positions of the vertices and tests all 655 360 cases for each number of pages in exact integers (about 15 seconds, only NumPy).
+
 ## Large m and n (directory `stable`)
 
-The independent checks (`pruefe_stable.py`, `pruefe_lokal.py`, `pruefe_lokal_frei.py`, `pruefe_identitaet.py`, `pruefe_stern.py`, `pruefe_kante.py`, `pruefe_zeichnungen_rest1.py`, `pruefe_rest.py`) and the programs that write the data in `BookCrossing/Stable` are described in [`stable/README.md`](stable/README.md).
+The independent checks (`pruefe_stable.py`, `pruefe_zaehlformel.py`, `pruefe_lokal.py`, `pruefe_identitaet.py`, `pruefe_stern.py`, `pruefe_kante.py`, `pruefe_klassen.py`, `pruefe_rest.py`) and the programs that write the data in `BookCrossing/Stable` are described in [`stable/README.md`](stable/README.md).

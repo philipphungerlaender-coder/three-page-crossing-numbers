@@ -1,6 +1,6 @@
-"""Writes BookCrossing/Stable/Data.lean (the 3032 patterns with equality and the witnesses), Zero0.lean to Zero4.lean and LocalCheck0.lean, LocalCheck1.lean.
+"""Writes Stable/Data.lean (the 3032 patterns with equality and the witnesses), Stable/Zero0.lean to Stable/Zero4.lean and Quad/LocalCheck0.lean, Quad/LocalCheck1.lean.
 
-Call: python3 stable_data.py [directory BookCrossing] [target directory]
+Call: python3 stable_data.py [directory BookCrossing] [target directory with the subdirectories Stable and Quad]
 The patterns are computed from BookCrossing/Flag/Data.lean. A witness describes how the doubling of one vertex leads to a pattern that is already done:
 kind = 0: the vertices of the first part are named by the permutation s, and s[1], s[2] are the vertex and its copy; kind = 1: the same for the second part with t[2], t[3].
 In the larger drawing one vertex is left out, r is the rotation, k2 the cyclic order of the new pattern, s2 and t2 its names, and pq the new names of the pages."""
@@ -65,22 +65,22 @@ if __name__ == "__main__":
     D[3], D[4] = {z: 0 for z in rest if muster.typ(*z) not in normal}, {z: 0 for z in rest if muster.typ(*z) in normal}
     print("patterns:", len(gleich), {s: len(D[s]) for s in D})
     text = {1: "patterns that become strict after one step, with their witnesses", 2: "patterns that become a pattern in `D1` or a strict one after one step, with their witnesses", 3: "other patterns that are not normal", 4: "normal patterns"}
-    o = ["/-! The patterns of drawings of `K_{3,4}` for which the certificate holds with equality.\n`Di` contains for the cyclic order `k` and the pages `pr` of the edges `8, …, 11` the numbers `r + 6561 c`, where `r` gives the pages of the edges `0, …, 7` and `c` is a witness. -/", "namespace BookCrossing.Stable\nset_option maxRecDepth 16384\n"]
+    o = ["/-!\nThe patterns of drawings of `K_{3,4}` for which the certificate holds with equality.\n`Di` contains for the cyclic order `k` and the pages `pr` of the edges `8, …, 11` the numbers `r + 6561 c`, where `r` gives the pages of the edges `0, …, 7` and `c` is a witness.\n-/", "namespace BookCrossing.Stable\nset_option maxRecDepth 16384\n"]
     for s in (1, 2, 3, 4):
         for k in range(5):
             zeilen = [[i % 6561 + 6561 * c for (l, i), c in sorted(D[s].items()) if l == k and i // 6561 == pr] for pr in range(81)]
             o.append(f"def D{s}_{k} : List (List Nat) := [\n  " + ",\n  ".join("[" + ", ".join(map(str, z)) + "]" for z in zeilen) + "]")
         o.append(f"/-- {text[s]} -/\ndef D{s} : List (List (List Nat)) := [" + ", ".join(f"D{s}_{k}" for k in range(5)) + "]\n")
     o.append("end BookCrossing.Stable\n")
-    open(os.path.join(ziel, "Data.lean"), "w").write("\n".join(o))
+    open(os.path.join(ziel, "Stable", "Data.lean"), "w").write("\n".join(o))
     # the kernel checks, split into small parts
     seiten = [(0, b, c, d) for b in range(3) for c in range(3) for d in range(3) if muster.normiert([0] * 9 + [b, c, d])]
     for k in range(5):
         o = ["import BookCrossing.Stable.Mask", f"/-! Kernel checks for the cyclic order number {k}: the inequality is strict except for the patterns in the lists. -/", "namespace BookCrossing.Stable", "open BookCrossing BookCrossing.Num BookCrossing.Flag",
              "-- one after the other, because every evaluation needs up to 2 GB of memory", "set_option Elab.async false", ""]
         o += [f"theorem z{k}_{b}{c}{d} : okP (ent (wa {k})) (ent (wb {k})) (env {a} {b} {c} {d}) (all4 {k} {a + 3 * b + 9 * c + 27 * d}) = true := by decide +kernel" for a, b, c, d in seiten]
-        open(os.path.join(ziel, f"Zero{k}.lean"), "w").write("\n".join(o + ["end BookCrossing.Stable", ""]))
+        open(os.path.join(ziel, "Stable", f"Zero{k}.lean"), "w").write("\n".join(o + ["end BookCrossing.Stable", ""]))
     for k in range(2):
-        o = ["import BookCrossing.Stable.Local", "/-! Kernel checks for the local inequality (all sections, orders and pages, 65124 cases in two files). -/", "namespace BookCrossing.Stable", "-- one after the other, because of the memory", "set_option Elab.async false"]
-        o += [f"theorem loc_{sv}{sw} : okAll {sv} {sw} = true := by decide +kernel" for sv in ((0, 2), (4, 6))[k] for sw in (0, 2, 4, 6)]
-        open(os.path.join(ziel, f"LocalCheck{k}.lean"), "w").write("\n".join(o + ["end BookCrossing.Stable", ""]))
+        o = ["import BookCrossing.Quad.Local", "/-! Kernel checks for the inequality for two vertices of each part (all sections, orders and pages, 65124 cases in two files). -/", "namespace BookCrossing.Stable", "-- one after the other, because of the memory", "set_option Elab.async false"]
+        o += [f"theorem locQ_{sv}{sw} : okQ {sv} {sw} = true := by decide +kernel" for sv in ((0, 2), (4, 6))[k] for sw in (0, 2, 4, 6)]
+        open(os.path.join(ziel, "Quad", f"LocalCheck{k}.lean"), "w").write("\n".join(o + ["end BookCrossing.Stable", ""]))

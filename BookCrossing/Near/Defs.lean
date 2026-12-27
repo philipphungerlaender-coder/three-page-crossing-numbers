@@ -1,6 +1,8 @@
 import BookCrossing.Defs
 /-!
-# Drawings that are close to the normal drawing
+# Drawings that are close to the construction
+
+In the construction by de Klerk, Pasechnik and Salazar, the vertices lie on the circle in six groups `B₀ A₀ B₁ A₁ B₂ A₂`, and the edges between `A_i` and `B_j` are on page `i + j` (mod 3).
 
 Sections on the line: `B₀` (right part), `A₀`, `B₁`, `A₁`, `B₂`, `A₂`, `B₀` (left part), with the numbers 0 to 6.
 So the line begins inside the group `B₀`. Vertices of neighbouring sections may be in the wrong order, all other pairs are in the right order.
@@ -32,8 +34,27 @@ instance (s t : Fin m) : Decidable (la D sa s t) := by unfold la; infer_instance
 instance (v : Fin n) (s : Fin m) : Decidable (inv D sb sa v s) := by unfold inv; infer_instance
 end
 
-/-- The drawing is close to the normal drawing: every deviation is at most the fraction `1 / L`. -/
-structure Near (L a b : Nat) (D : BookDrawing (3 * a) (3 * b) 3) (sb : Fin (3 * b) → Nat) (sa : Fin (3 * a) → Nat) : Prop where
+/-- The drawing is close to the normal drawing on the whole; single vertices may differ. -/
+structure Regular {m n : Nat} (L a b : Nat) (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) : Prop where
+  rb : ∀ v, sb v = 0 ∨ sb v = 2 ∨ sb v = 4 ∨ sb v = 6
+  ra : ∀ s, sa s = 1 ∨ sa s = 3 ∨ sa s = 5
+  -- sections that are not neighbours are in the right order
+  obb : ∀ v w, sb v + 2 ≤ sb w → D.b v < D.b w
+  oaa : ∀ s t, sa s + 2 ≤ sa t → D.a s < D.a t
+  oba : ∀ v s, sb v + 2 ≤ sa s → D.b v < D.a s
+  oab : ∀ v s, sa s + 2 ≤ sb v → D.a s < D.b v
+  -- the groups have almost the same size
+  sizea : ∀ i, i < 3 → L * count (fun s => ga sa s = i) ≤ L * a + a ∧ L * a ≤ L * count (fun s => ga sa s = i) + a
+  sizeb : ∀ j, j < 3 → L * count (fun v => gb sb v = j) ≤ L * b + b ∧ L * b ≤ L * count (fun v => gb sb v = j) + b
+  -- few wrong pages and few pairs in the wrong order altogether
+  total : L * sumFin n (fun v => count fun s => off D sb sa v s ≠ 0) ≤ a * b
+  invtotal : L * sumFin n (fun v => count fun s => inv D sb sa v s) ≤ a * b
+  -- every vertex: at most nine tenths of a group in the wrong order
+  invb : ∀ v, 10 * count (fun s => inv D sb sa v s) ≤ 9 * a
+  inva : ∀ s, 10 * count (fun v => inv D sb sa v s) ≤ 9 * b
+
+/-- The drawing is close to the normal drawing: every deviation is at most the fraction `1 / L`. Here `a` and `b` stand for a third of `m` and `n`, rounded up. -/
+structure Close {m n : Nat} (L a b : Nat) (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) : Prop where
   rb : ∀ v, sb v = 0 ∨ sb v = 2 ∨ sb v = 4 ∨ sb v = 6
   ra : ∀ s, sa s = 1 ∨ sa s = 3 ∨ sa s = 5
   -- sections that are not neighbours are in the right order
@@ -53,27 +74,8 @@ structure Near (L a b : Nat) (D : BookDrawing (3 * a) (3 * b) 3) (sb : Fin (3 * 
   righta : ∀ s, a ≤ 8 * count (fun t => la D sa s t) → L * count (fun v => gb sb v = (ga sa s + 1) % 3 ∧ off D sb sa v s ≠ 0) ≤ b
   lefta : ∀ s, a ≤ 8 * count (fun t => la D sa t s) → L * count (fun v => gb sb v = ga sa s ∧ off D sb sa v s ≠ 0) ≤ b
   -- few wrong pages altogether
-  total : L * sumFin (3 * b) (fun v => count fun s => off D sb sa v s ≠ 0) ≤ a * b
+  total : L * sumFin n (fun v => count fun s => off D sb sa v s ≠ 0) ≤ a * b
   -- every vertex: few pairs in the wrong order
   invb : ∀ v, L * count (fun s => inv D sb sa v s) ≤ a
   inva : ∀ s, L * count (fun v => inv D sb sa v s) ≤ b
-
-/-- The drawing is close to the normal drawing on the whole; single vertices may differ. -/
-structure NearGlobal (L a b : Nat) (D : BookDrawing (3 * a) (3 * b) 3) (sb : Fin (3 * b) → Nat) (sa : Fin (3 * a) → Nat) : Prop where
-  rb : ∀ v, sb v = 0 ∨ sb v = 2 ∨ sb v = 4 ∨ sb v = 6
-  ra : ∀ s, sa s = 1 ∨ sa s = 3 ∨ sa s = 5
-  -- sections that are not neighbours are in the right order
-  obb : ∀ v w, sb v + 2 ≤ sb w → D.b v < D.b w
-  oaa : ∀ s t, sa s + 2 ≤ sa t → D.a s < D.a t
-  oba : ∀ v s, sb v + 2 ≤ sa s → D.b v < D.a s
-  oab : ∀ v s, sa s + 2 ≤ sb v → D.a s < D.b v
-  -- the groups have almost the same size
-  sizea : ∀ i, i < 3 → L * count (fun s => ga sa s = i) ≤ L * a + a ∧ L * a ≤ L * count (fun s => ga sa s = i) + a
-  sizeb : ∀ j, j < 3 → L * count (fun v => gb sb v = j) ≤ L * b + b ∧ L * b ≤ L * count (fun v => gb sb v = j) + b
-  -- few wrong pages and few pairs in the wrong order altogether
-  total : L * sumFin (3 * b) (fun v => count fun s => off D sb sa v s ≠ 0) ≤ a * b
-  invtotal : L * sumFin (3 * b) (fun v => count fun s => inv D sb sa v s) ≤ a * b
-  -- every vertex: at most nine tenths of a group in the wrong order
-  invb : ∀ v, 10 * count (fun s => inv D sb sa v s) ≤ 9 * a
-  inva : ∀ s, 10 * count (fun v => inv D sb sa v s) ≤ 9 * b
 end BookCrossing.Stable

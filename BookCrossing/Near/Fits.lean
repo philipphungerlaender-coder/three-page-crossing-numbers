@@ -1,8 +1,6 @@
 import BookCrossing.Near.Cyc
 import BookCrossing.Stable.Almost
-/-!
-# What a normal drawing of `K_{3,4}` says about the order of its vertices
--/
+/-! # What a normal drawing of `K_{3,4}` says about the order of its vertices -/
 namespace BookCrossing.Struct
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Stable
 

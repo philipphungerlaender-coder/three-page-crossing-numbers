@@ -7,7 +7,7 @@ and all 3^12 choices of the pages of the twelve edges that
         [ A * crossing(a0 b0, a1 b1) - A / 18 - K * (3 * same(a0 b0, a0 b1) - 1) * (3 * same(a1 b2, a1 b3) - 1) - T1 - T2 - T3 ]  >= 0,
 
 where same(...) is 1 if the two edges are on the same page, and T1, T2, T3 are the products of the functions for two further vertices or pairs
-of vertices (see Section 8 of the paper). In the Lean files the product with K is multiplied out: B = A / 18 + K, P = 6 K, Q = 9 K.
+of vertices (see Section 4 of the paper). In the Lean files the product with K is multiplied out: B = A / 18 + K, P = 6 K, Q = 9 K.
 The names of the pages do not matter, so the page of the first edge can be 0 and the first other page can be 1.
 Call: python3 pruefe_mn.py [path of Data.lean]"""
 import itertools, os, re, sys, time

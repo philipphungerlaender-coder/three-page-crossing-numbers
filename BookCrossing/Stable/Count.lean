@@ -147,9 +147,7 @@ theorem SS_add (F K : Cf → Int) : SS D (fun C => F C + K C) = SS D F + SS D K 
 theorem SS_smul (r : Int) (F : Cf → Int) : SS D (fun C => r * F C) = r * SS D F := by simp only [SS, S4_smul, S3_smul]
 theorem SS_const (r : Int) : SS D (fun _ => r) = r * tot m n := by
   simp only [SS, S4_const, S3_const, List.length_finRange, tot]; grind
-theorem SS_nonneg {F : Cf → Int} (h : ∀ i j, 0 ≤ F (pull D i j)) : 0 ≤ SS D F := S3_nonneg _ fun _ _ _ => S4_nonneg _ fun _ _ _ _ => h _ _
 theorem cnt_mono {P Q : Cf → Prop} (h : ∀ i j, P (pull D i j) → Q (pull D i j)) : cnt D P ≤ cnt D Q := SS_mono D fun i j => ind_mono (h i j)
-theorem cnt_nonneg (P : Cf → Prop) : 0 ≤ cnt D P := SS_nonneg D fun _ _ => (ind_bound _).1
 theorem cnt_or (P Q : Cf → Prop) : cnt D (fun C => P C ∨ Q C) ≤ cnt D P + cnt D Q := by
   unfold cnt
   rw [← SS_add]

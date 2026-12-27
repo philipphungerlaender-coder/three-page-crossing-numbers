@@ -15,18 +15,6 @@ def ext {α : Type} (W : Nat → α) (y : α) : Nat → α := fun j => if j < 3 
 /-- one vertex exchanged -/
 def put {α : Type} (T : Nat → α) (k : Nat) (x : α) : Nat → α := fun j => if j = k then x else T j
 
-theorem std_congr {C C' : Cf} {q : Nat} (h : Std C q) (hx : ∀ i, i < 3 → C'.x i = C.x i) (hy : ∀ j, j < 4 → C'.y j = C.y j) (hc : ∀ i j, i < 3 → j < 4 → C'.c i j = C.c i j) : Std C' q := by
-  have hz : ∀ l, l < 7 → zz C'.x C'.y l = zz C.x C.y l := by
-    intro l hl
-    unfold zz
-    cases e : Nat.blt l 3
-    · show C'.y (l - 3) = C.y (l - 3); exact hy _ (by omega)
-    · show C'.x l = C.x l; exact hx _ (by rw [Nat.blt_eq] at e; exact e)
-  refine ⟨h.hq, fun i j hi hj => ?_, fun i hi => ?_, fun b d e hb hd he n1 n2 n3 => ?_⟩
-  · rw [hc i j hi (by omega)]; exact h.page i j hi hj
-  · rw [hc i 3 hi (by decide)]; exact h.page3 i hi
-  · rw [hz b hb, hz d hd, hz e he]; exact h.cyc b d e hb hd he n1 n2 n3
-
 section
 variable {m n : Nat} (D : BookDrawing m n 3)
 theorem std_rotate (z : Nat) (hz : z < big D) {T : Nat → Fin m} {Y : Nat → Fin n} {q : Nat} (h : Std (pull D T Y) q) : Std (pull (rotate D z hz) T Y) q := by

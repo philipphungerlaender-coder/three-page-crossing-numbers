@@ -9,11 +9,7 @@ open BookCrossing
 
 /-- Going around the circle, one meets `p, q, r` in this order. -/
 def Cyc (p q r : Nat) : Prop := p < q ∧ q < r ∨ q < r ∧ r < p ∨ r < p ∧ p < q
-theorem Cyc.rot {p q r : Nat} (h : Cyc p q r) : Cyc q r p := by unfold Cyc at *; omega
-theorem Cyc.rot' {p q r : Nat} (h : Cyc p q r) : Cyc r p q := by unfold Cyc at *; omega
 theorem cyc_or {p q r : Nat} (h1 : p ≠ q) (h2 : q ≠ r) (h3 : p ≠ r) : Cyc p q r ∨ Cyc p r q := by unfold Cyc; omega
-theorem Cyc.not {p q r : Nat} (h : Cyc p q r) : ¬ Cyc p r q := by unfold Cyc at *; omega
-theorem Cyc.ne {p q r : Nat} (h : Cyc p q r) : p ≠ q ∧ q ≠ r ∧ p ≠ r := by unfold Cyc at h; omega
 
 /-- The chords `x y` and `u v` cross if `u` and `v` are on different sides of the chord `x y`. -/
 theorem alternate_iff {x y u v : Nat} (_ : x ≠ y) (h2 : u ≠ x) (h3 : u ≠ y) (h4 : v ≠ x) (h5 : v ≠ y) : Alternate x y u v ↔ ¬ (Cyc x u y ↔ Cyc x v y) := by

@@ -88,7 +88,6 @@ structure Data (M N : Nat) where
   inj : ∀ s t, ps s = ps t → s = t
   ord : ∀ s t, y s < y t → ps s < ps t
 
-
 namespace Data
 variable {M N : Nat} (X : Data M N)
 

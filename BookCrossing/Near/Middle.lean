@@ -1,8 +1,6 @@
 import BookCrossing.Near.Cyc
 import BookCrossing.Near.Basic
-/-!
-# Vertices in the middle of their class
--/
+/-! # Vertices in the middle of their class -/
 namespace BookCrossing.Struct
 open BookCrossing
 

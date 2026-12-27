@@ -1,12 +1,5 @@
 import BookCrossing.K9.Data
-import BookCrossing.Cyclic.Both
-/-! Types in the same gap: the inequality for pairs and the inequality for the diagonal. -/
+import BookCrossing.K9.Opt
 namespace BookCrossing.K9
--- one after the other, because every evaluation needs up to 2 GB of memory
-set_option Elab.async false
-theorem k_0_011_0 : C9.checkQ K al 9 0 1 1 0 = true := by decide +kernel
-theorem k_0_011_1 : C9.checkQ K al 9 0 1 1 1 = true := by decide +kernel
-theorem k_0_011_2 : C9.checkQ K al 9 0 1 1 2 = true := by decide +kernel
-theorem k_0_011 : C9.check 0 0 1 1 = true := (C9.both_of (by decide) k_0_011_0 k_0_011_1 k_0_011_2).1
-theorem d_011 : C9.dCheckP K al 9 0 1 1 = true := (C9.both_of (by decide) k_0_011_0 k_0_011_1 k_0_011_2).2
+theorem k_0_011 : C9.checkX optc 0 0 1 1 = true := by decide +kernel
 end BookCrossing.K9

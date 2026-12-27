@@ -1,8 +1,6 @@
 import BookCrossing.Near.Frame
 import BookCrossing.Near.Defs
-/-!
-# Every good drawing is close to the normal drawing on the whole
--/
+/-! # Every good drawing is close to the normal drawing on the whole -/
 namespace BookCrossing.Struct
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Stable
 
@@ -157,14 +155,18 @@ theorem count_eq (p : Fin n → Prop) [DecidablePred p] : count p = cn p := by
   unfold count cn
   refine sumFin_congr fun i => ?_
   by_cases h : p i <;> simp [h]
+theorem mid_part {m : Nat} {f c : Fin m → Nat} {z q : Nat} {x : Fin m} (h : Mid f c z x) (e : c x = q) : m ≤ 24 * cn (fun x' => c x' = q ∧ Cyc z (f x') (f x)) ∧ m ≤ 24 * cn (fun x' => c x' = q ∧ Cyc z (f x) (f x')) := by
+  subst e; exact h
+theorem few1000 {K c n : Nat} (hK : 1000 ≤ K) (h : K * c ≤ n) : 1000 * c ≤ n := Nat.le_trans (Nat.mul_le_mul_right c hK) h
 /-- a class without at least one 24th of all indices, plus few exceptions, has at most nine tenths of a third of all indices -/
-theorem part_small {a : Nat} (S Bad Cl R : Fin (3 * a) → Prop) (h : ∀ x, S x → Bad x ∨ (Cl x ∧ ¬ R x)) (h1 : 3 * a ≤ 24 * cn (fun x => Cl x ∧ R x)) (h2 : 100 * (3 * cn Cl) ≤ 100 * (3 * a) + 3 * a) (h3 : 1000 * cn Bad ≤ 3 * a) :
+theorem part_small {m a : Nat} (hm : m ≤ 3 * a) (S Bad Cl R : Fin m → Prop) (h : ∀ x, S x → Bad x ∨ (Cl x ∧ ¬ R x)) (h1 : m ≤ 24 * cn (fun x => Cl x ∧ R x)) (h2 : 100 * (3 * cn Cl) ≤ 100 * m + m) (h3 : 1000 * cn Bad ≤ m) :
     10 * cn S ≤ 9 * a := by
   have a1 := Nat.le_trans (cn_mono h) (cn_or Bad fun x => Cl x ∧ ¬ R x)
   have a2 := cn_split Cl R
   omega
 /-- the size of a class that differs from another one only by few exceptions -/
-theorem size_close {a L E K : Nat} (S Bad Cl : Fin (3 * a) → Prop) (h : ∀ x, ¬ Bad x → (S x ↔ Cl x)) (hL : 2 * L ≤ E) (hK : 6 * L ≤ K) (h1 : E * (3 * cn Cl) ≤ E * (3 * a) + 3 * a) (h2 : E * (3 * a) ≤ E * (3 * cn Cl) + 3 * a) (h3 : K * cn Bad ≤ 3 * a) :
+theorem size_close {m a L E K : Nat} (hm : m ≤ 3 * a) (hm2 : 3 * a ≤ m + 2) (hLa : 2 * L ≤ a) (S Bad Cl : Fin m → Prop) (h : ∀ x, ¬ Bad x → (S x ↔ Cl x)) (hL : 6 * L ≤ E) (hK : 9 * L ≤ K)
+    (h1 : E * (3 * cn Cl) ≤ E * m + m) (h2 : E * m ≤ E * (3 * cn Cl) + m) (h3 : K * cn Bad ≤ m) :
     L * cn S ≤ L * a + a ∧ L * a ≤ L * cn S + a := by
   have a1 : cn S ≤ cn Bad + cn Cl := Nat.le_trans (cn_mono fun x hx => by
     by_cases b : Bad x
@@ -174,64 +176,63 @@ theorem size_close {a L E K : Nat} (S Bad Cl : Fin (3 * a) → Prop) (h : ∀ x,
     by_cases b : Bad x
     · exact Or.inl b
     · exact Or.inr ((h x b).2 hx)) (cn_or Bad S)
-  have b1 : 2 * (L * cn Cl) ≤ 2 * (L * a) + a := by
-    by_cases k : cn Cl ≤ a
+  have b1 : 6 * (L * (3 * cn Cl)) ≤ 6 * (L * m) + m := by
+    by_cases k : 3 * cn Cl ≤ m
     · have := Nat.mul_le_mul_left L k; omega
     · obtain ⟨d, hd⟩ := Nat.le.dest (Nat.le_of_not_le k)
       rw [← hd] at h1 ⊢
-      have e1 : E * (3 * (a + d)) = E * (3 * a) + 3 * (E * d) := by grind
-      have e2 : L * (a + d) = L * a + L * d := Nat.mul_add _ _ _
       have e3 := Nat.mul_le_mul_right d hL
-      have e4 : 2 * L * d = 2 * (L * d) := Nat.mul_assoc _ _ _
+      have e4 : 6 * L * d = 6 * (L * d) := Nat.mul_assoc _ _ _
+      simp only [Nat.mul_add] at h1 ⊢
       omega
-  have b2 : 2 * (L * a) ≤ 2 * (L * cn Cl) + a := by
-    by_cases k : a ≤ cn Cl
+  have b2 : 6 * (L * m) ≤ 6 * (L * (3 * cn Cl)) + m := by
+    by_cases k : m ≤ 3 * cn Cl
     · have := Nat.mul_le_mul_left L k; omega
     · obtain ⟨d, hd⟩ := Nat.le.dest (Nat.le_of_not_le k)
-      generalize cn Cl = c at *
-      subst hd
-      have e1 : E * (3 * (c + d)) = E * (3 * c) + 3 * (E * d) := by grind
-      have e2 : L * (c + d) = L * c + L * d := Nat.mul_add _ _ _
       have e3 := Nat.mul_le_mul_right d hL
-      have e4 : 2 * L * d = 2 * (L * d) := Nat.mul_assoc _ _ _
-      omega
-  have b3 : 2 * (L * cn Bad) ≤ a := by
+      have e4 : 6 * L * d = 6 * (L * d) := Nat.mul_assoc _ _ _
+      have h2' : E * (3 * cn Cl + d) ≤ E * (3 * cn Cl) + m := by rw [hd]; exact h2
+      have g : 6 * (L * (3 * cn Cl + d)) ≤ 6 * (L * (3 * cn Cl)) + m := by
+        simp only [Nat.mul_add] at h2' ⊢
+        omega
+      rw [hd] at g; exact g
+  have b3 : 9 * (L * cn Bad) ≤ m := by
     have e3 := Nat.mul_le_mul_right (cn Bad) hK
-    have e4 : 6 * L * cn Bad = 6 * (L * cn Bad) := Nat.mul_assoc _ _ _
+    have e4 : 9 * L * cn Bad = 9 * (L * cn Bad) := Nat.mul_assoc _ _ _
     omega
   have c1 := Nat.mul_le_mul_left L a1
   have c2 := Nat.mul_le_mul_left L a2
-  rw [Nat.mul_add] at c1 c2
+  have c3 := Nat.mul_le_mul_left L hm
+  have c4 := Nat.mul_le_mul_left L hm2
+  have c5 : L * (3 * cn Cl) = 3 * (L * cn Cl) := Nat.mul_left_comm _ _ _
+  have c6 : L * (3 * a) = 3 * (L * a) := Nat.mul_left_comm _ _ _
+  rw [Nat.mul_add] at c1 c2 c4
   omega
-theorem bal100 {a E c : Nat} (hE : 100 ≤ E) (h : E * (3 * c) ≤ E * (3 * a) + 3 * a) : 100 * (3 * c) ≤ 100 * (3 * a) + 3 * a := by
-  by_cases k : c ≤ a
+theorem bal100 {m E c : Nat} (hE : 100 ≤ E) (h : E * (3 * c) ≤ E * m + m) : 100 * (3 * c) ≤ 100 * m + m := by
+  by_cases k : 3 * c ≤ m
   · omega
   · obtain ⟨d, hd⟩ := Nat.le.dest (Nat.le_of_not_le k)
-    subst hd
-    have e1 : E * (3 * (a + d)) = E * (3 * a) + 3 * (E * d) := by grind
+    rw [← hd, Nat.mul_add] at h
     have e3 := Nat.mul_le_mul_right d hE
     omega
-theorem mid_part {m : Nat} {f c : Fin m → Nat} {z q : Nat} {x : Fin m} (h : Mid f c z x) (e : c x = q) : m ≤ 24 * cn (fun x' => c x' = q ∧ Cyc z (f x') (f x)) ∧ m ≤ 24 * cn (fun x' => c x' = q ∧ Cyc z (f x) (f x')) := by
-  subst e; exact h
-theorem few1000 {K c n : Nat} (hK : 1000 ≤ K) (h : K * c ≤ n) : 1000 * c ≤ n := Nat.le_trans (Nat.mul_le_mul_right c hK) h
 end
 
 section
-variable {a b : Nat} {D : BookDrawing (3 * a) (3 * b) 3} {T : Nat → Fin (3 * a)} {W : Nat → Fin (3 * b)} {bad : Fin (3 * a) → Fin (3 * b) → Prop} {badY : Fin (3 * b) → Prop}
+variable {m n a b : Nat} {D : BookDrawing m n 3} {T : Nat → Fin m} {W : Nat → Fin n} {bad : Fin m → Fin n → Prop} {badY : Fin n → Prop}
 /-- the exceptional vertices of the first part -/
-def badX (D : BookDrawing (3 * a) (3 * b) 3) (W : Nat → Fin (3 * b)) (x : Fin (3 * a)) : Prop := ¬ secA D W x = 2 * pg D x (W 0) + 1
+def badX (D : BookDrawing m n 3) (W : Nat → Fin n) (x : Fin m) : Prop := ¬ secA D W x = 2 * pg D x (W 0) + 1
 
-theorem few_badX {K : Nat} (F : Frame D T W bad badY) (L : Line D T W) (hb : 0 < b) (c2 : K * (sumFin (3 * a) fun x => cn (bad x)) ≤ 3 * a * (3 * b)) (c3 : ∀ x y, badY y → bad x y) : K * cn (badX D W) ≤ 3 * a := by
-  have h1 : ∀ x, badX D W x → 3 * b ≤ cn (bad x) := by
+theorem few_badX {K : Nat} (F : Frame D T W bad badY) (L : Line D T W) (hn : 0 < n) (c2 : K * (sumFin m fun x => cn (bad x)) ≤ m * n) (c3 : ∀ x y, badY y → bad x y) : K * cn (badX D W) ≤ m := by
+  have h1 : ∀ x, badX D W x → n ≤ cn (bad x) := by
     intro x hx
-    have h2 : cn (fun _ : Fin (3 * b) => True) ≤ cn (bad x) := cn_mono fun y _ => Classical.byContradiction fun h => hx (goodX F L h fun k => h (c3 x y k)).1
+    have h2 : cn (fun _ : Fin n => True) ≤ cn (bad x) := cn_mono fun y _ => Classical.byContradiction fun h => hx (goodX F L h fun k => h (c3 x y k)).1
     rw [cn_true] at h2; exact h2
-  have h3 := sum_ge (fun x => cn (bad x)) (3 * b) h1
+  have h3 := sum_ge (fun x => cn (bad x)) n h1
   have h4 := Nat.le_trans (Nat.mul_le_mul_left K h3) c2
   rw [← Nat.mul_assoc] at h4
   exact Nat.le_of_mul_le_mul_right h4 (by omega)
 
-theorem lowA {E K : Nat} (L : Line D T W) (hE : 100 ≤ E) (hK : 1000 ≤ K) (hp : ∀ i j, i < 3 → j < 3 → pg D (T i) (W j) = (i + j) % 3) (hB : BalB D E (W 0)) (c1 : K * cn (badX D W) ≤ 3 * a) {c : Nat} (hc : c < 3) (hm : MidA D (W 0) (T c)) :
+theorem lowA {E K : Nat} (hm3 : m ≤ 3 * a) (L : Line D T W) (hE : 100 ≤ E) (hK : 1000 ≤ K) (hp : ∀ i j, i < 3 → j < 3 → pg D (T i) (W j) = (i + j) % 3) (hB : BalB D E (W 0)) (c1 : K * cn (badX D W) ≤ m) {c : Nat} (hc : c < 3) (hm : MidA D (W 0) (T c)) :
     10 * cn (fun s => secA D W s = 2 * c + 1 ∧ D.a s < D.a (T c)) ≤ 9 * a ∧ 10 * cn (fun s => secA D W s = 2 * c + 1 ∧ D.a (T c) < D.a s) ≤ 9 * a := by
   have hc0 : pg D (T c) (W 0) = c := by rw [hp c 0 hc (by decide)]; omega
   have hm' := mid_part (c := fun x => pg D x (W 0)) hm hc0
@@ -245,14 +246,14 @@ theorem lowA {E K : Nat} (L : Line D T W) (hE : 100 ≤ E) (hK : 1000 ≤ K) (hp
     · have k : secA D W s = 2 * pg D s (W 0) + 1 := Classical.byContradiction k
       right; omega
   constructor
-  · refine part_small _ (badX D W) (fun s => pg D s (W 0) = c) (fun s => Cyc (D.b (W 0)) (D.a (T c)) (D.a s)) (fun s hs => ?_) ?_ h2 h3
+  · refine part_small hm3 _ (badX D W) (fun s => pg D s (W 0) = c) (fun s => Cyc (D.b (W 0)) (D.a (T c)) (D.a s)) (fun s hs => ?_) ?_ h2 h3
     · rcases cl s hs.1 with k | k
       · exact Or.inl k
       · refine Or.inr ⟨k, ?_⟩
         have := hs.2
         rw [p0, cyc0]; omega
     · exact hm'.2
-  · refine part_small _ (badX D W) (fun s => pg D s (W 0) = c) (fun s => Cyc (D.b (W 0)) (D.a s) (D.a (T c))) (fun s hs => ?_) ?_ h2 h3
+  · refine part_small hm3 _ (badX D W) (fun s => pg D s (W 0) = c) (fun s => Cyc (D.b (W 0)) (D.a s) (D.a (T c))) (fun s hs => ?_) ?_ h2 h3
     · rcases cl s hs.1 with k | k
       · exact Or.inl k
       · refine Or.inr ⟨k, ?_⟩
@@ -261,12 +262,12 @@ theorem lowA {E K : Nat} (L : Line D T W) (hE : 100 ≤ E) (hK : 1000 ≤ K) (hp
     · exact hm'.1
 
 /-- a good vertex of the second part, seen from `T t` -/
-theorem classB (F : Frame D T W bad badY) (L : Line D T W) {t : Nat} (ht : t < 3) {v : Fin (3 * b)} {c : Nat} (h : secB D T v / 2 % 3 = c) : badY v ∨ pg D (T t) v = (t + c) % 3 := by
+theorem classB (F : Frame D T W bad badY) (L : Line D T W) {t : Nat} (ht : t < 3) {v : Fin n} {c : Nat} (h : secB D T v / 2 % 3 = c) : badY v ∨ pg D (T t) v = (t + c) % 3 := by
   by_cases k : badY v
   · exact Or.inl k
   · obtain ⟨g1, g2⟩ := goodY F L k
     right; rw [g2 t ht, ← g1, h]
-theorem T_cases (T : Nat → Fin (3 * a)) (D : BookDrawing (3 * a) (3 * b) 3) {t : Nat} (ht : t < 3) : D.a (T t) = D.a (T 0) ∨ D.a (T t) = D.a (T 1) ∨ D.a (T t) = D.a (T 2) := by
+theorem T_cases (T : Nat → Fin m) (D : BookDrawing m n 3) {t : Nat} (ht : t < 3) : D.a (T t) = D.a (T 0) ∨ D.a (T t) = D.a (T 1) ∨ D.a (T t) = D.a (T 2) := by
   have : t = 0 ∨ t = 1 ∨ t = 2 := by omega
   rcases this with rfl | rfl | rfl
   · exact Or.inl rfl
@@ -274,8 +275,8 @@ theorem T_cases (T : Nat → Fin (3 * a)) (D : BookDrawing (3 * a) (3 * b) 3) {t
   · exact Or.inr (Or.inr rfl)
 
 section
-variable {E K t : Nat} (F : Frame D T W bad badY) (L : Line D T W) (ht : t < 3) (hE : 100 ≤ E) (hK : 1000 ≤ K) (hp : ∀ i j, i < 3 → j < 3 → pg D (T i) (W j) = (i + j) % 3) (hA : BalA D E (T t)) (c1 : K * cn badY ≤ 3 * b)
-include F L ht hE hK hp hA c1
+variable {E K t : Nat} (hn3 : n ≤ 3 * b) (F : Frame D T W bad badY) (L : Line D T W) (ht : t < 3) (hE : 100 ≤ E) (hK : 1000 ≤ K) (hp : ∀ i j, i < 3 → j < 3 → pg D (T i) (W j) = (i + j) % 3) (hA : BalA D E (T t)) (c1 : K * cn badY ≤ n)
+include hn3 F L ht hE hK hp hA c1
 theorem lowB {c : Nat} (hc : c = 1 ∨ c = 2) (hm : MidB D (T t) (W c)) :
     10 * cn (fun v => secB D T v = 2 * c ∧ D.b v < D.b (W c)) ≤ 9 * b ∧ 10 * cn (fun v => secB D T v = 2 * c ∧ D.b (W c) < D.b v) ≤ 9 * b := by
   have hm' := mid_part (c := fun y => pg D (T t) y) hm (hp t c ht (by omega))
@@ -283,7 +284,7 @@ theorem lowB {c : Nat} (hc : c = 1 ∨ c = 2) (hm : MidB D (T t) (W c)) :
   have h3 := few1000 hK c1
   have hT := T_cases T D ht
   constructor
-  · refine part_small _ badY (fun v => pg D (T t) v = (t + c) % 3) (fun v => Cyc (D.a (T t)) (D.b (W c)) (D.b v)) (fun v hv => ?_) hm'.2 h2 h3
+  · refine part_small hn3 _ badY (fun v => pg D (T t) v = (t + c) % 3) (fun v => Cyc (D.a (T t)) (D.b (W c)) (D.b v)) (fun v hv => ?_) hm'.2 h2 h3
     rcases classB F L ht (v := v) (c := c) (by rw [hv.1]; omega) with k | k
     · exact Or.inl k
     · refine Or.inr ⟨k, ?_⟩
@@ -292,7 +293,7 @@ theorem lowB {c : Nat} (hc : c = 1 ∨ c = 2) (hm : MidB D (T t) (W c)) :
       obtain ⟨hv1, hv2⟩ := hv
       unfold Cyc
       rcases hc with rfl | rfl <;> omega
-  · refine part_small _ badY (fun v => pg D (T t) v = (t + c) % 3) (fun v => Cyc (D.a (T t)) (D.b v) (D.b (W c))) (fun v hv => ?_) hm'.1 h2 h3
+  · refine part_small hn3 _ badY (fun v => pg D (T t) v = (t + c) % 3) (fun v => Cyc (D.a (T t)) (D.b v) (D.b (W c))) (fun v hv => ?_) hm'.1 h2 h3
     rcases classB F L ht (v := v) (c := c) (by rw [hv.1]; omega) with k | k
     · exact Or.inl k
     · refine Or.inr ⟨k, ?_⟩
@@ -307,7 +308,7 @@ theorem endB (hm : MidB D (T t) (W 0)) : 10 * cn (fun v => secB D T v = 0) ≤ 9
   have h3 := few1000 hK c1
   have hT := T_cases T D ht
   constructor
-  · refine part_small _ badY (fun v => pg D (T t) v = (t + 0) % 3) (fun v => Cyc (D.a (T t)) (D.b v) (D.b (W 0))) (fun v hv => ?_) hm'.1 h2 h3
+  · refine part_small hn3 _ badY (fun v => pg D (T t) v = (t + 0) % 3) (fun v => Cyc (D.a (T t)) (D.b v) (D.b (W 0))) (fun v hv => ?_) hm'.1 h2 h3
     rcases classB F L ht (v := v) (c := 0) (by rw [hv]) with k | k
     · exact Or.inl k
     · refine Or.inr ⟨k, ?_⟩
@@ -315,7 +316,7 @@ theorem endB (hm : MidB D (T t) (W 0)) : 10 * cn (fun v => secB D T v = 0) ≤ 9
       obtain ⟨p0, p1, p2, p3, p4, p5⟩ := L
       unfold Cyc
       omega
-  · refine part_small _ badY (fun v => pg D (T t) v = (t + 0) % 3) (fun v => Cyc (D.a (T t)) (D.b (W 0)) (D.b v)) (fun v hv => ?_) hm'.2 h2 h3
+  · refine part_small hn3 _ badY (fun v => pg D (T t) v = (t + 0) % 3) (fun v => Cyc (D.a (T t)) (D.b (W 0)) (D.b v)) (fun v hv => ?_) hm'.2 h2 h3
     rcases classB F L ht (v := v) (c := 0) (by rw [hv]) with k | k
     · exact Or.inl k
     · refine Or.inr ⟨k, ?_⟩
@@ -325,10 +326,10 @@ theorem endB (hm : MidB D (T t) (W 0)) : 10 * cn (fun v => secB D T v = 0) ≤ 9
       omega
 end
 
-theorem near_of_frame {L E K t : Nat} (F : Frame D T W bad badY) (ht : t < 3) (hb : 0 < b) (hE : 100 + 2 * L ≤ E) (hK : 1000 + 9 * L ≤ K) (hA : BalA D E (T t)) (hB : BalB D E (W 0)) (mA : ∀ i, MidA D (W 0) (T i)) (mB : ∀ j, MidB D (T t) (W j))
-    (c1 : K * cn badY ≤ 3 * b) (c2 : K * (sumFin (3 * a) fun x => cn (bad x)) ≤ 3 * a * (3 * b)) (c3 : ∀ x y, badY y → bad x y) : NearGlobal L a b D (secB D T) (secA D W) := by
+theorem regular_of_frame {L E K t : Nat} (hm : m ≤ 3 * a) (hm2 : 3 * a ≤ m + 2) (hn : n ≤ 3 * b) (hn2 : 3 * b ≤ n + 2) (hLa : 2 * L ≤ a) (hLb : 2 * L ≤ b) (F : Frame D T W bad badY) (ht : t < 3) (hb : 0 < n) (hE : 100 + 6 * L ≤ E) (hK : 1000 + 9 * L ≤ K) (hA : BalA D E (T t)) (hB : BalB D E (W 0)) (mA : ∀ i, MidA D (W 0) (T i)) (mB : ∀ j, MidB D (T t) (W j))
+    (c1 : K * cn badY ≤ n) (c2 : K * (sumFin m fun x => cn (bad x)) ≤ m * n) (c3 : ∀ x y, badY y → bad x y) : Regular L a b D (secB D T) (secA D W) := by
   have hy : ∃ y, ¬ badY y := by
-    have h : cn badY < cn fun _ : Fin (3 * b) => True := by
+    have h : cn badY < cn fun _ : Fin n => True := by
       rw [cn_true]
       have := few1000 (by omega : 1000 ≤ K) c1
       omega
@@ -338,20 +339,21 @@ theorem near_of_frame {L E K t : Nat} (F : Frame D T W bad badY) (ht : t < 3) (h
   have cX := few_badX F Ln hb c2 c3
   have cb := secB_cases Ln
   have ca := secA_cases Ln
-  have low := fun c (hc : c < 3) => lowA Ln (by omega : 100 ≤ E) (by omega : 1000 ≤ K) hp hB cX hc (mA c)
-  have lb1 := lowB F Ln ht (by omega : 100 ≤ E) (by omega : 1000 ≤ K) hp hA c1 (Or.inl rfl) (mB 1)
-  have lb2 := lowB F Ln ht (by omega : 100 ≤ E) (by omega : 1000 ≤ K) hp hA c1 (Or.inr rfl) (mB 2)
-  have lb0 := endB F Ln ht (by omega : 100 ≤ E) (by omega : 1000 ≤ K) hp hA c1 (mB 0)
+  have low := fun c (hc : c < 3) => lowA hm Ln (by omega : 100 ≤ E) (by omega : 1000 ≤ K) hp hB cX hc (mA c)
+  have lb1 := lowB hn F Ln ht (by omega : 100 ≤ E) (by omega : 1000 ≤ K) hp hA c1 (Or.inl rfl) (mB 1)
+  have lb2 := lowB hn F Ln ht (by omega : 100 ≤ E) (by omega : 1000 ≤ K) hp hA c1 (Or.inr rfl) (mB 2)
+  have lb0 := endB hn F Ln ht (by omega : 100 ≤ E) (by omega : 1000 ≤ K) hp hA c1 (mB 0)
   -- the sum of the exceptions
-  have sum : ∀ Q : Fin (3 * b) → Fin (3 * a) → Prop, (∀ v s, Q v s → bad s v) → L * (sumFin (3 * b) fun v => cn (Q v)) ≤ a * b := by
+  have sum : ∀ Q : Fin n → Fin m → Prop, (∀ v s, Q v s → bad s v) → L * (sumFin n fun v => cn (Q v)) ≤ a * b := by
     intro Q hQ
-    have h1 : (sumFin (3 * b) fun v => cn (Q v)) = sumFin (3 * a) fun s => cn fun v => Q v s := cn_comm Q
-    have h2 := sum_le fun s : Fin (3 * a) => cn_mono fun v : Fin (3 * b) => hQ v s
+    have h1 : (sumFin n fun v => cn (Q v)) = sumFin m fun s => cn fun v => Q v s := cn_comm Q
+    have h2 := sum_le fun s : Fin m => cn_mono fun v : Fin n => hQ v s
     rw [← h1] at h2
     have h3 := Nat.le_trans (Nat.mul_le_mul_left K h2) c2
-    have h4 := Nat.mul_le_mul_right (sumFin (3 * b) fun v => cn (Q v)) (by omega : 9 * L ≤ K)
-    have e1 : 9 * L * (sumFin (3 * b) fun v => cn (Q v)) = 9 * (L * (sumFin (3 * b) fun v => cn (Q v))) := Nat.mul_assoc _ _ _
+    have h4 := Nat.mul_le_mul_right (sumFin n fun v => cn (Q v)) (by omega : 9 * L ≤ K)
+    have e1 : 9 * L * (sumFin n fun v => cn (Q v)) = 9 * (L * (sumFin n fun v => cn (Q v))) := Nat.mul_assoc _ _ _
     have e2 : 3 * a * (3 * b) = 9 * (a * b) := by grind
+    have e3 : m * n ≤ 3 * a * (3 * b) := Nat.mul_le_mul hm hn
     omega
   have goodB : ∀ v s, ¬ bad s v → off D (secB D T) (secA D W) v s = 0 ∧ ¬ inv D (secB D T) (secA D W) v s := by
     intro v s h
@@ -386,11 +388,11 @@ theorem near_of_frame {L E K t : Nat} (F : Frame D T W bad badY) (ht : t < 3) (h
     obtain ⟨p0, p1, p2, p3, p4, p5⟩ := Ln
     omega
   · rw [count_eq]
-    refine size_close _ (badX D W) (fun s => pg D s (W 0) = i) (fun s hs => ?_) (by omega : 2 * L ≤ E) (by omega : 6 * L ≤ K) (hB i hi).1 (hB i hi).2 cX
+    refine size_close hm hm2 hLa _ (badX D W) (fun s => pg D s (W 0) = i) (fun s hs => ?_) (by omega : 6 * L ≤ E) (by omega : 9 * L ≤ K) (hB i hi).1 (hB i hi).2 cX
     have hs : secA D W s = 2 * pg D s (W 0) + 1 := Classical.byContradiction hs
     unfold ga; omega
   · rw [count_eq]
-    refine size_close _ badY (fun v => pg D (T t) v = (t + j) % 3) (fun v hv => ?_) (by omega : 2 * L ≤ E) (by omega : 6 * L ≤ K) (hA _ (Nat.mod_lt _ (by decide))).1 (hA _ (Nat.mod_lt _ (by decide))).2 c1
+    refine size_close hn hn2 hLb _ badY (fun v => pg D (T t) v = (t + j) % 3) (fun v hv => ?_) (by omega : 6 * L ≤ E) (by omega : 9 * L ≤ K) (hA _ (Nat.mod_lt _ (by decide))).1 (hA _ (Nat.mod_lt _ (by decide))).2 c1
     obtain ⟨g1, g2⟩ := goodY F Ln hv
     have := pg_lt D (T 0) v
     rw [g2 t ht]
@@ -400,7 +402,7 @@ theorem near_of_frame {L E K t : Nat} (F : Frame D T W bad badY) (ht : t < 3) (h
   · simp only [count_eq]
     exact sum _ fun v s h => Classical.byContradiction fun k => (goodB v s k).2 h
   · rw [count_eq]
-    have go : ∀ R : Fin (3 * a) → Prop, 10 * cn R ≤ 9 * a → (∀ s, inv D (secB D T) (secA D W) v s → R s) → 10 * cn (fun s => inv D (secB D T) (secA D W) v s) ≤ 9 * a :=
+    have go : ∀ R : Fin m → Prop, 10 * cn R ≤ 9 * a → (∀ s, inv D (secB D T) (secA D W) v s → R s) → 10 * cn (fun s => inv D (secB D T) (secA D W) v s) ≤ 9 * a :=
       fun R h1 h2 => Nat.le_trans (Nat.mul_le_mul_left 10 (cn_mono h2)) h1
     obtain ⟨p0, p1, p2, p3, p4, p5⟩ := Ln
     unfold inv at go ⊢
@@ -414,7 +416,7 @@ theorem near_of_frame {L E K t : Nat} (F : Frame D T W bad badY) (ht : t < 3) (h
       · exact go _ (low 2 (by decide)).1 fun s hs => by have := ca s; omega
     · exact go _ (low 2 (by decide)).2 fun s hs => by have := ca s; omega
   · rw [count_eq]
-    have go : ∀ R : Fin (3 * b) → Prop, 10 * cn R ≤ 9 * b → (∀ v, inv D (secB D T) (secA D W) v s → R v) → 10 * cn (fun v => inv D (secB D T) (secA D W) v s) ≤ 9 * b :=
+    have go : ∀ R : Fin n → Prop, 10 * cn R ≤ 9 * b → (∀ v, inv D (secB D T) (secA D W) v s → R v) → 10 * cn (fun v => inv D (secB D T) (secA D W) v s) ≤ 9 * b :=
       fun R h1 h2 => Nat.le_trans (Nat.mul_le_mul_left 10 (cn_mono h2)) h1
     obtain ⟨p0, p1, p2, p3, p4, p5⟩ := Ln
     unfold inv at go ⊢
@@ -433,12 +435,12 @@ end BookCrossing.Struct
 
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Struct
-/-- **Step 4a.** Every drawing with at most as many crossings as the construction is close to the normal drawing on the whole. -/
-theorem exists_near_global (L : Nat) : ∃ N : Nat, ∀ a b : Nat, N ≤ a → N ≤ b → ∀ D : BookDrawing (3 * a) (3 * b) 3,
-    crossings D ≤ (3 * a - 1) * (3 * a - 2) / 6 * ((3 * b - 1) * (3 * b - 2) / 6) →
-    ∃ (D' : BookDrawing (3 * a) (3 * b) 3) (sb : Fin (3 * b) → Nat) (sa : Fin (3 * a) → Nat), crossings D' = crossings D ∧ NearGlobal L a b D' sb sa := by
-  obtain ⟨N, hN⟩ := exists_frame (100 + 2 * L) (1000 + 9 * L) (by omega)
-  refine ⟨N + 1, fun a b ha hb D hD => ?_⟩
-  obtain ⟨D', T, W, t, bad, badY, e, F, ht, hA, hB, mA, mB, c1, c2, c3⟩ := hN (3 * a) (3 * b) (by omega) (by omega) D hD
-  exact ⟨D', _, _, e, near_of_frame F ht (by omega) (Nat.le_refl _) (Nat.le_refl _) hA hB mA mB c1 c2 c3⟩
+/-- **The structure of the whole drawing.** Every drawing with at most as many crossings as the construction is close to the normal drawing on the whole. -/
+theorem exists_regular (L : Nat) : ∃ N : Nat, ∀ m n a b : Nat, N ≤ a → N ≤ b → m ≤ 3 * a → 3 * a ≤ m + 2 → n ≤ 3 * b → 3 * b ≤ n + 2 → ∀ D : BookDrawing m n 3,
+    crossings D ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) →
+    ∃ (D' : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat), crossings D' = crossings D ∧ Regular L a b D' sb sa := by
+  obtain ⟨N, hN⟩ := exists_frame (100 + 6 * L) (1000 + 9 * L) (by omega)
+  refine ⟨N + 2 * L + 1, fun m n a b ha hb hm hm2 hn hn2 D hD => ?_⟩
+  obtain ⟨D', T, W, t, bad, badY, e, F, ht, hA, hB, mA, mB, c1, c2, c3⟩ := hN m n (by omega) (by omega) D hD
+  exact ⟨D', _, _, e, regular_of_frame hm hm2 hn hn2 (by omega) (by omega) F ht (by omega) (Nat.le_refl _) (Nat.le_refl _) hA hB mA mB c1 c2 c3⟩
 end BookCrossing.Stable

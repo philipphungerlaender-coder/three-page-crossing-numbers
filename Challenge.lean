@@ -1,28 +1,38 @@
 /-!
-# Three-page crossing numbers of complete bipartite graphs: the statements
+# Book crossing numbers of complete bipartite graphs: the statements
 
 This file contains only the definitions and the statements, without proofs. The proofs are in the library `BookCrossing`.
 `lake comparator` checks that the library proves exactly these statements and uses only the three standard axioms of Lean
 (configuration in `comparator.json`).
 
-A 3-page book drawing of `K_{m,n}` places all `m + n` vertices on a line and draws every edge in one of three half-planes bounded by the line.
-`IsBookCrossingNumber m n 3 c` says that `c` is the least possible number of crossings.
+A `k`-page book drawing of `K_{m,n}` places all `m + n` vertices on a line and draws every edge in one of `k` half-planes bounded by the line.
+`IsBookCrossingNumber m n k c` says that `c` is the least possible number of crossings, that is, the `k`-page crossing number.
+
+Three pages:
 
 * `K_{6,n}`: the crossing number is `3 ⌊(n - 1) (n - 2) / 6⌋` for `n ≤ 3`, `n = 12`, `n = 15` and all `n ≥ 18`, and smaller by `1` or `2` for the other twelve values of `n`.
-* `K_{9,n}`: the crossing number is `9 ⌊(n - 1) (n - 2) / 6⌋` for all `n ≥ 1443`, and at most `12` smaller for all `n`.
+* `K_{9,n}`: the crossing number is `9 ⌊(n - 1) (n - 2) / 6⌋` for all `n ≥ 15`, and at most `10` smaller for all `n`.
 * `K_{8,n}`: for all `n ≥ 198` the crossing number is `7 ⌊(n - 1) (n - 2) / 6⌋` minus `1`, `3` or `2` for `n ≡ 0, 1, 2` modulo `3`, and it is at most this number for all `n ≥ 4`.
 * `K_{5,n}` and `K_{7,n}`: for all large `n` the crossing number is `K5.formula n` and `K7.formula n` (defined below), and it is at most this number for all `n`.
   It is asymptotically `71 / 228 * n ^ 2` and `1581 / 1964 * n ^ 2`.
 * `K_{m,n}` with `m = 4, 7, 10, 13, ...`: the general upper bound `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋` is not optimal for large `n`, not even asymptotically.
-* `K_{m,n}` with `m ≥ 9`: at least `m (m - 1) (n ^ 2 - 3 n - 6) / 48` crossings.
+* `K_{m,n}` with `m ≥ 9`: at least `m (m - 1) (n ^ 2 - 3 n - 6) / 48` crossings, and at least `m (m - 1) / 8 * ⌊(n - 1) (n - 2) / 6⌋` if `n ≥ 15`.
 * `K_{m,n}` for all `m` and `n`: at most `U = ⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋` and at least `U - (m + n) ^ 2 / 2` crossings.
   So the crossing number divided by `m ^ 2 n ^ 2` converges to `1 / 36` for `m, n → ∞`.
 * `K_{m,n}` for all large `m` and `n`: the crossing number is exactly `U` if and only if neither `m` nor `n` leaves the remainder 1 modulo 3,
   or exactly one of them leaves the remainder 1 and the other one is divisible by 3 and smaller.
-* `K_{m,n}` for all large `m ≤ n`: the crossing number is exactly `U - gain m n`, where `gain m n` is given by a simple formula (defined below).
-  Only if `m` leaves the remainder 1 modulo 3, we need a condition: `n ≤ (2 - ε) m`, or `n ≤ (3 - ε) m` if `n` is divisible by 3.
-  For all `4 ≤ m ≤ n` the crossing number is at most `U - gain m n`.
+* `K_{m,n}` for all large `m ≤ n`: the crossing number is exactly `U - gain m n`, where `gain m n` is given by a formula (defined below).
+  Only if `m` leaves the remainder 1 modulo 3, we need a condition: `n ≤ 7 m ^ 2 / 8`. For all `4 ≤ m ≤ n` the crossing number is at most `U - gain m n`.
+  For these `m`, the formula is a maximum over the possible sizes of three groups. Groups of almost the same size suffice as long as `n / m ^ 2` is less than `4 - 8 √2 / 3 = 0.2287…` (or less than `4 / 9` if `n` leaves the remainder 2 modulo 3). For larger `n` they do not suffice.
+* `K_{m,n}` for all `m ≤ n`: the crossing number is at least `U - C n ^ 2 / m` with a constant `C`.
+* `K_{m,n}` for `m` that leave the remainder 1 modulo 3: if `m` and `n / m` are large, then `U` minus the crossing number is asymptotically `n ^ 2 / (6 m)`.
+  For all these `m ≥ 4` and all `n` the crossing number is at most `U - (n - 2) ^ 2 / (6 m + 3) + (2 m + 1) / 12`.
 * A drawing of `K_{m,n}` in which every vertex has the same number of edges on each of the three pages has at least `U` crossings.
+
+More pages:
+
+* For every number `k` of pages the crossing number is at most `m (m - 1) n (n - 1) / (4 k ^ 2)`.
+* For `k = 4, 5, 6, 7, 8` pages the crossing number is at least `c m ^ 2 n ^ 2 - m n (m + n - 1) / 4` with `c = 0.0153, 0.00934, 0.0061, 0.00422, 0.00307`.
 
 In the statements, `/` between natural numbers or integers is the division rounded down.
 -/
@@ -71,11 +81,25 @@ def K7.excess : Nat := 0x37b6d64b49edb6b6d00b416da4b6d4da4b2da426c099036425b484d
 /-- `(1581 n² - 4910 n) / 1964` rounded up, and one more if the binary digit number `n % 982` of `K7.excess` is 1 (the last digit has the number 0) -/
 def K7.formula (n : Nat) : Int := (1581 * ((n * n : Nat) : Int) - 4910 * n + 1963) / 1964 + (if Nat.testBit K7.excess (n % 982) then 1 else 0)
 
-/-- How many crossings are saved compared with `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`; here `m ≤ n`. -/
+/-- `k (k - 1) / 2` for `e = 0`, and `⌊(k - e) ^ 2 / 4⌋` for `e ≥ 1` (this is 0 for `k ≤ e`) -/
+def bonus (e k : Nat) : Nat := if e = 0 then k * (k - 1) / 2 else (k - e) * (k - e) / 4
+
+/-- The number of crossings saved by a drawing for `m ≡ 1 (mod 3)`, compared with `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`. One group of the second part has `n0 = n / 3 - i` vertices, the other two groups
+have `n1 = ⌊(n - n0) / 2⌋` and `n2 = ⌈(n - n0) / 2⌉` vertices, and `k` and `l` are the numbers of edges on another page at the two corners. -/
+def saving (m n i k l : Nat) : Int :=
+  let a : Int := (m / 3 : Nat)
+  let n0 := n / 3 - i; let n1 := (n - n0) / 2; let n2 := (n - n0 + 1) / 2
+  (k + l) * n0 - a * (k * ((k : Int) - (n2 - n0 : Nat)) + l * ((l : Int) - (n1 - n0 : Nat))) - k * l + (max (bonus (n2 - n0) k) (bonus (n1 - n0) l) : Nat)
+    - (a * a + a - 1) * ((n0 * (n0 - 1) / 2 + n1 * (n1 - 1) / 2 + n2 * (n2 - 1) / 2 : Nat) - ((n - 1) * (n - 2) / 6 : Nat))
+
+/-- the maximum of `F 0, F 1, …, F r` -/
+def maxUpTo (F : Nat → Int) : Nat → Int
+  | 0 => F 0
+  | r + 1 => max (maxUpTo F r) (F (r + 1))
+
+/-- How many crossings are saved compared with `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`; here `m ≤ n`. For `m ≡ 1 (mod 3)` this is the maximum of `saving m n i k l` over `i ≤ 2` and all `k, l`, where `k, l ≤ m / 3` if `i = 0`. -/
 def gain (m n : Nat) : Nat :=
-  if m % 3 = 1 ∧ n % 3 = 1 then max (n / 3) (2 * (n / 3) - m / 3 - 1)
-  else if m % 3 = 1 ∧ n % 3 = 2 then 2 * (n / 3) - 1
-  else if m % 3 = 1 ∧ n % 3 = 0 then 2 * (n / 3 - m / 3) - 1
+  if m % 3 = 1 then (maxUpTo (fun i => maxUpTo (fun k => maxUpTo (fun l => saving m n i k l) (if i = 0 then m / 3 else n)) (if i = 0 then m / 3 else n)) 2).toNat
   else if m % 3 = 2 ∧ n % 3 = 1 then 2 * (m / 3) - 1
   else 0
 
@@ -133,12 +157,12 @@ theorem K8.crossing_number_K8n_upper (n c : Nat) (hn : 4 ≤ n) (h : IsBookCross
 theorem K8.crossing_number_K8n_exact (n c : Nat) (hn : 198 ≤ n) (h : IsBookCrossingNumber 8 n 3 c) :
     c + (if n % 3 = 0 then 1 else if n % 3 = 1 then 3 else 2) = 7 * ((n - 1) * (n - 2) / 6) := sorry
 
-/-- The 3-page crossing number `c` of `K_{9,n}` satisfies `(3 n² - 9 n - 18) / 2 ≤ c ≤ 9 ⌊(n - 1) (n - 2) / 6⌋`. -/
+/-- The 3-page crossing number `c` of `K_{9,n}` satisfies `(3 n² - 9 n - 14) / 2 ≤ c ≤ 9 ⌊(n - 1) (n - 2) / 6⌋`. -/
 theorem K9.crossing_number_K9n (n c : Nat) (h : IsBookCrossingNumber 9 n 3 c) :
-    3 * (n * n) ≤ 2 * c + 9 * n + 18 ∧ c ≤ 9 * ((n - 1) * (n - 2) / 6) := sorry
+    3 * (n * n) ≤ 2 * c + 9 * n + 14 ∧ c ≤ 9 * ((n - 1) * (n - 2) / 6) := sorry
 
-/-- For `n ≥ 1443` the 3-page crossing number of `K_{9,n}` is `9 ⌊(n - 1) (n - 2) / 6⌋`. -/
-theorem K9.crossing_number_K9n_exact (n c : Nat) (hn : 1443 ≤ n) (h : IsBookCrossingNumber 9 n 3 c) :
+/-- For `n ≥ 15` the 3-page crossing number of `K_{9,n}` is `9 ⌊(n - 1) (n - 2) / 6⌋`. -/
+theorem K9.crossing_number_K9n_exact (n c : Nat) (hn : 15 ≤ n) (h : IsBookCrossingNumber 9 n 3 c) :
     c = 9 * ((n - 1) * (n - 2) / 6) := sorry
 
 /-- `c / n²` converges to `3 / 2`. -/
@@ -148,6 +172,10 @@ theorem K9.limit_K9n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤
 /-- Every 3-page drawing of `K_{m,n}` with `m = d + 9` has at least `m (m - 1) (n² - 3 n - 6) / 48` crossings. -/
 theorem K9.lower_bound_general (n d : Nat) (D : BookDrawing (d + 9) n 3) :
     (d + 9) * (d + 9 - 1) * (n * n) ≤ 48 * crossings D + (d + 9) * (d + 9 - 1) * (3 * n + 6) := sorry
+
+/-- For `n ≥ 15` every 3-page drawing of `K_{m,n}` with `m = d + 9` has at least `m (m - 1) / 8 * ⌊(n - 1) (n - 2) / 6⌋` crossings. -/
+theorem K9.lower_bound_general_exact (n : Nat) (hn : 15 ≤ n) (d : Nat) (D : BookDrawing (d + 9) n 3) :
+    (d + 9) * (d + 9 - 1) * ((n - 1) * (n - 2) / 6) ≤ 8 * crossings D := sorry
 
 /-- Let `m = 3 a + 1` with `a ≥ 1`, and let `D = (6 a³ - 5 a² + 7 a - 4) / 2`. The 3-page crossing number `c` of `K_{m,n}` satisfies
 `c ≤ 3 D / (3 D + 2) * (a (3 a - 1) / 12) * (n + 3 D + 1)²`. The general upper bound in `crossing_number_Kmn` is about `a (3 a - 1) / 12 * n²`, so it is not asymptotically optimal for these `m`. -/
@@ -168,11 +196,32 @@ theorem crossing_number_Kmn_eq_iff : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → N
 theorem crossing_number_Kmn_upper (m n c : Nat) (hm : 4 ≤ m) (hmn : m ≤ n) (h : IsBookCrossingNumber m n 3 c) :
     c + gain m n ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := sorry
 
-/-- For all sufficiently large `m ≤ n`, the 3-page crossing number of `K_{m,n}` is `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - gain m n`
-if `m` does not leave the remainder 1 modulo 3, or if `n ≤ (2 - ε) m`, or if `n` is divisible by 3 and `n ≤ (3 - ε) m`. -/
-theorem crossing_number_Kmn_exact (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → m ≤ n →
-    m % 3 ≠ 1 ∨ (n : Rat) ≤ (2 - ε) * m ∨ (n % 3 = 0 ∧ (n : Rat) ≤ (3 - ε) * m) → IsBookCrossingNumber m n 3 c →
+/-- For all sufficiently large `m ≤ n`, the 3-page crossing number of `K_{m,n}` is `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - gain m n` if `m` does not leave the remainder 1 modulo 3 or if `n ≤ 7 m² / 8`. -/
+theorem crossing_number_Kmn_exact : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → m ≤ n → m % 3 ≠ 1 ∨ 8 * n ≤ 7 * (m * m) → IsBookCrossingNumber m n 3 c →
     c + gain m n = (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := sorry
+
+/-- When do groups of almost the same size (`i = 0`) suffice? The threshold for `n / m²` is `4 - 8 √2 / 3 = 0.2287…` if `n` leaves the remainder 0 or 1 modulo 3, and `4 / 9` if `n` leaves the remainder 2.
+For all sufficiently large `m ≤ n` with `m ≡ 1 (mod 3)`: if `n ≤ (p / q) m²` with `p / q` below the threshold, the 3-page crossing number of `K_{m,n}` is `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - saving m n 0 k l` for suitable `k, l ≤ m / 3`;
+if `n ≥ (p / q) m²` with `p / q` above the threshold, it is smaller than each of these numbers. For `p ≤ q`, the inequality `72 p q < 16 q² + 9 p²` means that `p / q` is below `4 - 8 √2 / 3`. -/
+theorem crossing_number_Kmn_threshold (p q : Nat) : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → m ≤ n → m % 3 = 1 → IsBookCrossingNumber m n 3 c →
+    (q * n ≤ p * (m * m) → (n % 3 ≠ 2 ∧ p < q ∧ 72 * (p * q) < 16 * (q * q) + 9 * (p * p)) ∨ (n % 3 = 2 ∧ 9 * p < 4 * q) →
+      ∃ k l : Nat, k ≤ m / 3 ∧ l ≤ m / 3 ∧ c + saving m n 0 k l = ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) : Nat)) ∧
+    (p * (m * m) ≤ q * n → (n % 3 ≠ 2 ∧ 16 * (q * q) + 9 * (p * p) < 72 * (p * q)) ∨ (n % 3 = 2 ∧ 4 * q < 9 * p) →
+      ∀ k l : Nat, k ≤ m / 3 → l ≤ m / 3 → c + saving m n 0 k l < ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) : Nat)) := sorry
+
+/-- There is a constant `C` such that for all `m ≤ n` the 3-page crossing number `c` of `K_{m,n}` satisfies `c ≥ U - C n² / m` with `U = ⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`. -/
+theorem crossing_number_Kmn_error : ∃ C : Nat, ∀ m n c : Nat, m ≤ n → IsBookCrossingNumber m n 3 c →
+    m * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) ≤ m * c + C * (n * n) := sorry
+
+/-- Let `m` leave the remainder 1 modulo 3, and let `U = ⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋`. For every `T ≥ 1`, if `m` and `n / m` are sufficiently large, the 3-page crossing number `c` of `K_{m,n}`
+satisfies `(1/6 - 1/(6 T)) n² / m ≤ U - c ≤ (1/6 + 1/(6 T)) n² / m`. So `U - c` is asymptotically `n² / (6 m)`. -/
+theorem crossing_number_one_mod_three_wide (T : Nat) (hT : 1 ≤ T) : ∃ N K : Nat, ∀ m n c : Nat, N ≤ m → K * m ≤ n → m % 3 = 1 → IsBookCrossingNumber m n 3 c →
+    6 * T * m * c + (T - 1) * (n * n) ≤ 6 * T * m * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) ∧
+    6 * T * m * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) ≤ 6 * T * m * c + (T + 1) * (n * n) := sorry
+
+/-- If `m ≥ 4` leaves the remainder 1 modulo 3, then the 3-page crossing number `c` of `K_{m,n}` satisfies `c ≤ U - (n - 2)² / (6 m + 3) + (2 m + 1) / 12` with the same number `U`. -/
+theorem crossing_number_one_mod_three_order (m n c : Nat) (hm : m % 3 = 1) (hm4 : 4 ≤ m) (h : IsBookCrossingNumber m n 3 c) :
+    12 * (2 * m + 1) * c + 4 * ((n - 2) * (n - 2)) ≤ 12 * (2 * m + 1) * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) + (2 * m + 1) * (2 * m + 1) := sorry
 
 /-- For large `m` and `n`, the quotient `c / (m² n²)` lies between `1 / 36 - ε` and `1 / 36`: the limit is `1 / 36`. -/
 theorem limit_Kmn (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ c : Nat, IsBookCrossingNumber m n 3 c →
@@ -181,12 +230,30 @@ theorem limit_Kmn (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n : Nat, N ≤ 
 /-- If every vertex has the same number of edges on each of the three pages, then there are at least `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋` crossings. -/
 theorem crossings_balanced (m n : Nat) (D : BookDrawing m n 3) (h : Balanced D) : (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) ≤ crossings D := sorry
 
+/-- For every number `k` of pages the crossing number is at most `(1 / k²) (m choose 2) (n choose 2)` (de Klerk, Pasechnik and Salazar). -/
+theorem crossing_number_pages_upper (m n k c : Nat) (hk : 0 < k) (h : IsBookCrossingNumber m n k c) : 4 * (k * k) * c ≤ m * (m - 1) * (n * (n - 1)) := sorry
+
+/-- The 4-page crossing number `c` of `K_{m,n}` satisfies `0.0153 m² n² - m n (m + n) / 4 + m n / 4 ≤ c ≤ m (m - 1) n (n - 1) / 64`. -/
+theorem crossing_number_four_pages (m n c : Nat) (h : IsBookCrossingNumber m n 4 c) :
+    153 * (m * m * (n * n)) + 2500 * (m * n) ≤ 10000 * c + 2500 * (m * n * (m + n)) ∧ 64 * c ≤ m * (m - 1) * (n * (n - 1)) := sorry
+
+/-- The 5-page crossing number `c` of `K_{m,n}` satisfies `0.00934 m² n² - m n (m + n) / 4 + m n / 4 ≤ c ≤ m (m - 1) n (n - 1) / 100`. -/
+theorem crossing_number_five_pages (m n c : Nat) (h : IsBookCrossingNumber m n 5 c) :
+    467 * (m * m * (n * n)) + 12500 * (m * n) ≤ 50000 * c + 12500 * (m * n * (m + n)) ∧ 100 * c ≤ m * (m - 1) * (n * (n - 1)) := sorry
+
+/-- The 6-page crossing number `c` of `K_{m,n}` satisfies `0.0061 m² n² - m n (m + n) / 4 + m n / 4 ≤ c ≤ m (m - 1) n (n - 1) / 144`. -/
+theorem crossing_number_six_pages (m n c : Nat) (h : IsBookCrossingNumber m n 6 c) :
+    61 * (m * m * (n * n)) + 2500 * (m * n) ≤ 10000 * c + 2500 * (m * n * (m + n)) ∧ 144 * c ≤ m * (m - 1) * (n * (n - 1)) := sorry
+
+/-- The 7-page crossing number `c` of `K_{m,n}` satisfies `0.00422 m² n² - m n (m + n) / 4 + m n / 4 ≤ c ≤ m (m - 1) n (n - 1) / 196`. -/
+theorem crossing_number_seven_pages (m n c : Nat) (h : IsBookCrossingNumber m n 7 c) :
+    211 * (m * m * (n * n)) + 12500 * (m * n) ≤ 50000 * c + 12500 * (m * n * (m + n)) ∧ 196 * c ≤ m * (m - 1) * (n * (n - 1)) := sorry
+
+/-- The 8-page crossing number `c` of `K_{m,n}` satisfies `0.00307 m² n² - m n (m + n) / 4 + m n / 4 ≤ c ≤ m (m - 1) n (n - 1) / 256`. -/
+theorem crossing_number_eight_pages (m n c : Nat) (h : IsBookCrossingNumber m n 8 c) :
+    307 * (m * m * (n * n)) + 25000 * (m * n) ≤ 100000 * c + 25000 * (m * n * (m + n)) ∧ 256 * c ≤ m * (m - 1) * (n * (n - 1)) := sorry
+
 /-- The crossing numbers in these statements exist. -/
-theorem exists_crossing_number (m n : Nat) : ∃ c, IsBookCrossingNumber m n 3 c := sorry
-theorem K5.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 5 n 3 c := sorry
-theorem K6.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 6 n 3 c := sorry
-theorem K7.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 7 n 3 c := sorry
-theorem K8.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 8 n 3 c := sorry
-theorem K9.exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 9 n 3 c := sorry
+theorem exists_crossing_number_pages (m n k : Nat) (hk : 0 < k) : ∃ c, IsBookCrossingNumber m n k c := sorry
 
 end BookCrossing

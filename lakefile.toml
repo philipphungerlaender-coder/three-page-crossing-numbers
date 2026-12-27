@@ -1,7 +1,7 @@
 name = "BookCrossing"
-version = "0.10.0"
+version = "0.11.0"
 defaultTargets = ["BookCrossing"]
-description = "Formal proofs for three-page crossing numbers of complete bipartite graphs"
+description = "Formal proofs for book crossing numbers of complete bipartite graphs"
 keywords = ["combinatorics", "graph theory", "crossing number", "book drawing"]
 license = "Apache-2.0"
 

@@ -3,7 +3,7 @@ import BookCrossing.Finite.Bound
 /-! Created by `certificates/m9/kurz/kurz.py`. -/
 namespace BookCrossing.K9.Exact
 open BookCrossing.Finite
-/-- the costs of the 65 types that remain from the list `L1` -/
+/-- the costs of the 65 types that remain from the list `F0` -/
 def A1 : Mat := ⟨65, R1⟩
 /-- a quadratic form for all types outside `X1` -/
 def Q1a : QC := ⟨90000, 41513, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [

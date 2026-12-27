@@ -1,6 +1,6 @@
 # Enumeration for K_{6,n}
 
-These programs check the values of ν₃(K_{6,n}) in Theorem 1(a) of the paper a second time: ν₃(K_{6,n}) = U(n) with U(n) = 3⌊(n − 1)(n − 2)/6⌋ for n ≤ 3, for n = 12, 15 and for all n ≥ 18, and ν₃(K_{6,n}) is 1 less for n = 4, …, 9, 13, 14, 16, 17 and 2 less for n = 10, 11. They are not needed for the formal proof, in which the Lean kernel carries out its own searches. Before the formal proof was found, the values for n < 303 relied on these programs.
+These programs check the values of ν₃(K_{6,n}) in Theorem 3(a) of the paper a second time: ν₃(K_{6,n}) = U(n) with U(n) = 3⌊(n − 1)(n − 2)/6⌋ for n ≤ 3, for n = 12, 15 and for all n ≥ 18, and ν₃(K_{6,n}) is 1 less for n = 4, …, 9, 13, 14, 16, 17 and 2 less for n = 10, 11. They are not needed for the formal proof, in which the Lean kernel carries out its own searches. Before the formal proof was found, the values for n < 303 relied on these programs.
 
 The programs list all multisets of n types with cost at most (n − 1)(n − 2)/2 up to symmetry, for n = 2, 3, …, 24, and count those without a good triple. From n = 22 on every multiset in the list contains a good triple. If such a triple is removed, the cost decreases by at least U(n) − U(n − 3), so an induction gives the values for all n.
 

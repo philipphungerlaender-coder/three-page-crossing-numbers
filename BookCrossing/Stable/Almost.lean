@@ -1,8 +1,6 @@
 import BookCrossing.Stable.Every
 import BookCrossing.Stable.Normal
-/-!
-# Almost all drawings of `K_{3,4}` in a good drawing are normal
--/
+/-! # Almost all drawings of `K_{3,4}` in a good drawing are normal -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag
 
@@ -244,7 +242,6 @@ theorem normal_re {C : Cf} (hg : Good C) (hd : Dist C) {s0 s1 s2 t0 t1 t2 t3 : N
 /-! ## The patterns in `D4` -/
 /-- a drawing with the pattern `k, I` -/
 def cC (k I : Nat) : Cf := ⟨ent (wa k), ent (wb k), fun a b => up I (ed a b)⟩
-theorem zz_cC (k I : Nat) : zz (cC k I).x (cC k I).y = can k := rfl
 theorem fits_congr {z f f' : Nat → Nat} (h : ∀ l, l < 7 → f l = f' l) (hf : Fits z f) : Fits z f' := by
   obtain ⟨a, ha, h1⟩ := hf
   refine ⟨a, ha, fun b d hb hd e => ?_⟩

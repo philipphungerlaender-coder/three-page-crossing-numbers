@@ -2,10 +2,12 @@
 // Call: nsearch m n seconds seed goal T1 T0 steps_per_vertex (used: goal 0 or -99999, T1 = 1.2, T0 = 0.2, 100 steps per vertex)
 // Five more arguments x_0 ... x_4: start from the drawing with these multiplicities of the types s_0, ..., s_4 in Section 3 of the paper instead (used with T1 = 0.7).
 // One more argument, 1 or 2: in this drawing the edges between the vertices of type s_0 and the third or the second block are moved to their normal page.
+// Instead of these five numbers, one more argument: start from the drawing in this file, one token per vertex in the order of the spine as in the output (see start.py).
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
 #include <vector>
+#include <string>
 #include <random>
 #include <chrono>
 #include <algorithm>
@@ -34,6 +36,11 @@ int main(int argc,char**argv){
       for(int s=0;s<m;s++)for(int v=m;v<N;v++)pg[s][v]=pg[v][s]=S[ty[v]][blk[s]]-'0';
       int var=argc>14?atoi(argv[14]):0; // 1: edges between s_0 and the third block on the normal page, 2: the same for the second block
       for(int s=0;s<m;s++)for(int v=m;v<N;v++) if(ty[v]==0){ if((var&1)&&blk[s]==2) pg[s][v]=pg[v][s]=2; if((var&2)&&blk[s]==1) pg[s][v]=pg[v][s]=1; } }
+    if(argc==10){ // start from a drawing in a file: one token per vertex in the order of the spine, a or b followed by the pages of the edges to the a-vertices
+      static vector<string> tk; if(tk.empty()){ FILE*f=fopen(argv[9],"r"); static char w[4096]; if(!f) return 1; while(fscanf(f,"%4095s",w)==1) tk.push_back(w); fclose(f); }
+      if((int)tk.size()!=N){fprintf(stderr,"file\n");return 1;}
+      int na=0,nb0=m; for(int i=0;i<N;i++) ord_[i]=tk[i][0]=='a'?na++:nb0++; if(na!=m){fprintf(stderr,"file\n");return 1;}
+      for(int i=0;i<N;i++) if(tk[i][0]=='b') for(int s=0;s<m;s++) pg[s][ord_[i]]=pg[ord_[i]][s]=tk[i][1+s]-'0'; }
     long c=total(), rb=c; double T1r=T1*(0.4+0.6*U(rng)); long steps=(long)spv*N;
     for(long st=0;st<steps;st++){ double Te=T1r*pow(T0/T1r,(double)st/steps);
       int x=rng()%N; int L[MAXV],k=0; int px=-1; for(int i=0;i<N;i++) if(ord_[i]!=x) L[k++]=ord_[i]; else px=i; int R=N-1;

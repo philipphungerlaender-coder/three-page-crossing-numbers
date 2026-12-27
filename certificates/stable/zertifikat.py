@@ -1,6 +1,6 @@
 """Evaluation of the certificates in exact integers (NumPy). Used by pruefe_mn.py and pruefe_stable.py.
 
-A certificate consists of integer functions for two further vertices or pairs of vertices next to some fixed ones (Section 8 of the paper).
+A certificate consists of integer functions for two further vertices or pairs of vertices next to some fixed ones (Section 4 of the paper).
 `Certificate(path, ...)` reads them from a Lean file, `Certificate.sums(X, F)` returns for the drawings of K_{3,4} with the three vertices a at the
 positions X (out of 0, ..., 6 on the circle) and the pages F[:, i, j] of the edges a_i b_j the sums over all 144 ways to name the vertices of
 
