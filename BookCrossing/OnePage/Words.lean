@@ -311,4 +311,34 @@ def wb : Nat → List Nat
   | 8 => [2, 3, 5, 7]
   | _ => [1, 3, 5, 7]
 def ten : List Nat := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+/-! ## Pairs of edges with a common vertex -/
+/-- the 48 pairs of edges with a common vertex -/
+def adj : List (Nat × Nat) :=
+  [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3), (4, 5), (4, 6), (4, 7), (5, 6), (5, 7), (6, 7), (8, 9), (8, 10), (8, 11), (9, 10), (9, 11), (10, 11), (12, 13), (12, 14), (12, 15), (13, 14), (13, 15), (14, 15), (0, 4), (0, 8), (0, 12), (4, 8), (4, 12), (8, 12), (1, 5), (1, 9), (1, 13), (5, 9), (5, 13), (9, 13), (2, 6), (2, 10), (2, 14), (6, 10), (6, 14), (10, 14), (3, 7), (3, 11), (3, 15), (7, 11), (7, 15), (11, 15)]
+theorem adj_ok : ∀ p, p ∈ adj → p.1 ≠ p.2 ∧ p.1 < 16 ∧ p.2 < 16 := by decide
+theorem sym4_one (F : Nat → Int) : sym4 (fun a _ _ _ => F a) 0 1 2 3 = 6 * (F 0 + F 1 + F 2 + F 3) := by simp only [sym4, sym3]; omega
+theorem sym4_two (F : Nat → Nat → Int) :
+    sym4 (fun a b _ _ => F a b) 0 1 2 3 = 2 * (F 0 1 + F 0 2 + F 0 3 + (F 1 0 + F 1 2 + F 1 3) + (F 2 0 + F 2 1 + F 2 3) + (F 3 0 + F 3 1 + F 3 2)) := by
+  simp only [sym4, sym3]; omega
+theorem U0_list (f : Nat → Bool) : sym (fun i0 i1 _ _ j0 j1 _ _ => U0 (fun i j => f (cod i j)) i0 i1 j0 j1) 0 1 2 3 0 1 2 3 = 24 * lsum (valX f) adj := by
+  have h1 : ∀ i0 i1, sym4 (fun j0 j1 _ _ => U0 (fun i j => f (cod i j)) i0 i1 j0 j1) 0 1 2 3 =
+      2 * (valX f (cod i0 0, cod i0 1) + valX f (cod i0 0, cod i0 2) + valX f (cod i0 0, cod i0 3) + (valX f (cod i0 1, cod i0 0) + valX f (cod i0 1, cod i0 2) + valX f (cod i0 1, cod i0 3))
+        + (valX f (cod i0 2, cod i0 0) + valX f (cod i0 2, cod i0 1) + valX f (cod i0 2, cod i0 3)) + (valX f (cod i0 3, cod i0 0) + valX f (cod i0 3, cod i0 1) + valX f (cod i0 3, cod i0 2)))
+      + 6 * (valX f (cod i0 0, cod i1 0) + valX f (cod i0 1, cod i1 1) + valX f (cod i0 2, cod i1 2) + valX f (cod i0 3, cod i1 3)) := by
+    intro i0 i1
+    rw [← sym4_two fun j0 j1 => valX f (cod i0 j0, cod i0 j1), ← sym4_one fun j0 => valX f (cod i0 j0, cod i1 j0), ← sym4_add]
+    rfl
+  unfold sym
+  rw [sym4_ext (fun i0 i1 _ _ => h1 i0 i1), sym4_add (fun i0 _ _ _ => 2 * (valX f (cod i0 0, cod i0 1) + valX f (cod i0 0, cod i0 2) + valX f (cod i0 0, cod i0 3) + (valX f (cod i0 1, cod i0 0) + valX f (cod i0 1, cod i0 2) + valX f (cod i0 1, cod i0 3))
+        + (valX f (cod i0 2, cod i0 0) + valX f (cod i0 2, cod i0 1) + valX f (cod i0 2, cod i0 3)) + (valX f (cod i0 3, cod i0 0) + valX f (cod i0 3, cod i0 1) + valX f (cod i0 3, cod i0 2))))
+      (fun i0 i1 _ _ => 6 * (valX f (cod i0 0, cod i1 0) + valX f (cod i0 1, cod i1 1) + valX f (cod i0 2, cod i1 2) + valX f (cod i0 3, cod i1 3))),
+    sym4_one fun i0 => 2 * (valX f (cod i0 0, cod i0 1) + valX f (cod i0 0, cod i0 2) + valX f (cod i0 0, cod i0 3) + (valX f (cod i0 1, cod i0 0) + valX f (cod i0 1, cod i0 2) + valX f (cod i0 1, cod i0 3))
+        + (valX f (cod i0 2, cod i0 0) + valX f (cod i0 2, cod i0 1) + valX f (cod i0 2, cod i0 3)) + (valX f (cod i0 3, cod i0 0) + valX f (cod i0 3, cod i0 1) + valX f (cod i0 3, cod i0 2))),
+    sym4_two fun i0 i1 => 6 * (valX f (cod i0 0, cod i1 0) + valX f (cod i0 1, cod i1 1) + valX f (cod i0 2, cod i1 2) + valX f (cod i0 3, cod i1 3))]
+  have c : ∀ a b, valX f (a, b) = valX f (b, a) := fun a b => by unfold valX; rw [Bool.and_comm]
+  have e : ∀ i j, cod i j = 4 * i + j := fun _ _ => rfl
+  simp only [e, adj, lsum, Nat.mul_zero, Nat.zero_add, Nat.mul_one, Nat.add_zero, Nat.reduceMul, Nat.reduceAdd]
+  simp only [c 1 0, c 2 0, c 3 0, c 2 1, c 3 1, c 3 2, c 5 4, c 6 4, c 7 4, c 6 5, c 7 5, c 7 6, c 9 8, c 10 8, c 11 8, c 10 9, c 11 9, c 11 10, c 13 12, c 14 12, c 15 12, c 14 13, c 15 13, c 15 14, c 4 0, c 8 0, c 12 0, c 8 4, c 12 4, c 12 8, c 5 1, c 9 1, c 13 1, c 9 5, c 13 5, c 13 9, c 6 2, c 10 2, c 14 2, c 10 6, c 14 6, c 14 10, c 7 3, c 11 3, c 15 3, c 11 7, c 15 7, c 15 11]
+  omega
 end BookCrossing.OnePage

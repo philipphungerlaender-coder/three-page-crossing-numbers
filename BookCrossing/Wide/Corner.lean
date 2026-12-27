@@ -162,6 +162,26 @@ theorem gL_split : gS D sb sa p + (su fun q => su fun t => bi (OF D sb sa p q t)
 def XT (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (a c : Nat) (p : Fin m) : Int :=
   su fun v => su fun w => bi (LB D sb v w) * (bi (Nat.beq (gb sb v) (pl c 1) && (!OL (gb sb) (ga sa) (off D sb sa) w p && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) * XB D sb sa a v w)
 theorem XT_nonneg : 0 ≤ XT D sb sa a c p := su_nonneg fun _ => su_nonneg fun _ => Int.mul_nonneg (bi_nonneg _) (Int.mul_nonneg (bi_nonneg _) (XB_nonneg _ _))
+/-- a vertex of `B_{c+1}` with exactly one wrong edge to the right neighbour, with `f = 2` -/
+def gd (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) (v : Fin n) : Bool :=
+  Nat.beq (gb sb v) (pl c 1) && (decide (rho (gb sb) (ga sa) (off D sb sa) v = 0) && decide (rho' (gb sb) (ga sa) (off D sb sa) v = 1))
+theorem gd_iff {v : Fin n} : gd D sb sa c v = true ↔ gb sb v = pl c 1 ∧ rho (gb sb) (ga sa) (off D sb sa) v = 0 ∧ rho' (gb sb) (ga sa) (off D sb sa) v = 1 := by
+  unfold gd; simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff]
+/-- the wrong edges of `w` to the left neighbour in a quadratic form -/
+def qd (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (w : Fin n) : Int :=
+  lam (gb sb) (ga sa) (off D sb sa) w * lam (gb sb) (ga sa) (off D sb sa) w + lam' (gb sb) (ga sa) (off D sb sa) w * lam' (gb sb) (ga sa) (off D sb sa) w + lam (gb sb) (ga sa) (off D sb sa) w * lam' (gb sb) (ga sa) (off D sb sa) w
+theorem qd_nonneg (w : Fin n) : 0 ≤ qd D sb sa w := by
+  have e := edges_b (J := gb sb) (I := ga sa) (f := off D sb sa) w
+  have h1 := mul_self_nonneg (lam (gb sb) (ga sa) (off D sb sa) w)
+  have h2 := mul_self_nonneg (lam' (gb sb) (ga sa) (off D sb sa) w)
+  have h3 := Int.mul_nonneg e.2.2.1 e.2.2.2
+  unfold qd; omega
+/-- another part of the words of `B_{c+1}` that is left: the pairs whose first vertex is one of the vertices `gd` -/
+def XY (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) : Int :=
+  su fun v => su fun w => bi (LB D sb v w) * (bi (gd D sb sa c v) * (4 * qd D sb sa w))
+theorem XY_nonneg : 0 ≤ XY D sb sa c := su_nonneg fun _ => su_nonneg fun _ => Int.mul_nonneg (bi_nonneg _) (Int.mul_nonneg (bi_nonneg _) (Int.mul_nonneg (by decide) (qd_nonneg _)))
+/-- the word of a vertex with exactly one wrong edge to the right neighbour, with `f = 2` -/
+theorem word_good (y y' : Int) : wt3 (0 - (0 + 1) + y') (0 + 0 + y) (-2 - (y' + y) + 1) = 4 * (y * y + y' * y' + y * y') + 4 * y := by unfold wt3; grind
 /-- the words of the vertices of `B_{c+1}` -/
 theorem Cor.XB1 (h : Cor R L a b D sb sa c μ τ β p s) {v w : Fin n} (r : LB D sb v w = true) (jv : gb sb v = pl c 1) : XB D sb sa a v w =
     wt3 (0 - (rho (gb sb) (ga sa) (off D sb sa) v + rho' (gb sb) (ga sa) (off D sb sa) v) + lam' (gb sb) (ga sa) (off D sb sa) w) (0 + rho (gb sb) (ga sa) (off D sb sa) v + lam (gb sb) (ga sa) (off D sb sa) w)
@@ -174,7 +194,7 @@ theorem side_num {a k W C2 : Int} (ha : 2 ≤ a) (e : k * k = k + 2 * C2) (hW : 
   rw [e]; grind
 /-- **The contribution of the special edges on one side.** There are `k` of them, and they end at arbitrary vertices of `B_{c+1}`. -/
 theorem Cor.side_ge (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : k = ct (OS D sb sa p)) :
-    4 * (k * (V0 a b β + τ * (a - 1))) + 4 * ((a - 1) * (k * k - k)) + XT D sb sa a c p ≤ 4 * gS D sb sa p + SXB D sb sa a (pl c 1) + 4 * (k * su fun t => bi (LA D sa p t) * sig (gb sb) (ga sa) (off D sb sa) t) := by
+    4 * (k * (V0 a b β + τ * (a - 1))) + 4 * ((a - 1) * (k * k - k)) + XT D sb sa a c p + XY D sb sa c ≤ 4 * gS D sb sa p + SXB D sb sa a (pl c 1) + 4 * (k * su fun t => bi (LA D sa p t) * sig (gb sb) (ga sa) (off D sb sa) t) := by
   have ob := ord_b (D := D) h.near.rb
   have z := h.drw.reg.sizes
   have pp := pl_12 h.hc
@@ -192,11 +212,29 @@ theorem Cor.side_ge (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : k =
   -- all pairs
   have key : 0 ≤ su fun v => su fun w => bi (LB D sb v w) * (4 * (bi (J v) * (lam' (gb sb) (ga sa) (off D sb sa) w - lam (gb sb) (ga sa) (off D sb sa) w) - bi (J w) * (2 * rho (gb sb) (ga sa) (off D sb sa) v + rho' (gb sb) (ga sa) (off D sb sa) v))
       + bi (Nat.beq (gb sb v) (pl c 1)) * XB D sb sa a v w + 4 * (bi (J v && J w) + (a + 1) * (bi (J w) - bi (J v && J w)))
-        - bi (Nat.beq (gb sb v) (pl c 1) && (!J w && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) * XB D sb sa a v w) := by
+        - bi (Nat.beq (gb sb v) (pl c 1) && (!J w && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) * XB D sb sa a v w - bi (gd D sb sa c v) * (4 * qd D sb sa w)) := by
     refine su_nonneg fun v => su_nonneg fun w => bi_mul_nonneg fun r => ?_
     have ev := edges_b (J := gb sb) (I := ga sa) (f := off D sb sa) v
     have ew := edges_b (J := gb sb) (I := ga sa) (f := off D sb sa) w
     have n0 := XB_nonneg (D := D) (sb := sb) (sa := sa) (a := a) v w
+    cases gv : gd D sb sa c v
+    case true =>
+      -- the vertices with exactly one wrong edge to the right neighbour
+      obtain ⟨jv, v1, v2⟩ := gd_iff.1 gv
+      have x := h.XB1 r jv
+      rw [v1, v2, word_good] at x
+      have q0 := qd_nonneg (D := D) (sb := sb) (sa := sa) w
+      have qe : qd D sb sa w = lam (gb sb) (ga sa) (off D sb sa) w * lam (gb sb) (ga sa) (off D sb sa) w + lam' (gb sb) (ga sa) (off D sb sa) w * lam' (gb sb) (ga sa) (off D sb sa) w + lam (gb sb) (ga sa) (off D sb sa) w * lam' (gb sb) (ga sa) (off D sb sa) w := rfl
+      rw [← qe] at x
+      have z : xl (gb sb) (ga sa) (off D sb sa) w = 0 → qd D sb sa w = 0 ∧ lam (gb sb) (ga sa) (off D sb sa) w = 0 ∧ lam' (gb sb) (ga sa) (off D sb sa) w = 0 := fun g => by
+        have e := no_edges.2 g
+        rw [qe, e.1, e.2]; exact ⟨rfl, rfl, rfl⟩
+      rw [jv, Nat.beq_refl, v1, v2, x]
+      cases J v <;> cases J w <;> by_cases g : xl (gb sb) (ga sa) (off D sb sa) w = 0
+      all_goals first | rw [decide_eq_true g, (z g).1, (z g).2.1, (z g).2.2] | rw [decide_eq_false g]
+      all_goals simp only [Bool.and_false, Bool.and_true, Bool.not_true, Bool.not_false, bi_false (p := false) rfl, bi_true (p := true) rfl, Int.zero_mul, Int.one_mul]
+      all_goals omega
+    rw [bi_false (p := false) rfl, Int.zero_mul, Int.sub_zero]
     cases e1 : J v
     · cases e2 : J w
       · have n1 := Int.mul_le_mul_of_nonneg_right (bi_le (p := Nat.beq (gb sb v) (pl c 1) && (!false && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) (q := Nat.beq (gb sb v) (pl c 1)) fun r => (Bool.and_eq_true_iff.1 r).1) n0
@@ -245,14 +283,14 @@ theorem Cor.side_ge (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : k =
     su_congr fun v => su_congr fun w => by rw [os_eb, os_eb, hJ]
   have e5 : (su fun v => su fun w => bi (LB D sb v w) * (4 * (bi (J v) * (lam' (gb sb) (ga sa) (off D sb sa) w - lam (gb sb) (ga sa) (off D sb sa) w) - bi (J w) * (2 * rho (gb sb) (ga sa) (off D sb sa) v + rho' (gb sb) (ga sa) (off D sb sa) v))
       + bi (Nat.beq (gb sb v) (pl c 1)) * XB D sb sa a v w + 4 * (bi (J v && J w) + (a + 1) * (bi (J w) - bi (J v && J w)))
-        - bi (Nat.beq (gb sb v) (pl c 1) && (!J w && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) * XB D sb sa a v w)) =
+        - bi (Nat.beq (gb sb v) (pl c 1) && (!J w && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) * XB D sb sa a v w - bi (gd D sb sa c v) * (4 * qd D sb sa w))) =
       4 * side D sb sa (OS D sb sa p) - 4 * (su fun v => su fun w => bi (LB D sb v w) * (bi (J w) * (2 * xr (gb sb) (ga sa) (off D sb sa) v))) - 4 * (su fun v => su fun w => bi (LB D sb v w) * (bi (J v) * lam (gb sb) (ga sa) (off D sb sa) w))
-        + SXB D sb sa a (pl c 1) + 4 * ((su fun v => su fun w => bi (LB D sb v w) * bi (J v && J w)) + (a + 1) * ((su fun q => bi (J q) * lf (LB D sb) q) - su fun v => su fun w => bi (LB D sb v w) * bi (J v && J w))) - XT D sb sa a c p := by
+        + SXB D sb sa a (pl c 1) + 4 * ((su fun v => su fun w => bi (LB D sb v w) * bi (J v && J w)) + (a + 1) * ((su fun q => bi (J q) * lf (LB D sb) q) - su fun v => su fun w => bi (LB D sb v w) * bi (J v && J w))) - XT D sb sa a c p - XY D sb sa c := by
     rw [e4, ← lf_pairs]
-    unfold SXB XT
-    rw [← su_sub, ← su_smul, ← su_smul, ← su_smul, ← su_smul, ← su_add, ← su_smul, ← su_sub, ← su_sub, ← su_add, ← su_add, ← su_sub]
+    unfold SXB XT XY
+    rw [← su_sub, ← su_smul, ← su_smul, ← su_smul, ← su_smul, ← su_add, ← su_smul, ← su_sub, ← su_sub, ← su_add, ← su_add, ← su_sub, ← su_sub]
     refine su_congr fun v => ?_
-    rw [← su_sub, ← su_smul, ← su_smul, ← su_smul, ← su_smul, ← su_add, ← su_smul, ← su_sub, ← su_sub, ← su_add, ← su_add, ← su_sub]
+    rw [← su_sub, ← su_smul, ← su_smul, ← su_smul, ← su_smul, ← su_add, ← su_smul, ← su_sub, ← su_sub, ← su_add, ← su_add, ← su_sub, ← su_sub]
     refine su_congr fun w => ?_
     rw [xr_eq (off_lt D sb sa) v, show J w = OL (gb sb) (ga sa) (off D sb sa) w p from congrFun hJ w]
     grind

@@ -1,6 +1,6 @@
 import BookCrossing.OnePage.Main
 import BookCrossing.OnePage.Data7
-/-! The lower bound for seven pages. The kernel checks the certificate for each of the ten cyclic orders. -/
+/-! The lower bounds for seven pages. The kernel checks the certificate for each of the ten cyclic orders. -/
 set_option Elab.async false
 namespace BookCrossing.OnePage
 open BookCrossing
@@ -20,4 +20,8 @@ theorem c7_ok : certOK C7 7 := certOK_of C7 7 c7_short (fun w hw => by have h :=
 /-- Every seven-page drawing of `K_{m,n}` has at least `(211 / 50000) m² n² - m n (m + n - 1) / 4` crossings. -/
 theorem seven_pages {m n : Nat} (D : BookDrawing m n 7) : 844 * (m * m * (n * n)) + 50000 * (m * n) ≤ 50000 * (4 * crossings D + m * n * (m + n)) :=
   lower_bound_const C7 c7_ok 211 50000 (by decide) (by decide) D
+/-- For `m, n ≥ 200` every seven-page drawing of `K_{m,n}` has at least `(211 / 50000) m² n² - m n (m + n - 7) / 28` crossings. -/
+theorem seven_pages_large {m n : Nat} (hm : 200 ≤ m) (hn : 200 ≤ n) (D : BookDrawing m n 7) :
+    4 * 7 * 211 * (m * m * (n * n)) + 7 * 50000 * (m * n) ≤ 50000 * (4 * 7 * crossings D + m * n * (m + n)) :=
+  lower_bound_large_const C7 c7_ok 211 50000 200 (by decide) (by decide) (by decide) hm hn D
 end BookCrossing.OnePage

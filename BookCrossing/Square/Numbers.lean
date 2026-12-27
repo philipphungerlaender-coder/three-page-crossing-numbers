@@ -22,7 +22,7 @@ theorem quad_num {a b k l q : Int} (ha : 0 < a) (h1 : 2 * (a * q) ≤ b) (h2 : b
   rw [e3]
   omega
 /-- the square of the number of special edges is close to its best value -/
-theorem near_sq {a b M k0 δ : Int} (ha : 1 ≤ a) (hM : 0 ≤ M) (hδ : 0 ≤ δ) (δb : δ ≤ b) (hb : 2 * a ≤ b) (hY : b ≤ 3 * (a * a)) (h1 : 2 * (a * M) ≤ b + δ) (h3 : b ≤ 2 * (a * k0) + 2 * a) : M * M ≤ k0 * k0 + 3 * δ + 3 * a := by
+theorem near_sq {a b M k0 δ : Int} (ha : 1 ≤ a) (hM : 0 ≤ M) (hδ : 0 ≤ δ) (δb : δ ≤ b) (hb : 2 * a ≤ b) (hY : 10 * b ≤ 37 * (a * a)) (h1 : 2 * (a * M) ≤ b + δ) (h3 : b ≤ 2 * (a * k0) + 2 * a) : M * M ≤ k0 * k0 + 3 * δ + 4 * a := by
   have Y0 := Int.mul_pos (by omega : 0 < a) (by omega : 0 < a)
   refine Int.le_of_mul_le_mul_left (a := a * a) ?_ Y0
   have aM := Int.mul_nonneg (by omega : 0 ≤ a) hM
@@ -36,13 +36,16 @@ theorem near_sq {a b M k0 δ : Int} (ha : 1 ≤ a) (hM : 0 ≤ M) (hδ : 0 ≤ �
   have e2 : (b - 2 * a) * (b - 2 * a) = b * b - 4 * (b * a) + 4 * (a * a) := by grind
   have e3 : 2 * (a * M) * (2 * (a * M)) = 4 * (a * a * (M * M)) := by grind
   have e4 : (b + δ) * (b + δ) = b * b + 2 * (b * δ) + δ * δ := by grind
-  have e5 : 3 * (a * a) * δ = 3 * (a * a * δ) := Int.mul_assoc _ _ _
-  have e6 : 3 * (a * a) * a = 3 * (a * a * a) := Int.mul_assoc _ _ _
-  have e7 : a * a * (k0 * k0 + 3 * δ + 3 * a) = a * a * (k0 * k0) + 3 * (a * a * δ) + 3 * (a * a * a) := by grind
+  have e5 : 37 * (a * a) * δ = 37 * (a * a * δ) := Int.mul_assoc _ _ _
+  have e6 : 37 * (a * a) * a = 37 * (a * a * a) := Int.mul_assoc _ _ _
+  have e7 : a * a * (k0 * k0 + 3 * δ + 4 * a) = a * a * (k0 * k0) + 3 * (a * a * δ) + 4 * (a * a * a) := by grind
+  have e8 : 10 * b * δ = 10 * (b * δ) := Int.mul_assoc _ _ _
+  have e9 : 10 * b * a = 10 * (b * a) := Int.mul_assoc _ _ _
+  have q7 := Int.mul_nonneg (by omega : 0 ≤ a * a) (by omega : 0 ≤ a)
   rw [e1, e2] at q1
   rw [e3, e4] at q2
-  rw [e5] at q4
-  rw [e6] at q5
+  rw [e5, e8] at q4
+  rw [e6, e9] at q5
   rw [e7]
   omega
 /-- the integer part of `b / x` -/
@@ -54,13 +57,17 @@ theorem part_num {x b : Int} (hx : 1 ≤ x) (hb : 0 ≤ b) : ∃ δ : Int, 0 ≤
   have := Int.mul_le_mul_of_nonneg_left (by omega : b / x + 1 ≤ y) (by omega : 0 ≤ x)
   rw [Int.mul_add, Int.mul_one] at this; omega
 /-- the surplus is small against `a b` -/
-theorem surplus_small {x a b S : Int} (hx : 1000 ≤ x) (ha : 1 ≤ a) (hb : 1 ≤ b) (hY : b ≤ 3 * (a * a)) (hS : 0 ≤ S) (h : x * x * (a * S) ≤ b * b) : 5 * (x * S) < a * b := by
+theorem surplus_small {x a b S : Int} (hx : 1000 ≤ x) (ha : 1 ≤ a) (hb : 1 ≤ b) (hY : 10 * b ≤ 37 * (a * a)) (hS : 0 ≤ S) (h : x * x * (a * S) ≤ b * b) : 5 * (x * S) < a * b := by
   have ab := Int.mul_pos (by omega : 0 < a) (by omega : 0 < b)
-  have s1 : x * x * S ≤ 3 * (a * b) := by
+  have s1 : x * x * S ≤ 4 * (a * b) := by
     refine Int.le_of_mul_le_mul_left (a := a) ?_ (by omega)
     have := Int.mul_le_mul_of_nonneg_right hY (by omega : 0 ≤ b)
     have e1 : a * (x * x * S) = x * x * (a * S) := Int.mul_left_comm _ _ _
-    have e2 : a * (3 * (a * b)) = 3 * (a * a) * b := by grind
+    have e2 : a * (4 * (a * b)) = 4 * (a * a * b) := by grind
+    have e3 : 37 * (a * a) * b = 37 * (a * a * b) := Int.mul_assoc _ _ _
+    have e4 : 10 * b * b = 10 * (b * b) := Int.mul_assoc _ _ _
+    have aab := Int.mul_nonneg (mul_self_nonneg a) (by omega : 0 ≤ b)
+    rw [e3, e4] at this
     rw [e1, e2]; omega
   rcases (by omega : S = 0 ∨ 1 ≤ S) with g | g
   · rw [g]; omega

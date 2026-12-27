@@ -2,69 +2,72 @@ import BookCrossing.Square.Far
 import BookCrossing.Square.Numbers
 import BookCrossing.Square.First
 /-!
-# The lower bound if two vertices are missing in one group of the first part, for `n` up to `7 m² / 8`
+# The lower bound if two vertices are missing in one group of the first part
 
-`Cor3.full`: no drawing is better than the formula `saving` with `i ≤ 2`, for all sizes of the groups of the second part.
+`Cor3.full`: no drawing is better than the formula `saving` with `i ≤ 2`, for all sizes of the groups of the second part, as long as `b / a²` is smaller than the bound `tn d / td d`.
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Ratio
 
-/-- the numbers of special edges are at most `√(0.67 b)` -/
-theorem spec_saving {a b k δ : Int} (ha : 1 ≤ a) (hk : 0 ≤ k) (h : 2 * (a * k) ≤ b + δ) (hδ : 1000 * δ ≤ b) (hb : 0 ≤ b) (h7 : 8 * b ≤ 21 * (a * a)) : 100 * (k * k) ≤ 67 * b := by
+/-- the numbers of special edges are at most `√(0.92 b)` -/
+theorem spec_saving {a b k δ : Int} (ha : 1 ≤ a) (hk : 0 ≤ k) (h : 2 * (a * k) ≤ b + δ) (hδ : 1000 * δ ≤ b) (hb : 0 ≤ b) (h7 : 11 * b ≤ 40 * (a * a)) : 100 * (k * k) ≤ 92 * b := by
   refine Int.le_of_mul_le_mul_left (a := a * a) ?_ (Int.mul_pos (by omega) (by omega))
   have p0 := Int.mul_nonneg (by omega : 0 ≤ a) hk
   have p := Int.mul_le_mul (by omega : 2000 * (a * k) ≤ 1001 * b) (by omega : 2000 * (a * k) ≤ 1001 * b) (by omega) (by omega)
   have q := Int.mul_le_mul_of_nonneg_right h7 hb
   have e1 : 2000 * (a * k) * (2000 * (a * k)) = 4000000 * (a * a * (k * k)) := by grind
   have e2 : 1001 * b * (1001 * b) = 1002001 * (b * b) := by grind
-  have e3 : 21 * (a * a) * b = 21 * (a * a * b) := Int.mul_assoc _ _ _
-  have e4 : 8 * b * b = 8 * (b * b) := Int.mul_assoc _ _ _
+  have e3 : 40 * (a * a) * b = 40 * (a * a * b) := Int.mul_assoc _ _ _
+  have e4 : 11 * b * b = 11 * (b * b) := Int.mul_assoc _ _ _
   have e5 : a * a * (100 * (k * k)) = 100 * (a * a * (k * k)) := Int.mul_left_comm _ _ _
-  have e6 : a * a * (67 * b) = 67 * (a * a * b) := Int.mul_left_comm _ _ _
+  have e6 : a * a * (92 * b) = 92 * (a * a * b) := Int.mul_left_comm _ _ _
   have bb := mul_self_nonneg b
   rw [e1, e2] at p
   rw [e3, e4] at q
   rw [e5, e6]
   omega
 /-- the numbers of special edges are at most `2 a` -/
-theorem spec_a {a b k : Int} (ha : 1 ≤ a) (kb : 100 * (k * k) ≤ 67 * b) (h7 : 8 * b ≤ 21 * (a * a)) : k ≤ 2 * a := by
+theorem spec_a {a b k : Int} (ha : 1 ≤ a) (kb : 100 * (k * k) ≤ 92 * b) (h7 : 11 * b ≤ 40 * (a * a)) : k ≤ 2 * a := by
   refine Int.not_lt.1 fun g => ?_
   have := Int.mul_le_mul (Int.le_of_lt g) (Int.le_of_lt g) (by omega) (by omega)
   have e2 : 2 * a * (2 * a) = 4 * (a * a) := by grind
   have := Int.mul_pos (by omega : 0 < a) (by omega : 0 < a)
   omega
 
-/-- the numbers `i`, `k`, `l` in the formula: `k, l ≤ m / 2`, and `k, l ≤ m / 3` for `i = 0` -/
-def Rng (m i k l : Nat) : Prop := i ≤ 2 ∧ (i = 0 → k ≤ m / 3 ∧ l ≤ m / 3) ∧ k ≤ m / 2 ∧ l ≤ m / 2
-/-- the numbers of special edges are at most `m / 2` -/
-theorem spec_half {m a b : Nat} {k δ : Int} (hm : m + 2 = 3 * a) (ha : 100 ≤ a) (h : 2 * ((a : Int) * k) ≤ b + δ) (hδ : 1000 * δ ≤ b) (r2 : 8 * (b : Int) ≤ 21 * (a * a)) : k ≤ (m / 2 : Nat) := by
-  have q2 : 100 * k ≤ 135 * a := by
+/-- the numbers `i`, `k`, `l` in the formula: `k, l ≤ m`, and `k, l ≤ m / 3` for `i = 0` -/
+def Rng (m i k l : Nat) : Prop := i ≤ 2 ∧ (i = 0 → k ≤ m / 3 ∧ l ≤ m / 3) ∧ k ≤ m ∧ l ≤ m
+/-- the numbers of special edges are at most `m` -/
+theorem spec_m {m a b : Nat} {k δ : Int} (hm : m + 2 = 3 * a) (ha : 100 ≤ a) (h : 2 * ((a : Int) * k) ≤ b + δ) (hδ : 1000 * δ ≤ b) (r2 : 11 * (b : Int) ≤ 40 * (a * a)) : k ≤ (m : Nat) := by
+  have q2 : 100 * k ≤ 185 * a := by
     refine Int.le_of_mul_le_mul_left (a := (a : Int)) ?_ (by omega)
     have e1 : (a : Int) * (100 * k) = 100 * (a * k) := Int.mul_left_comm _ _ _
-    have e2 : (a : Int) * (135 * a) = 135 * (a * a) := Int.mul_left_comm _ _ _
+    have e2 : (a : Int) * (185 * a) = 185 * (a * a) := Int.mul_left_comm _ _ _
     have := mul_self_nonneg (a : Int)
     omega
   omega
+/-- the largest one of the three bounds -/
+theorem bound_max {d : Nat} {b Y : Int} (hd : d ≤ 2) (Y0 : 0 ≤ Y) (h : (td d : Int) * b ≤ tn d * Y) : 11 * b ≤ 40 * Y := by
+  rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl <;> simp only [tn, td] at h <;> omega
 /-- the best number `q` of special edges at both corners -/
-theorem best_q {m a b : Nat} (hm : m + 2 = 3 * a) (ha : 100 ≤ a) (r2 : 8 * (b : Int) ≤ 21 * (a * a)) : ∃ q : Nat, 2 * ((a : Int) * q) ≤ b ∧ (b : Int) ≤ 2 * (a * q) + 2 * a ∧ q ≤ m / 2 ∧ (m / 3 < q → 4 * ((a : Int) * a) ≤ 3 * b) := by
+theorem best_q {m a b : Nat} (hm : m + 2 = 3 * a) (ha : 100 ≤ a) (r2 : 11 * (b : Int) ≤ 40 * (a * a)) : ∃ q : Nat, 2 * ((a : Int) * q) ≤ b ∧ (b : Int) ≤ 2 * (a * q) + 2 * a ∧ (q ≤ m ∧ 11 * (q : Int) ≤ 20 * a) ∧ (m / 3 < q → 4 * ((a : Int) * a) ≤ 3 * b) := by
   have g0 := Nat.div_add_mod b (2 * a)
   have g2 := Nat.mod_lt b (by omega : 2 * a > 0)
   generalize b / (2 * a) = q at g0
   have g4 : ((2 * a * q : Nat) : Int) = 2 * (a * q) := by push_cast; exact Int.mul_assoc _ _ _
-  have q2 : 16 * (q : Int) ≤ 21 * a := by
+  have q2 : 11 * (q : Int) ≤ 20 * a := by
     refine Int.le_of_mul_le_mul_left (a := (a : Int)) ?_ (by omega)
-    have e1 : (a : Int) * (16 * q) = 16 * (a * q) := Int.mul_left_comm _ _ _
-    have e2 : (a : Int) * (21 * a) = 21 * (a * a) := Int.mul_left_comm _ _ _
+    have e1 : (a : Int) * (11 * q) = 11 * (a * q) := Int.mul_left_comm _ _ _
+    have e2 : (a : Int) * (20 * a) = 20 * (a * a) := Int.mul_left_comm _ _ _
     omega
-  refine ⟨q, by omega, by omega, by omega, fun f => ?_⟩
+  refine ⟨q, by omega, by omega, ⟨by omega, q2⟩, fun f => ?_⟩
   have := Int.mul_le_mul_of_nonneg_left (by omega : (a : Int) ≤ q) (by omega : 0 ≤ (a : Int))
   omega
 /-- a drawing that is better than the formula is better in the coarse form -/
-theorem btr_of_saving {m n a b d : Nat} {C T : Int} (hm : m + 2 = 3 * a) (hn : n + d = 3 * b) (hd : d ≤ 2) (ha : 100 ≤ a) (hb : 5 ≤ b) (r2 : 8 * (b : Int) ≤ 21 * (a * a)) (B : ∀ i k l : Nat, Rng m i k l → 4 * C + 4 * saving m n i k l < T) : Btr a b C T := fun q hq => by
-  have q2 : 16 * (q : Int) ≤ 21 * a := by
+theorem btr_of_saving {m n a b d : Nat} {C T : Int} (hm : m + 2 = 3 * a) (hn : n + d = 3 * b) (hd : d ≤ 2) (ha : 100 ≤ a) (hb : 5 ≤ b) (r2 : 11 * (b : Int) ≤ 40 * (a * a)) (B : ∀ i k l : Nat, Rng m i k l → 4 * C + 4 * saving m n i k l < T) : Btr a b C T := fun q hq => by
+  have q2 : 11 * (q : Int) ≤ 20 * a := by
     refine Int.le_of_mul_le_mul_left (a := (a : Int)) ?_ (by omega)
-    have e1 : (a : Int) * (16 * q) = 16 * (a * q) := Int.mul_left_comm _ _ _
-    have e2 : (a : Int) * (21 * a) = 21 * (a * a) := Int.mul_left_comm _ _ _
+    have e1 : (a : Int) * (11 * q) = 11 * (a * q) := Int.mul_left_comm _ _ _
+    have e2 : (a : Int) * (20 * a) = 20 * (a * a) := Int.mul_left_comm _ _ _
     omega
   have aq := Int.mul_nonneg (by omega : (0 : Int) ≤ a - 1) (by omega : (0 : Int) ≤ q)
   have e1 : ((b : Int) - a) * (q + q) - (a - 1) * (q * q - q + q * q - q) - q * q = 2 * ((q : Int) * b) - 2 * ((a - 1) * ((q : Int) * q)) - 2 * q - q * q := by grind
@@ -151,9 +154,9 @@ theorem Cor3.corr_H (h : Cor3 R L a b D sb sa c μ τ β p s) {H : Int} (H1 : 1 
   rw [Int.mul_assoc] at *
   omega
 /-- **Sizes with a margin** -/
-theorem Cor3.far_false (h : Cor3 R L a b D sb sa c μ τ β p s) {x k l δ H : Int} {d i : Nat} (H1 : 1 ≤ H) (H2 : ∀ j, j < 3 → -H ≤ dev (gb sb) b j ∧ dev (gb sb) b j ≤ H) (H4 : 10000000000 * (H * H) ≤ b) (xH : x * (a * H) ≤ b) (hx : 100000 ≤ x) (ha : 100 * x ≤ a) (hL : 2 * x ≤ L) (r2 : 8 * (b : Int) ≤ 21 * (a * a))
+theorem Cor3.far_false (h : Cor3 R L a b D sb sa c μ τ β p s) {x k l δ H : Int} {d i : Nat} (H1 : 1 ≤ H) (H2 : ∀ j, j < 3 → -H ≤ dev (gb sb) b j ∧ dev (gb sb) b j ≤ H) (H4 : 10000000000 * (H * H) ≤ b) (xH : x * (a * H) ≤ b) (hx : 100000 ≤ x) (ha : 100 * x ≤ a) (hL : 2 * x ≤ L) (r2 : 11 * (b : Int) ≤ 40 * (a * a))
     (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s)) (d0 : 0 ≤ δ) (d1 : x * δ ≤ b) (g1 : 2 * (a * k) ≤ b + δ) (g3 : 2 * (a * l) ≤ b + δ)
-    (kb : 100 * (k * k) ≤ 67 * b) (lb : 100 * (l * l) ≤ 67 * b) (hS : 5 * (x * SP D sb sa a b c) < a * b) (hd : n + d = 3 * b) (hi : i ≤ 2) (key : Far d i μ τ β b (a * a))
+    (kb : 100 * (k * k) ≤ 92 * b) (lb : 100 * (l * l) ≤ 92 * b) (hS : 5 * (x * SP D sb sa a b c) < a * b) (hd : n + d = 3 * b) (hi : i ≤ 2) (key : Far d i μ τ β b (a * a))
     (B : ∀ i k l : Nat, Rng m i k l → 4 * (crossings D : Int) + 4 * saving m n i k l < tri a (3 * a - m) * tri b (3 * b - n)) : False := by
   have z := h.drw.reg.sizes
   have r3 : 100000 * (a : Int) ≤ b := by
@@ -170,7 +173,7 @@ theorem Cor3.far_false (h : Cor3 R L a b D sb sa c μ τ β p s) {x k l δ H : I
     · obtain ⟨rfl, f⟩ := f
       exact ⟨1, by decide, diff_one hd2 (mul_self_nonneg _) (q4 f) key, fun e => absurd e (by decide)⟩
     · exact ⟨i, hi, key, fun e => by omega⟩
-  have B1 := B i q q ⟨hi, fun e => ⟨i0 e, i0 e⟩, q3, q3⟩
+  have B1 := B i q q ⟨hi, fun e => ⟨i0 e, i0 e⟩, q3.1, q3.1⟩
   have tg := saving_low hm hd hd2 hi (by omega) q
   have tb := table_le hd2 hi
   have quad := quad_num (a := a) (b := b) (k := k) (l := l) (q := q) (by omega) q1 q2
@@ -216,9 +219,46 @@ theorem best_num {T C W a b k l β u u' M V Q cr : Int} (m : T + 4 * ((a - 1) * 
   grind
 section
 variable {m n L a b : Nat} {R : Int} {D : BookDrawing m n 3} {sb : Fin n → Nat} {sa : Fin m → Nat} {c : Nat} {μ τ β : Int} {p s : Fin m}
-/-- **The lower bound** for `b ≤ 21 a² / 8` -/
+/-- **The sizes in the formula with `i = 3`** are not the best ones, as long as `b / a²` is smaller than the bound. -/
+theorem Cor3.third_false (h : Cor3 R L a b D sb sa c μ τ β p s) {x k l δ H : Int} {d : Nat} (t : Third d μ τ β) (H1 : 1 ≤ H) (H2 : ∀ j, j < 3 → -H ≤ dev (gb sb) b j ∧ dev (gb sb) b j ≤ H) (H4 : 10000000000 * (H * H) ≤ b) (xH : x * (a * H) ≤ b) (hx : 100000 ≤ x) (ha : 100 * x ≤ a) (hL : 2 * x ≤ L)
+    (r2 : 11 * (b : Int) ≤ 40 * (a * a)) (mar : 1000 * ((a : Int) * a) ≤ x * (tn d * (a * a) - td d * b))
+    (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s)) (d0 : 0 ≤ δ) (d1 : x * δ ≤ b) (g1 : 2 * (a * k) ≤ b + δ) (g3 : 2 * (a * l) ≤ b + δ)
+    (kb : 100 * (k * k) ≤ 92 * b) (lb : 100 * (l * l) ≤ 92 * b) (hS : 5 * (x * SP D sb sa a b c) < a * b) (hd : n + d = 3 * b)
+    (B : ∀ i k l : Nat, Rng m i k l → 4 * (crossings D : Int) + 4 * saving m n i k l < tri a (3 * a - m) * tri b (3 * b - n)) : False := by
+  have z := h.drw.reg.sizes
+  have r3 : 100000 * (a : Int) ≤ b := by
+    have := Int.mul_le_mul_of_nonneg_left H1 (by omega : 0 ≤ (a : Int))
+    have := Int.mul_le_mul hx (by omega : (a : Int) ≤ a * H) (by omega) (by omega)
+    omega
+  have r5 := h.r5
+  have hm := h.drw.hm
+  have hd2 : d ≤ 2 := by have := h.drw.hn2; omega
+  -- the formula
+  obtain ⟨q, q1, q2, q3, _⟩ := best_q (b := b) hm (by omega) r2
+  have B1 := B 2 q q ⟨by decide, fun e => absurd e (by decide), q3.1, q3.1⟩
+  have tg := saving_low hm hd hd2 (by decide : 2 ≤ 2) (by omega) q
+  have quad := quad_num (a := a) (b := b) (k := k) (l := l) (q := q) (by omega) q1 q2
+  -- the drawing
+  obtain ⟨k0, l0, _⟩ := h.kl
+  rw [← hk] at k0
+  rw [← hl] at l0
+  obtain ⟨K, hK⟩ : ∃ K : Nat, (K : Int) = k := ⟨_, Int.toNat_of_nonneg k0⟩
+  obtain ⟨K', hK'⟩ : ∃ K' : Nat, (K' : Int) = l := ⟨_, Int.toNat_of_nonneg l0⟩
+  obtain ⟨e, he⟩ : ∃ e : Nat, (e : Int) = pos (β - τ) := ⟨_, Int.toNat_of_nonneg (pos_nonneg _)⟩
+  obtain ⟨e', he'⟩ : ∃ e' : Nat, (e' : Int) = pos (β - μ) := ⟨_, Int.toNat_of_nonneg (pos_nonneg _)⟩
+  obtain ⟨P, X, hP, hX, M⟩ := h.third t hk hl kb lb (by omega) ha hL hS hK hK' he he'
+  have fl : (0 : Int) = 1 ∨ (0 : Int) = 0 ∧ 1 ≤ e ∧ 1 ≤ e' := Or.inr ⟨rfl, by unfold pos at he; unfold Third at t; omega, by unfold pos at he'; unfold Third at t; omega⟩
+  -- the larger one of the two numbers
+  have xδ : 100000 * δ ≤ b := Int.le_trans (Int.mul_le_mul_of_nonneg_right hx d0) d1
+  obtain ⟨W, W0, W1, W2, W3, W4⟩ := max_spec hK hK' g1 g3 kb lb fl
+  have near := near_sq (a := a) (b := b) (M := W) (k0 := q) (δ := δ) (by omega) W0 d0 (by omega) (by omega) r5 W1 q2
+  -- the small terms
+  have cr := h.corr_H H1 H2 H4
+  have xc := Int.le_trans (Int.mul_le_mul_of_nonneg_left cr (by omega : 0 ≤ x)) xH
+  exact third_num t (Z := W * W) (x := x) k0 l0 (by omega : (0 : Int) ≤ q) (by omega) d0 hx ha (by omega) M B1 tg quad.1 g1 g3 q2 near W2 W3 hP hX mar (by omega) d1 xc
+/-- **The lower bound**, as long as `b / a²` is smaller than the bound -/
 theorem Cor3.full (h : Cor3 R L a b D sb sa c μ τ β p s) (aR : a * R ≤ 6000 * b) {x : Int} (hx : 100000 ≤ x) (ax : 1000000000000000000 * (x * x) ≤ a) (bx : 1000000000000000000 * (x * x) * a ≤ b) (hY : 2 * x * (a * excess (gb sb) b) ≤ b)
-    (hL : 2 * x ≤ L) (r2 : 8 * (b : Int) ≤ 21 * (a * a)) :
+    (hL : 2 * x ≤ L) {d : Nat} (hd : n + d = 3 * b) (mar : 1000 * ((a : Int) * a) ≤ x * (tn d * (a * a) - td d * b)) :
     ∃ i k l : Nat, Rng m i k l ∧ tri a (3 * a - m) * tri b (3 * b - n) ≤ 4 * (crossings D : Int) + 4 * saving m n i k l := by
   by_cases B : ∃ i k l : Nat, Rng m i k l ∧ tri a (3 * a - m) * tri b (3 * b - n) ≤ 4 * (crossings D : Int) + 4 * saving m n i k l
   · exact B
@@ -227,8 +267,15 @@ theorem Cor3.full (h : Cor3 R L a b D sb sa c μ τ β p s) (aR : a * R ≤ 6000
   have z := h.drw.reg.sizes
   have r5 := h.r5
   have hm := h.drw.hm
-  obtain ⟨d, hd⟩ : ∃ d, n + d = 3 * b := ⟨3 * b - n, by have := h.drw.hn; omega⟩
   have hd2 : d ≤ 2 := by have := h.drw.hn2; omega
+  have aa := mul_self_nonneg (a : Int)
+  have rd : (td d : Int) * b ≤ tn d * (a * a) := by
+    refine Int.not_lt.1 fun g => ?_
+    have := Int.mul_nonneg (by omega : 0 ≤ x) (by omega : 0 ≤ (td d : Int) * b - tn d * (a * a))
+    have e : x * ((td d : Int) * b - tn d * (a * a)) = -(x * (tn d * (a * a) - td d * b)) := by grind
+    have := Int.mul_pos (by omega : 0 < (a : Int)) (by omega : 0 < (a : Int))
+    omega
+  have r2 := bound_max hd2 aa rd
   have xx := Int.mul_le_mul_of_nonneg_right hx (by omega : 0 ≤ x)
   have r3 : 1000000 * (a : Int) ≤ b := Int.le_trans (Int.mul_le_mul_of_nonneg_right (by omega : 1000000 ≤ 1000000000000000000 * (x * x)) (by omega)) bx
   have B0 := btr_of_saving hm hd hd2 (by omega) (by omega) r2 B
@@ -257,7 +304,7 @@ theorem Cor3.full (h : Cor3 R L a b D sb sa c μ τ β p s) (aR : a * R ≤ 6000
   have hS := surplus_small (a := a) (b := b) (by omega : 1000 ≤ x) (by omega) (by omega) r5 SP_nonneg f5
   have fin := fun (i : Nat) (hi : i ≤ 2) (key : Far d i μ τ β b (a * a)) => h.far_false (by omega) H2 H4 xH hx ha hL r2 hk hl d0 d1 g1 g3 kb lb hS hd hi key B
   have sm := h.sum
-  rcases sizes_far hd2 (by omega : μ + τ + β = d) with r | r
+  rcases sizes_far hd2 (by omega : μ + τ + β = d) with r | r | r
   · obtain ⟨i, hi, r⟩ : ∃ i, i ≤ 2 ∧ Row d i μ τ β := r.elim (fun r => ⟨0, by decide, r⟩) fun r => r.elim (fun r => ⟨1, by decide, r⟩) fun r => ⟨2, by decide, r⟩
     obtain ⟨⟨v1, v2, v3⟩, v4, v5, v6, _⟩ := r.num hd2 hi
     by_cases E0 : i = 0 → 10 * k ≤ 9 * a ∧ 10 * l ≤ 9 * a
@@ -274,8 +321,8 @@ theorem Cor3.full (h : Cor3 R L a b D sb sa c μ τ β p s) (aR : a * R ≤ 6000
       rw [hK, hK'] at w
       rw [p1, p2] at M
       have := best_num M (h.corr_eq.trans (by omega)) v4 w
-      have k2 := spec_half hm (by omega) g1 hδ r2
-      have l2 := spec_half hm (by omega) g3 hδ r2
+      have k2 := spec_m hm (by omega) g1 hδ r2
+      have l2 := spec_m hm (by omega) g3 hδ r2
       have := B i k' l' ⟨hi, fun f => by have := E0 f; omega, by omega, by omega⟩
       omega
     · -- there are too many special edges for groups of almost the same size
@@ -285,8 +332,9 @@ theorem Cor3.full (h : Cor3 R L a b D sb sa c μ τ β p s) (aR : a * R ≤ 6000
         have e1 : (a : Int) * (9 * a) = 9 * (a * a) := Int.mul_left_comm _ _ _
         have e2 : (a : Int) * (10 * k) = 10 * (a * k) := Int.mul_left_comm _ _ _
         omega
-      exact fin 1 (by decide) (r.big hd2 (mul_self_nonneg _) ((by omega : 9 * a < 10 * k ∨ 9 * a < 10 * l).elim (fun g => q1 k g g1) fun g => q1 l g g3))
-  · obtain ⟨i, hi, key⟩ := r.mix (by omega : (0 : Int) ≤ b) r2
+      exact fin 1 (by decide) (r.big hd2 aa ((by omega : 9 * a < 10 * k ∨ 9 * a < 10 * l).elim (fun g => q1 k g g1) fun g => q1 l g g3))
+  · exact h.third_false r (by omega) H2 H4 xH hx ha hL r2 mar hk hl d0 d1 g1 g3 kb lb hS hd B
+  · obtain ⟨i, hi, key⟩ := r.mix hd2 (by omega : (0 : Int) ≤ b) rd
     exact fin i hi key
 end
 end BookCrossing.Stable

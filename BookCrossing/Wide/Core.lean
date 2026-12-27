@@ -3,7 +3,7 @@ import BookCrossing.Wide.Both
 # The lower bound for arbitrarily large `n`
 
 `Cor.core`: a drawing with two missing vertices in one group of the first part has at least `U - b² / (2 a) - C (b + b² / a²)` crossings, where `U` belongs to the construction. The sizes of the groups of the second part are arbitrary; the words of the first part pay for them.
-If the drawing has almost as few crossings, then there are no pairs of vertices in the wrong order (for `b ≤ 3 a²`), the surplus is small, and there are about `b / (2 a)` special edges at both corners. This is used in `Square/First.lean`.
+If the drawing has almost as few crossings, then there are no pairs of vertices in the wrong order (for `b ≤ 4 a²`), the surplus is small, and there are about `b / (2 a)` special edges at both corners. This is used in `Square/First.lean`.
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag
@@ -143,6 +143,8 @@ theorem Cor.core (h : Cor R L a b D sb sa c μ τ β p s) (aR : a * R ≤ 6000 *
   -- the other terms are not negative
   have X0 := XT_nonneg (D := D) (sb := sb) (sa := sa) (a := a) (c := c) (p := p)
   have X0' := XT_nonneg (D := Stable.mir D) (sb := fun v => 6 - sb v) (sa := fun s => 6 - sa s) (a := a) (c := 2 - c) (p := s)
+  have Y0 := XY_nonneg (D := D) (sb := sb) (sa := sa) (c := c)
+  have Y0' := XY_nonneg (D := Stable.mir D) (sb := fun v => 6 - sb v) (sa := fun s => 6 - sa s) (c := 2 - c)
   have y0 := SXB_nonneg (D := D) (sb := sb) (sa := sa) a (pl c 2)
   have y1 := SQR_nonneg (D := D) (sb := sb) (sa := sa) c
   have y2 := SQR_nonneg (D := D) (sb := sb) (sa := sa) (pl c 1)

@@ -10,6 +10,8 @@ structure Cert where
   A : Nat
   /-- the bound for the sum over all pages -/
   B : Nat
+  /-- factor of the pairs of edges with a common vertex -/
+  E : Nat
   /-- rows for two roots in each part, for the two cyclic orders of the roots -/
   t : Bool → T (List Nat) 4
   /-- for every cyclic order: the constant and the weights of the sixteen edges (positive and negative parts) -/
@@ -38,6 +40,8 @@ section
 variable {ι κ : Type} (C : Cert) (x : ι → Nat) (y : κ → Nat) (g : ι → κ → Bool)
 /-- the edges `i0 j0` and `i1 j1` lie on the page and cross -/
 def T0 (i0 i1 : ι) (j0 j1 : κ) : Int := bif crs (x i0) (y j0) (x i1) (y j1) && (g i0 j0 && g i1 j1) then 1 else 0
+/-- pairs of edges with a common vertex: `i0 j0` and `i0 j1` lie on the page, or `i0 j0` and `i1 j0` -/
+def U0 (i0 i1 : ι) (j0 j1 : κ) : Int := (bif g i0 j0 && g i0 j1 then 1 else 0) + (bif g i0 j0 && g i1 j0 then 1 else 0)
 /-- roots `i0, i1, j0, j1`; `w` tells whether `j0` or `i1` comes second in the cyclic order -/
 def T1 (w : Bool) (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : Int :=
   bif srt (x i0) (bif w then y j0 else x i1) (bif w then x i1 else y j0) (y j1) then
@@ -48,7 +52,7 @@ def T1 (w : Bool) (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : Int :=
 /-- all squares -/
 def SQ (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : Int := T1 C x y g false i0 i1 i2 i3 j0 j1 j2 j3 + T1 C x y g true i0 i1 i2 i3 j0 j1 j2 j3
 /-- the part of the inequality that belongs to one page and one order of the names -/
-def F (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : Int := (C.A : Int) * T0 x y g i0 i1 j0 j1 - SQ C x y g i0 i1 i2 i3 j0 j1 j2 j3
+def F (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : Int := (C.A : Int) * T0 x y g i0 i1 j0 j1 - C.E * U0 g i0 i1 j0 j1 - SQ C x y g i0 i1 i2 i3 j0 j1 j2 j3
 end
 
 /-! ## Sums over all orders of the names -/

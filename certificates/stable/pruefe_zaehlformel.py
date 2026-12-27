@@ -1,13 +1,14 @@
-"""Formeln aus den beiden Abschnitten ueber grosse m und n gegen direktes Nachzaehlen (nur Python, rund 20 Sekunden).
+"""Formeln aus den beiden Abschnitten ueber grosse m und n gegen direktes Nachzaehlen (nur Python, rund 40 Sekunden).
 1. Delta(Q) fuer vier Knoten ohne vertauschtes Paar und ohne falsche Kante zwischen gegenueberliegenden Klassen (alle Faelle)
 2. Delta(Q) fuer vier Knoten mit einem vertauschten Paar (die Werte im Absatz "Inverted pairs")
 3. die genaue Formel fuer c samt V(e), epsilon(e,e') und den Woertern an zufaelligen Zeichnungen mit allen Resten von m und n
 4. die untere Schranke fuer c durch die speziellen Kanten an den beiden Ecken an zufaelligen Zeichnungen, mit beliebigen Klassengroessen von B und beliebigen speziellen Kanten,
-   samt dem Rest der Woerter in B_0 und B_1 bei regulaeren Knoten und dem Beitrag der Knoten von A_0, die nicht sauber sind
+   samt dem Rest der Woerter in B_0 und B_1 bei regulaeren Knoten und dem Beitrag der Knoten von A_0, die nicht sauber sind, und dem Rest der Woerter mit dem ersten Knoten von B_1 und dem letzten von B_0
 5. die Ungleichung fuer Paare von Zellen (2 zeta_s zeta_r) fuer bis zu sechs Knoten von Z und daraus die Schranke fuer zwei Zeilen
 6. das Lemma ueber einen Knoten mit einer Zelle (oder je einer an beiden Ecken) und einen typischen Knoten, fuer alle kleinen Anzahlen falscher Kanten
 7. die Schranken fuer das Wort zweier Knoten von A_0 fuer beliebige Klassengroessen von B, auch wenn der erste Knoten falsche Kanten nach B_0 hat
-8. das Lemma ueber die Klassengroessen (F, F_0, F_1, F_2) fuer alle |beta_j| <= 40 und 0 < xi <= 21/8"""
+8. das Lemma ueber die Klassengroessen (F, F_0, F_1, F_2) fuer alle |beta_j| <= 40 und 0 < xi < 3 omega_n
+9. das Lemma ueber die Groessen fuer i = 3: die Werte D_zz' fuer zwei Knoten von A_1, das Wort mit dem ersten Knoten von B_1, die Zahlen pi(z, z') und die Summe ueber alle Paare"""
 import itertools, random
 
 def cross(p1, p2, q1, q2):
@@ -143,7 +144,7 @@ def teil3(N):
     print("3. genaue Formel fuer c:", N, "zufaellige Zeichnungen")
 
 def teil4(N):
-    gleich = reg = unsauber = 0
+    gleich = reg = unsauber = rest2 = 0
     for s in range(N):
         rnd = random.Random(s); a = rnd.randint(3, 5); sB = [rnd.randint(1, 6) for _ in range(3)]
         Z = Zeichnung([a, a - 2, a], sB); b = Z.b; be = [b - t for t in sB]; p = (0, 0.05, 0.2, 0.6)[s % 4]
@@ -166,6 +167,13 @@ def teil4(N):
         Lb = sum(Z.vier("a", (2, r), 2)[2] - Z.vier("a", (2, r), 2)[3] for r in range(a - 1))
         d = Z.crossings() - (T(Z.m) * T(Z.n) - (k + l) * (b + (a - 2) * be[2]) + (a - 1) * (k * be[1] + l * be[0] + k * k + l * l) + k * l + T2 - k * La - l * Lb - sum(map(bino, be)))
         assert d >= 0; gleich += d == 0
+        # Hat der erste Knoten von B_1 nur die falsche Kante zum ersten Knoten von A_2, auf Seite 2, dann bleibt mehr uebrig; ebenso beim letzten Knoten von B_0
+        g = Z.page; mehr = 0
+        if g[(2, 0), (1, 0)] == 2 and not any(falsch((2, r), (1, 0)) for r in range(1, a)):
+            for u in range(1, sB[1]): c1, c0 = (sum(g[(1, r), (1, u)] == q for r in range(a - 2)) for q in (1, 0)); mehr += c1 * c1 + c1 * c0 + c0 * c0
+        if g[(0, a - 1), (0, sB[0] - 1)] == 1 and not any(falsch((0, r), (0, sB[0] - 1)) for r in range(a - 1)):
+            for u in range(sB[0] - 1): c1, c0 = (sum(g[(1, r), (0, u)] == q for r in range(a - 2)) for q in (2, 0)); mehr += c1 * c1 + c1 * c0 + c0 * c0
+        assert d >= mehr; rest2 += mehr > 0
         # Knoten x_r mit r < a und einer falschen Kante nach B_0: jeder traegt mindestens (Zahl der regulaeren Knoten von B_0) - 1 bei
         wahl = {r: rnd.choice([u for u in range(sB[0]) if falsch((0, r), (0, u))]) for r in range(a - 1) if any(falsch((0, r), (0, u)) for u in range(sB[0]))}
         g = Z.page; summe = 0
@@ -175,7 +183,7 @@ def teil4(N):
                     y, y2 = (0, min(u, w)), (0, max(u, w)); summe += phi(g[(0, r), y2], g[(0, r), y], g[(0, a - 1), y2])
         summe += sum(D0(w, u) for u in set(wahl.values()) for w in R0 if w < u)
         assert summe >= len(wahl) * (len(R0) - 1); unsauber += len(wahl) if len(R0) > 1 else 0
-    print("4. Schranke durch die speziellen Kanten:", N, "zufaellige Zeichnungen,", gleich, "mal Gleichheit,", reg, "regulaere und", unsauber, "nicht saubere Knoten")
+    print("4. Schranke durch die speziellen Kanten:", N, "zufaellige Zeichnungen,", gleich, "mal Gleichheit,", reg, "regulaere und", unsauber, "nicht saubere Knoten,", rest2, "mal mit weiterem Rest")
 
 def psi(b0, b1, b2):
     if max(b0, b1) <= b2: return bino(b0) + bino(b1) + bino(b2)
@@ -234,31 +242,67 @@ def teil7(N, B):
     print("7. Woerter in A_0:", n, "Faelle")
 
 def teil8(B):
-    """F = xi s / 2 + mu xi^2 - Psi fuer alle Groessen, verglichen mit den drei Zeilen der Tabelle"""
+    """F = xi s / 2 + mu xi^2 - Psi fuer alle Groessen, verglichen mit den Zeilen 0, 1 und 2 der Tabelle; in Zeile 3 steht fuer xi >= 1 die Zahl t* statt Psi"""
     from fractions import Fraction as Q
     n = 0; eng = {}
-    zeilen = {0: ((0, 0, 0), (-1, 0, 1), (-1, -1, 2)), 2: ((0, 1, 1), (0, 0, 2), (-1, 0, 3)), 1: ((0, 0, 1), (-1, 0, 2), (-1, -1, 3))}
+    zeilen = {0: ((0, 0, 0), (-1, 0, 1), (-1, -1, 2), (-2, -1, 3)), 2: ((0, 1, 1), (0, 0, 2), (-1, 0, 3), (-1, -1, 4)), 1: ((0, 0, 1), (-1, 0, 2), (-1, -1, 3), (-2, -1, 4))}
     Fi = {0: ((0, Q(1, 8), 0), (Q(3, 2), Q(1, 16), 1), (3, Q(1, 16), 3)), 2: ((Q(1, 2), Q(1, 8), 0), (2, Q(1, 16), 1), (Q(7, 2), Q(1, 16), 4)), 1: ((1, Q(1, 16), 0), (Q(5, 2), Q(1, 16), 2), (4, Q(1, 16), 5))}
+    ende = {0: Q(26, 9), 2: Q(17, 6), 1: Q(40, 11)}; stern = {0: Q(22, 3), 2: Q(33, 4), 1: Q(115, 11)}
     def werte(b0, b1, b2):
         t0, t1 = max(b2 - b0, 0), max(b2 - b1, 0)
         return Q(t0 + t1, 2), Q(1, 16 if t0 and t1 else 8), psi(b0, b1, b2) + Q(bino(min(b2, 0)), 2)
     for d in range(3):
         for z, f in zip(zeilen[d], Fi[d]): assert werte(*z) == f
+        punkte = [Q(g, 8) for g in range(1, 32) if Q(g, 8) < ende[d]] + [Q(1, 16), Q(3, 16), ende[d] - Q(1, 10 ** 6)]
         for b0 in range(-B, B + 1):
             for b1 in range(b0, B + 1):
                 b2 = d - b0 - b1
-                if abs(b2) > 2 * B or (b0, b1, b2) in zeilen[d]: continue
-                u, mu, Ps = werte(b0, b1, b2); s = 2 * u; n += 1
+                if abs(b2) > 2 * B or (b0, b1, b2) in zeilen[d][:3]: continue
+                u, mu, Ps = werte(b0, b1, b2); s = 2 * u; n += 1; drei = (b0, b1, b2) == zeilen[d][3]
+                if drei: assert Ps == {0: 7, 2: 8, 1: 10}[d] and stern[d] - Ps == {0: Q(1, 3), 2: Q(1, 4), 1: Q(5, 11)}[d]
                 if b1 <= b2: assert Ps == Q(s * s, 12) + Q((b0 - b1) ** 2, 4) - (Q(1, 3) if d else 0) and s == 3 * b2 - d
-                for g in range(1, 43):
-                    xi = Q(g, 16)
-                    ab = max(x * xi + y * xi * xi - c for x, y, c in Fi[d]) - (u * xi + mu * xi * xi - Ps)
-                    assert ab >= min(xi / 2 + Ps, Q(1, 16)) and ab * 600 >= xi + xi * s + Ps
+                for xi in punkte:
+                    f = [x * xi + y * xi * xi - c for x, y, c in Fi[d]]
+                    if drei and xi >= 1:
+                        assert u * xi + mu * xi * xi - stern[d] == f[2] + Q(3, 2) * (xi - ende[d]) < f[2]; continue
+                    ab = max(f) - (u * xi + mu * xi * xi - Ps)
+                    assert ab >= min(xi / 2 + Ps, Q(1, 11)) and ab * 1000 >= xi + xi * s + Ps
                     if ab < Q(1, 10): eng.setdefault((b0, b1, b2), []).append(xi)
-        for g in range(25, 43): assert Fi[d][1][0] * Q(g, 16) + Fi[d][1][1] * Q(g, 16) ** 2 - Fi[d][1][2] - (Fi[d][0][0] * Q(g, 16) + Fi[d][0][1] * Q(g, 16) ** 2) > Q(1, 5)
-    print("8. Klassengroessen:", n, "Faelle, Abstand kleiner als 1/10 nur fuer", {k: "xi >= " + str(min(v)) for k, v in eng.items() if min(v) > 1}, "und fuer xi <= 3/16")
+        for xi in punkte:
+            if xi > Q(3, 2): assert Fi[d][1][0] * xi + Fi[d][1][1] * xi ** 2 - Fi[d][1][2] - (Fi[d][0][0] * xi + Fi[d][0][1] * xi ** 2) > Q(1, 5)
+    print("8. Klassengroessen:", n, "Faelle, Abstand kleiner als 1/10 nur fuer", {k: "xi >= " + str(float(min(v))) for k, v in eng.items() if min(v) > 1}, "und fuer xi <= 3/16")
     assert all(min(v) > 1 or max(v) <= Q(3, 16) for v in eng.values())
 
+def teil9(N, M):
+    from fractions import Fraction as Q
+    n = 0
+    for lam, lam2 in itertools.product(range(4 * N), repeat=2):               # Wort des ersten Knotens von B_1 (rho = 0, rho' = 1) und eines weiteren
+        assert bino(-lam) + bino(1 - lam2) + bino(1 + lam + lam2) == lam ** 2 + lam * lam2 + lam2 ** 2 + lam
+    for be in ((-1, -2, 3), (-1, -1, 4), (-1, -2, 4)):                         # beta_0, beta_1, beta_2
+        for rho, rho2, lam, lam2 in itertools.product(range(N), repeat=4):
+            D = bino(be[2] - rho - lam) + bino(be[1] + rho + rho2 - lam2) + bino(be[0] + lam + lam2 - rho2); n += 1
+            R, R2, W = rho >= 2, lam >= 2, rho < 2 <= rho + rho2
+            if sum(be) == 0: soll = int(not (R or (W and R2)))
+            elif sum(be) == 2: soll = int(not (R or R2))
+            else: soll = 0 if R else 2 if not R2 else 0 if W else 1
+            assert D >= soll
+    m = 0; klein = {}
+    for t in range(1, M + 1):                                                  # Seiten der Kanten von z und z' zu y_2, ..., y_(t+1); 2 ist die richtige Seite
+        for S in itertools.product(range(3), repeat=t):
+            for R in itertools.product(range(3), repeat=t):
+                w = sum(2 if S[u] == R[u] else 1 for u in range(t) if 2 not in (S[u], R[u])) + sum(phi(S[v], S[u], R[v]) for u in range(t) for v in range(u + 1, t)); m += 1
+                if min(t - S.count(2), t - R.count(2)) >= 1: klein[1] = min(klein.get(1, 9), w)
+                if min(S.count(0), R.count(0)) >= 1: klein[2] = min(klein.get(2, 9), w)
+    assert klein == {1: 1, 2: 2}
+    for g in range(1, 45):                                                     # die Summen ohne O(a), fuer alle Anzahlen u, v, w
+        for u in range(g + 1):
+            for v in range(g + 1):
+                e = max(g - u - v, 0)
+                for w in range(g - u + 1):
+                    q = u * u + u * w + Q(w * w, 2) + v * v
+                    assert Q((g - u) ** 2, 2) - v * w + q >= Q(g * g, 3) and Q(e * e, 2) + q >= Q(g * g, 4) and Q((g - u) ** 2 + e * e, 2) - v * w + q >= Q(5 * g * g, 11)
+    print("9. Groessen fuer i = 3:", n, "Woerter,", m, "Faelle fuer zwei Knoten von A_1, Summen fuer bis zu 44 Knoten")
+
 if __name__ == "__main__":
-    teil1(); teil2(); teil3(3000); teil4(4000); teil5(6); teil6(6); teil7(12, 8); teil8(40)
+    teil1(); teil2(); teil3(3000); teil4(4000); teil5(6); teil6(6); teil7(12, 8); teil8(40); teil9(12, 5)
     print("alles in Ordnung")

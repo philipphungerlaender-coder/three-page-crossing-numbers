@@ -3,7 +3,7 @@ import BookCrossing.Wide.Even
 /-!
 # Drawings that are better than the formula
 
-`Btr` means that a drawing is better than the formula, in a coarse form. Then two vertices are missing in one group of the first part (`Drw.even`), and `Cor.core` leaves little room (`Cor.room`). As long as `b ≤ 3 a²`, there is no pair of vertices in the wrong order (`Cor.no_swap`).
+`Btr` means that a drawing is better than the formula, in a coarse form. Then two vertices are missing in one group of the first part (`Drw.even`), and `Cor.core` leaves little room (`Cor.room`). As long as `b ≤ 4 a²`, there is no pair of vertices in the wrong order (`Cor.no_swap`).
 The numbers `k` and `l` of the special edges are close to `b / (2 a)`, and the surplus is small against `a b` (`Cor.first`).
 -/
 namespace BookCrossing.Stable
@@ -64,7 +64,7 @@ theorem room_num {a b T C w q X E : Int} (ha : 0 < a) (h1 : 2 * (a * q) ≤ b) (
   rw [e2] at k2
   omega
 /-- the numbers for `Cor.no_swap`; `W` is the cost of the pairs in the wrong order -/
-theorem swap_num {a b W : Int} (ha : 𝓔 ≤ a) (hab : a ≤ b) (h5 : b ≤ 3 * (a * a)) (hW : a * b ≤ 2 * W)
+theorem swap_num {a b W : Int} (ha : 𝓔 ≤ a) (hab : a ≤ b) (h5 : b ≤ 4 * (a * a)) (hW : a * b ≤ 2 * W)
     (h : 6 * (a * a * W) ≤ 16 * (a * a * a) + (12000000000000000 * (b * b + a * a * b) + 192 * (a * a))) : False := by
   have aa := Int.mul_pos (by omega : 0 < a) (by omega : 0 < a)
   have aab := Int.mul_nonneg (Int.le_of_lt aa) (by omega : 0 ≤ b)
@@ -75,7 +75,7 @@ theorem swap_num {a b W : Int} (ha : 𝓔 ≤ a) (hab : a ≤ b) (h5 : b ≤ 3 *
   have k7 := Int.mul_le_mul_of_nonneg_right h5 (by omega : 0 ≤ b)
   have e3 : a * a * (a * b) = a * (a * a * b) := by grind
   have e4 : a * a * (2 * W) = 2 * (a * a * W) := Int.mul_left_comm _ _ _
-  have e6 : 3 * (a * a) * b = 3 * (a * a * b) := Int.mul_assoc _ _ _
+  have e6 : 4 * (a * a) * b = 4 * (a * a * b) := Int.mul_assoc _ _ _
   rw [e3, e4] at k3
   rw [e6] at k7
   omega
@@ -142,7 +142,7 @@ theorem Cor.room (h : Cor R L a b D sb sa c μ τ β p s) (r3 : 1000 * (a : Int)
   rw [e3] at core
   omega
 /-- **No pair is in the wrong order.** -/
-theorem Cor.no_swap (h : Cor R L a b D sb sa c μ τ β p s) (r3 : 1000 * (a : Int) ≤ b) (aR : a * R ≤ 6000 * b) (h5 : (b : Int) ≤ 3 * (a * a)) (B : Btr a b (crossings D) (tri a (3 * a - m) * tri b (3 * b - n))) (q : Fin n) (t : Fin m) : IV D sb sa q t = false := by
+theorem Cor.no_swap (h : Cor R L a b D sb sa c μ τ β p s) (r3 : 1000 * (a : Int) ≤ b) (aR : a * R ≤ 6000 * b) (h5 : (b : Int) ≤ 4 * (a * a)) (B : Btr a b (crossings D) (tri a (3 * a - m) * tri b (3 * b - n))) (q : Fin n) (t : Fin m) : IV D sb sa q t = false := by
   refine Bool.eq_false_iff.2 fun r => ?_
   have z := h.drw.reg.sizes
   have r4 := h.drw.reg.r4

@@ -95,7 +95,7 @@ theorem Cor.few_free (h : Cor R L a b D sb sa c μ τ β p s) :
   exact fp
 /-- the vertices that pay for all typical vertices -/
 theorem Cor3.pay_typ (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} {y : Fin n} (r : zb D sb sa c p k y = true ∨ zb (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c) s l y = true) :
-    352 * (b : Int) ≤ 100 * su fun v => bi (typ D sb sa c p s v) * KU a D sb sa y v := by
+    388 * (b : Int) ≤ 100 * su fun v => bi (typ D sb sa c p s v) * KU a D sb sa y v := by
   have k1 := h.typ_many
   have k2 : 4 * (su fun v => bi (typ D sb sa c p s v)) ≤ su fun v => bi (typ D sb sa c p s v) * KU a D sb sa y v := by
     rw [← su_smul]
@@ -142,7 +142,7 @@ theorem Cor3.pay_both (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} {y y
   omega
 
 /-- the numbers for `Cor3.two_corners` -/
-theorem max_num {x x' : Int} {u v : Nat} {k b G : Int} (hx : x = 0 ∨ x = 4 * (u : Int)) (hx' : x' = 0 ∨ x' = 4 * (v : Int)) (hu : 2 * (u : Int) ≤ k * k) (kb : 100 * (k * k) ≤ 67 * b)
+theorem max_num {x x' : Int} {u v : Nat} {k b G : Int} (hx : x = 0 ∨ x = 4 * (u : Int)) (hx' : x' = 0 ∨ x' = 4 * (v : Int)) (hu : 2 * (u : Int) ≤ k * k) (kb : 100 * (k * k) ≤ 92 * b)
     (hG : x ≠ 0 → x' ≠ 0 → 312 * b ≤ 100 * G) (hG0 : 0 ≤ G) : x + x' ≤ G + 4 * (max u v : Nat) := by
   have m1 := Nat.le_max_left u v
   have m2 := Nat.le_max_right u v
@@ -162,11 +162,11 @@ theorem sq_ge (k : Int) : 200 * k ≤ k * k + 10000 := by
   have := mul_self_nonneg (k - 100)
   have e : (k - 100) * (k - 100) = k * k - 200 * k + 10000 := by grind
   omega
-/-- **What the cells at both corners save**: at most the larger one of the two numbers `bonus`, and what the vertices with wrong edges to the other neighbours save. The parts `SQL (pl c 2)` and `SQR (pl c 1)` are not used. -/
-theorem Cor3.two_corners (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} (hk : 0 ≤ k) (hl : 0 ≤ l) (kb : 100 * (k * k) ≤ 67 * b) (lb : 100 * (l * l) ≤ 67 * b)
+/-- **What the cells at both corners save**: at most the larger one of the two numbers `bonus`, and what the vertices with wrong edges to the other neighbours save. The parts `SQL (pl c 2)`, `SQR (pl c 1)`, `SQL c` and `SQR c` are not used. -/
+theorem Cor3.two_corners (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} (hk : 0 ≤ k) (hl : 0 ≤ l) (kb : 100 * (k * k) ≤ 92 * b) (lb : 100 * (l * l) ≤ 92 * b)
     {K K' e e' : Nat} (hK : (K : Int) = k) (hK' : (K' : Int) = l) (he : (e : Int) = pos (β - τ)) (he' : (e' : Int) = pos (β - μ)) :
     4 * (k * NL D sb sa p) + 4 * (l * NL (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s) + 2 * (vq μ τ β * PC D sb sa p k) + 2 * (vq μ τ β * PC (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s l) + SXA D sb sa b c
-        + 4 * SQL D sb sa (pl c 2) + 4 * SQR D sb sa (pl c 1) ≤
+        + 4 * SQL D sb sa (pl c 2) + 4 * SQR D sb sa (pl c 1) + (4 * SQL D sb sa c + 4 * SQR D sb sa c) ≤
       SP D sb sa a b c + 4 * (k * pos (τ - β) * (a - 1)) + 4 * (l * pos (μ - β) * (a - 1)) + 4 * (max (bonus e K) (bonus e' K') : Nat)
         + 2 * (b * UC D sb sa c k) + 2 * (b * UC (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c) l)
         + 4 * (bi (decide (τ = β)) * LE D sb sa p k) + 4 * (bi (decide (μ = β)) * LE (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s l) := by
@@ -176,7 +176,7 @@ theorem Cor3.two_corners (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} (
   have ix := mir_index hc
   have z := h.drw.reg.sizes
   obtain ⟨H, H0, H3, _, H2⟩ := h.drw.dev_b3 h.r5
-  have small : ∀ x : Int, -H ≤ -x ∧ -x ≤ H → 1000 * (pos x * pos x) ≤ b := fun x hx => by
+  have small : ∀ x : Int, -H ≤ -x ∧ -x ≤ H → 1000000 * (pos x * pos x) ≤ b := fun x hx => by
     have := Int.mul_le_mul (by unfold pos; omega : pos x ≤ H) (by unfold pos; omega : pos x ≤ H) (pos_nonneg _) H0
     omega
   have sτ := small τ (by rw [← h.u1]; exact H2 _ (pl_lt c 1))
@@ -234,7 +234,7 @@ theorem Cor3.two_corners (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} (
     by_cases g : B1 y = true
     · have k1 := h.pay_typ (k := k) (l := l) (y := y) (by rw [hB1] at g; exact (Bool.or_eq_true_iff).1 g)
       rw [← hT] at k1
-      have k1 : 352 * (b : Int) ≤ 100 * G y := by rw [hG]; exact k1
+      have k1 : 388 * (b : Int) ≤ 100 * G y := by rw [hG]; exact k1
       have k2 := Int.mul_le_mul_of_nonneg_right (bi_01 (zb D sb sa c p k y)).2 (by omega : 0 ≤ 2 * (k * k + k))
       have k3 := Int.mul_le_mul_of_nonneg_right (bi_01 (zb (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c) s l y)).2 (by omega : 0 ≤ 2 * (l * l + l))
       rw [g, bi_true (p := true) rfl]; omega
@@ -282,8 +282,6 @@ theorem Cor3.two_corners (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} (
   have b1 : 2 * (bonus e K : Int) ≤ K * K := by exact_mod_cast bonus_half e K
   rw [hK] at b1
   have mx := max_num (hx.imp id fun e => e.1) (hx'.imp id fun e => e.1) b1 kb W1 W0
-  have n1 := SQR_nonneg (D := D) (sb := sb) (sa := sa) c
-  have n2 := SQL_nonneg (D := D) (sb := sb) (sa := sa) c
   have e0 : SP D sb sa a b c = SXB D sb sa a (pl c 2) + (SXA D sb sa b c + SXA D sb sa b (pl c 1) + SXA D sb sa b (pl c 2)) +
     4 * ((SQR D sb sa c + SQR D sb sa (pl c 1) + SQR D sb sa (pl c 2)) + (SQL D sb sa c + SQL D sb sa (pl c 1) + SQL D sb sa (pl c 2))) := rfl
   omega

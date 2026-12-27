@@ -1,0 +1,12 @@
+# Local search (ksearch.cpp, one processor core per pair) on four pages. KPS is the number of crossings of the drawing of de Klerk, Pasechnik and Salazar
+#  m   n    KPS  found  minus KPS    runs  seconds
+   8  40    720    720          0     755      160
+   8  60   1680   1680          0     454      160
+   9  40   1080   1004        -76     682      160
+   9  60   2520   2350       -170     407      160
+  10  50   2304   2222        -82     469      160
+  11  45   2310   2310          0     486      160
+  11  60   4200   4200          0     340      160
+  12  48   3168   3168          0     426      160
+  12  60   5040   5040          0     312      160
+  13  45   3465   3439        -26     419      160

@@ -55,7 +55,7 @@ end
 theorem F_congr {ι κ : Type} (C : Cert) (x : ι → Nat) (y : κ → Nat) (g g' : ι → κ → Bool) (I : ι → Prop) (J : κ → Prop) (h : ∀ i j, I i → J j → g i j = g' i j)
     (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) (a0 : I i0) (a1 : I i1) (a2 : I i2) (a3 : I i3) (b0 : J j0) (b1 : J j1) (b2 : J j2) (b3 : J j3) :
     F C x y g i0 i1 i2 i3 j0 j1 j2 j3 = F C x y g' i0 i1 i2 i3 j0 j1 j2 j3 := by
-  unfold F SQ T0 T1
+  unfold F SQ T0 U0 T1
   rw [h _ _ a0 b0, h _ _ a0 b1, h _ _ a0 b2, h _ _ a0 b3, h _ _ a1 b0, h _ _ a1 b1, h _ _ a1 b2, h _ _ a1 b3, h _ _ a2 b0, h _ _ a2 b1, h _ _ a2 b2, h _ _ a3 b0, h _ _ a3 b1, h _ _ a3 b3]
 theorem lsum_page (k r : Nat) (h : r < k) (z : Int) : lsum (fun q => bif Nat.beq r q then z else 0) (List.range k) = z := by
   have key : ∀ L : List Nat, L.Nodup → r ∈ L → lsum (fun q => bif Nat.beq r q then z else 0) L = z := by
@@ -109,7 +109,7 @@ theorem word_pages (C : Cert) (k : Nat) (hC : certOK C k) {w : Nat} (hw : w ∈ 
   obtain ⟨h1, h2, h3⟩ := h w hw
   have e1 : sym (G C (ent (wa w)) (ent (wb w)) c k) 0 1 2 3 0 1 2 3 = lsum (fun q => sym (F C (ent (wa w)) (ent (wb w)) (pg c q)) 0 1 2 3 0 1 2 3) (List.range k) :=
     sym_lsum (fun q => F C (ent (wa w)) (ent (wb w)) (pg c q)) (List.range k) 0 1 2 3 0 1 2 3
-  have e2 : ∀ q, sym (F C (ent (wa w)) (ent (wb w)) (pg c q)) 0 1 2 3 0 1 2 3 = C.A * lsum (valX (grf c q)) (litX w) - lsum (valS C (grf c q)) (litT w) := by
+  have e2 : ∀ q, sym (F C (ent (wa w)) (ent (wb w)) (pg c q)) 0 1 2 3 0 1 2 3 = C.A * lsum (valX (grf c q)) (litX w) - C.E * (24 * lsum (valX (grf c q)) adj) - lsum (valS C (grf c q)) (litT w) := by
     intro q
     have e3 : sym (F C (ent (wa w)) (ent (wb w)) (pg c q)) 0 1 2 3 0 1 2 3 = sym (F C (ent (wa w)) (ent (wb w)) fun i j => grf c q (cod i j)) 0 1 2 3 0 1 2 3 := by
       unfold sym
@@ -119,13 +119,20 @@ theorem word_pages (C : Cert) (k : Nat) (hC : certOK C k) {w : Nat} (hw : w ∈ 
       intro j0 j1 j2 j3 q0 q1 q2 q3
       exact F_congr C _ _ _ _ (fun i => i < 4) (fun j => j < 4) (fun i j hi hj => (grf_cod c q i j hi hj).symm) _ _ _ _ _ _ _ _ p0 p1 p2 p3 q0 q1 q2 q3
     have e4 : sym (F C (ent (wa w)) (ent (wb w)) fun i j => grf c q (cod i j)) 0 1 2 3 0 1 2 3 =
-        sym (fun i0 i1 _ _ j0 j1 _ _ => (C.A : Int) * T0 (ent (wa w)) (ent (wb w)) (fun i j => grf c q (cod i j)) i0 i1 j0 j1) 0 1 2 3 0 1 2 3 - sym (SQ C (ent (wa w)) (ent (wb w)) fun i j => grf c q (cod i j)) 0 1 2 3 0 1 2 3 :=
-      sym_sub (fun i0 i1 _ _ j0 j1 _ _ => (C.A : Int) * T0 (ent (wa w)) (ent (wb w)) (fun i j => grf c q (cod i j)) i0 i1 j0 j1) (SQ C (ent (wa w)) (ent (wb w)) fun i j => grf c q (cod i j)) 0 1 2 3 0 1 2 3
-    rw [e3, e4, sym_smul (C.A : Int) fun i0 i1 _ _ j0 j1 _ _ => T0 (ent (wa w)) (ent (wb w)) (fun i j => grf c q (cod i j)) i0 i1 j0 j1, T0_list, SQ_list, (eqX_spec _ _ (List.all_eq_true.1 litX_ok w hw)).1,
+        sym (fun i0 i1 _ _ j0 j1 _ _ => (C.A : Int) * T0 (ent (wa w)) (ent (wb w)) (fun i j => grf c q (cod i j)) i0 i1 j0 j1) 0 1 2 3 0 1 2 3
+          - sym (fun i0 i1 _ _ j0 j1 _ _ => (C.E : Int) * U0 (fun i j => grf c q (cod i j)) i0 i1 j0 j1) 0 1 2 3 0 1 2 3 - sym (SQ C (ent (wa w)) (ent (wb w)) fun i j => grf c q (cod i j)) 0 1 2 3 0 1 2 3 :=
+      (sym_sub (fun i0 i1 _ _ j0 j1 _ _ => (C.A : Int) * T0 (ent (wa w)) (ent (wb w)) (fun i j => grf c q (cod i j)) i0 i1 j0 j1 - (C.E : Int) * U0 (fun i j => grf c q (cod i j)) i0 i1 j0 j1)
+        (SQ C (ent (wa w)) (ent (wb w)) fun i j => grf c q (cod i j)) 0 1 2 3 0 1 2 3).trans
+        (congrArg (· - sym (SQ C (ent (wa w)) (ent (wb w)) fun i j => grf c q (cod i j)) 0 1 2 3 0 1 2 3)
+          (sym_sub (fun i0 i1 _ _ j0 j1 _ _ => (C.A : Int) * T0 (ent (wa w)) (ent (wb w)) (fun i j => grf c q (cod i j)) i0 i1 j0 j1) (fun i0 i1 _ _ j0 j1 _ _ => (C.E : Int) * U0 (fun i j => grf c q (cod i j)) i0 i1 j0 j1) 0 1 2 3 0 1 2 3))
+    rw [e3, e4, sym_smul (C.A : Int) fun i0 i1 _ _ j0 j1 _ _ => T0 (ent (wa w)) (ent (wb w)) (fun i j => grf c q (cod i j)) i0 i1 j0 j1,
+      sym_smul (C.E : Int) fun i0 i1 _ _ j0 j1 _ _ => U0 (fun i j => grf c q (cod i j)) i0 i1 j0 j1, U0_list, T0_list, SQ_list, (eqX_spec _ _ (List.all_eq_true.1 litX_ok w hw)).1,
       okL_val C (grf_low c q) _ _ (litT_ok w hw)]
-  have e5 : ∀ q, ((linF (gl [] C.wp w) (grf c q) : Nat) : Int) + (-1) * ((linF (gl [] C.wn w) (grf c q) : Nat) : Int) + -(ent C.dd w : Int) ≤ C.A * lsum (valX (grf c q)) (litX w) - lsum (valS C (grf c q)) (litT w) := by
+  have e5 : ∀ q, ((linF (gl [] C.wp w) (grf c q) : Nat) : Int) + (-1) * ((linF (gl [] C.wn w) (grf c q) : Nat) : Int) + -(ent C.dd w : Int) ≤ C.A * lsum (valX (grf c q)) (litX w) - C.E * (24 * lsum (valX (grf c q)) adj) - lsum (valS C (grf c q)) (litT w) := by
     intro q
     have := word_ineq C h0 hw h1 h2 (grf_low c q)
+    have e : (24 : Int) * C.E * lsum (valX (grf c q)) adj = C.E * (24 * lsum (valX (grf c q)) adj) := by rw [Int.mul_comm 24, Int.mul_assoc]
+    rw [e] at this
     omega
   rw [e1, lsum_ext e2]
   refine Int.le_trans ?_ (lsum_mono fun q _ => e5 q)

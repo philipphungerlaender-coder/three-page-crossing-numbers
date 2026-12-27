@@ -14,3 +14,5 @@ import BookCrossing.Error
 import BookCrossing.Stability
 import BookCrossing.Wide.Main
 import BookCrossing.OnePage.Numbers
+import BookCrossing.Order.Main
+import BookCrossing.Every.Numbers

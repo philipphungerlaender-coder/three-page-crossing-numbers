@@ -12,9 +12,17 @@ theorem crossing_number_Kmn_eq_iff : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → N
 theorem crossing_number_Kmn_upper (m n c : Nat) (hm : 4 ≤ m) (hmn : m ≤ n) (h : IsBookCrossingNumber m n 3 c) :
     c + gain m n ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := gain_upper hm hmn h
 
-/-- For all sufficiently large `m ≤ n`, the 3-page crossing number of `K_{m,n}` is `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - gain m n` if `m` does not leave the remainder 1 modulo 3 or if `n ≤ 7 m² / 8`. -/
-theorem crossing_number_Kmn_exact : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → m ≤ n → m % 3 ≠ 1 ∨ 8 * n ≤ 7 * (m * m) → IsBookCrossingNumber m n 3 c →
-    c + gain m n = (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := gain_exact
+/-- For all sufficiently large `m ≤ n`, the 3-page crossing number of `K_{m,n}` is `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - gain m n` if `m` does not leave the remainder 1 modulo 3.
+If `m` leaves the remainder 1, this holds for `n ≤ (p / q) m²`, where `p / q` is smaller than `26 / 27`, `17 / 18` and `40 / 33` if `n` leaves the remainder 0, 1 and 2 modulo 3. -/
+theorem crossing_number_Kmn_exact (p q : Nat) : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → m ≤ n →
+    m % 3 ≠ 1 ∨ (q * n ≤ p * (m * m) ∧ (n % 3 = 0 ∧ 27 * p < 26 * q ∨ n % 3 = 1 ∧ 18 * p < 17 * q ∨ n % 3 = 2 ∧ 33 * p < 40 * q)) → IsBookCrossingNumber m n 3 c →
+    c + gain m n = (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := gain_exact p q
+
+/-- Beyond this bound the formula is not optimal: for all sufficiently large `m ≤ n` with `m ≡ 1 (mod 3)` and `n ≥ (p / q) m²`, the 3-page crossing number of `K_{m,n}` is smaller than `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - gain m n`
+if `p / q` is larger than `26 / 27`, `17 / 18` and `40 / 33` for `n` with the remainder 0, 1 and 2 modulo 3. -/
+theorem crossing_number_Kmn_beyond (p q : Nat) : ∃ N : Nat, ∀ m n c : Nat, N ≤ m → m ≤ n → m % 3 = 1 →
+    p * (m * m) ≤ q * n → n % 3 = 0 ∧ 26 * q < 27 * p ∨ n % 3 = 1 ∧ 17 * q < 18 * p ∨ n % 3 = 2 ∧ 40 * q < 33 * p → IsBookCrossingNumber m n 3 c →
+    c + gain m n < (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) := gain_beyond p q
 
 /-- When do groups of almost the same size (`i = 0`) suffice? The threshold for `n / m²` is `4 - 8 √2 / 3 = 0.2287…` if `n` leaves the remainder 0 or 1 modulo 3, and `4 / 9` if `n` leaves the remainder 2.
 For all sufficiently large `m ≤ n` with `m ≡ 1 (mod 3)`: if `n ≤ (p / q) m²` with `p / q` below the threshold, the 3-page crossing number of `K_{m,n}` is `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋ - saving m n 0 k l` for suitable `k, l ≤ m / 3`;

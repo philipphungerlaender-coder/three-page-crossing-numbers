@@ -88,40 +88,26 @@ theorem Cor.mir_SP (h : Cor R L a b D sb sa c μ τ β p s) : SP (Stable.mir D) 
 /-- the number of crossings in terms of the two corners, without pairs in the wrong order -/
 theorem Cor3.star (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s)) :
     tri a (3 * a - m) * tri b (3 * b - n) + 4 * (k * (V0 a b β + τ * (a - 1))) + 4 * ((a - 1) * (k * k - k)) + 4 * (l * (V0 a b β + μ * (a - 1))) + 4 * ((a - 1) * (l * l - l)) + 4 * (k * l) + SP D sb sa a b c
-        + (XT D sb sa a c p + XT (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a (2 - c) s) ≤
+        + (XT D sb sa a c p + XT (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a (2 - c) s) + (XY D sb sa c + XY (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c)) ≤
       4 * crossings D + 4 * (k * NL D sb sa p) + 4 * (l * NL (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s) + (sqd (ga sa) a - (3 * a - m)) * (sqd (gb sb) b - (3 * b - n)) := by
   have k := h.toCor.star hk hl
   have z := swaps_none h.hI
   omega
-/-- **All terms together.** Every vertex of `A_{c+2}` with a wrong edge to `B_c`, except for the last one, costs `P1` more, and in the same way for the other corner. -/
-theorem Cor3.raw (h : Cor3 R L a b D sb sa c μ τ β p s) {k l q P1 P2 : Int} (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s))
-    (kb : 100 * (k * k) ≤ 67 * b) (lb : 100 * (l * l) ≤ 67 * b) (hq : 100 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b)
-    {K K' e e' : Nat} (hK : (K : Int) = k) (hK' : (K' : Int) = l) (he : (e : Int) = pos (β - τ)) (he' : (e' : Int) = pos (β - μ)) (p1 : 0 ≤ P1) (p1' : 100 * P1 ≤ b) (p2 : 0 ≤ P2) (p2' : 100 * P2 ≤ b) :
+/-- **All terms together.** The last terms on the left side are not used for the special edges and the cells. -/
+theorem Cor3.raw_all (h : Cor3 R L a b D sb sa c μ τ β p s) {k l : Int} (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s))
+    (kb : 100 * (k * k) ≤ 92 * b) (lb : 100 * (l * l) ≤ 92 * b) {K K' e e' : Nat} (hK : (K : Int) = k) (hK' : (K' : Int) = l) (he : (e : Int) = pos (β - τ)) (he' : (e' : Int) = pos (β - μ)) :
     tri a (3 * a - m) * tri b (3 * b - n) + 4 * ((a - 1) * (k * k + l * l)) - 4 * ((k + l) * b) - 4 * ((a - 1) * (k * pos (β - τ) + l * pos (β - μ))) + 4 * ((k + l) * β) + 4 * (k * l)
         + (2 * (vq μ τ β * PC D sb sa p k) + 2 * (vq μ τ β * PC (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s l) + SXA D sb sa b c)
-        + (P1 * DN D sb sa c + P2 * DN (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c)) ≤
+        + (4 * SQL D sb sa (pl c 2) + 4 * SQR D sb sa (pl c 1)) + (4 * SQL D sb sa c + 4 * SQR D sb sa c)
+        + (XT D sb sa a c p + XT (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a (2 - c) s) + (XY D sb sa c + XY (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c)) ≤
       4 * crossings D + (sqd (ga sa) a - (3 * a - m)) * (sqd (gb sb) b - (3 * b - n)) + 4 * (max (bonus e K) (bonus e' K') : Nat)
+        + 2 * (b * UC D sb sa c k) + 2 * (b * UC (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c) l)
         + 4 * (bi (decide (τ = β)) * LE D sb sa p k) + 4 * (bi (decide (μ = β)) * LE (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s l) := by
-  have hN := h.near
-  have hc := h.hc
-  have ix := mir_index hc
-  have z := h.drw.reg.sizes
   obtain ⟨k0, l0, _⟩ := h.kl
   rw [← hk] at k0
   rw [← hl] at l0
   have st := h.star hk hl
   have tw := h.two_corners k0 l0 kb lb hK hK' he he'
-  have hS' : 5 * (q * SP (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a b (2 - c)) < a * b := by rw [h.mir_SP]; exact hS
-  -- the vertices with a wrong edge to the other neighbour
-  have d1 := h.dirty_pay (by omega : 8 ≤ q) hL hS p1 p1' (fun t => Nat.beq (ga sa t) (pl c 2) && (!cln D sb sa t && decide (2 * cb D sb sa t ≤ k))) fun v r => by
-    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, beq_iff] at r
-    exact ⟨r.1, r.2.1, h.uc_far hq hL hS k0 kb r.1 r.2.2⟩
-  have d2 := h.mir.dirty_pay (by omega : 8 ≤ q) hL hS' p2 p2' (fun t => Nat.beq (ga (fun s => 6 - sa s) t) (pl (2 - c) 2) && (!cln (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) t && decide (2 * cb (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) t ≤ l))) fun v r => by
-    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, beq_iff] at r
-    exact ⟨r.1, r.2.1, h.mir.uc_far hq hL hS' l0 lb r.1 r.2.2⟩
-  have d1 : 2 * (b * UC D sb sa c k) + _ ≤ _ := d1
-  have d2 : 2 * (b * UC (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c) l) + _ ≤ _ := d2
-  rw [mir_SQL hN (pl_lt _ _), ix.2.1, h.mir_XT2] at d2
   -- the sizes
   have f1 : τ - β = pos (τ - β) - pos (β - τ) := by unfold pos; omega
   have f2 : μ - β = pos (μ - β) - pos (β - μ) := by unfold pos; omega
@@ -136,6 +122,38 @@ theorem Cor3.raw (h : Cor3 R L a b D sb sa c μ τ β p s) {k l q P1 P2 : Int} (
   have e5 : (k + l) * (b : Int) = k * b + l * b := Int.add_mul _ _ _
   have e6 : (k + l) * β = k * β + l * β := Int.add_mul _ _ _
   rw [e3, e4, e5, e6]
+  omega
+/-- Every vertex of `A_{c+2}` with a wrong edge to `B_c`, except for the last one, costs `P1` more, and in the same way for the other corner. -/
+theorem Cor3.raw (h : Cor3 R L a b D sb sa c μ τ β p s) {k l q P1 P2 : Int} (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s))
+    (kb : 100 * (k * k) ≤ 92 * b) (lb : 100 * (l * l) ≤ 92 * b) (hq : 100 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b)
+    {K K' e e' : Nat} (hK : (K : Int) = k) (hK' : (K' : Int) = l) (he : (e : Int) = pos (β - τ)) (he' : (e' : Int) = pos (β - μ)) (p1 : 0 ≤ P1) (p1' : 100 * P1 ≤ 60 * b) (p2 : 0 ≤ P2) (p2' : 100 * P2 ≤ 60 * b) :
+    tri a (3 * a - m) * tri b (3 * b - n) + 4 * ((a - 1) * (k * k + l * l)) - 4 * ((k + l) * b) - 4 * ((a - 1) * (k * pos (β - τ) + l * pos (β - μ))) + 4 * ((k + l) * β) + 4 * (k * l)
+        + (2 * (vq μ τ β * PC D sb sa p k) + 2 * (vq μ τ β * PC (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s l) + SXA D sb sa b c)
+        + (P1 * DN D sb sa c + P2 * DN (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c)) ≤
+      4 * crossings D + (sqd (ga sa) a - (3 * a - m)) * (sqd (gb sb) b - (3 * b - n)) + 4 * (max (bonus e K) (bonus e' K') : Nat)
+        + 4 * (bi (decide (τ = β)) * LE D sb sa p k) + 4 * (bi (decide (μ = β)) * LE (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s l) := by
+  have hN := h.near
+  have hc := h.hc
+  have ix := mir_index hc
+  obtain ⟨k0, l0, _⟩ := h.kl
+  rw [← hk] at k0
+  rw [← hl] at l0
+  have st := h.raw_all hk hl kb lb hK hK' he he'
+  have hS' : 5 * (q * SP (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a b (2 - c)) < a * b := by rw [h.mir_SP]; exact hS
+  -- the vertices with a wrong edge to the other neighbour
+  have d1 := h.dirty_pay (by omega : 8 ≤ q) hL hS p1 p1' (fun t => Nat.beq (ga sa t) (pl c 2) && (!cln D sb sa t && decide (2 * cb D sb sa t ≤ k))) fun v r => by
+    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, beq_iff] at r
+    exact ⟨r.1, r.2.1, h.uc_far hq hL hS k0 kb r.1 r.2.2⟩
+  have d2 := h.mir.dirty_pay (by omega : 8 ≤ q) hL hS' p2 p2' (fun t => Nat.beq (ga (fun s => 6 - sa s) t) (pl (2 - c) 2) && (!cln (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) t && decide (2 * cb (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) t ≤ l))) fun v r => by
+    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, beq_iff] at r
+    exact ⟨r.1, r.2.1, h.mir.uc_far hq hL hS' l0 lb r.1 r.2.2⟩
+  have d1 : 2 * (b * UC D sb sa c k) + _ ≤ _ := d1
+  have d2 : 2 * (b * UC (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c) l) + _ ≤ _ := d2
+  rw [mir_SQL hN (pl_lt _ _), ix.2.1, h.mir_XT2] at d2
+  have n1 := SQL_nonneg (D := D) (sb := sb) (sa := sa) c
+  have n2 := SQR_nonneg (D := D) (sb := sb) (sa := sa) c
+  have n3 := XY_nonneg (D := D) (sb := sb) (sa := sa) (c := c)
+  have n4 := XY_nonneg (D := Stable.mir D) (sb := fun v => 6 - sb v) (sa := fun s => 6 - sa s) (c := 2 - c)
   omega
 /-- only few vertices of `A_{c+2}` have a wrong edge to `B_c` -/
 theorem Cor3.dn_small (h : Cor3 R L a b D sb sa c μ τ β p s) {q : Int} (hq : 100 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) : 100 * DN D sb sa c ≤ 5 * a := by
@@ -170,7 +188,7 @@ theorem Cor3.le_small (h : Cor3 R L a b D sb sa c μ τ β p s) {k q : Int} (hk 
     rw [decide_eq_false g, bi_false (p := false) rfl, Int.zero_mul]; omega
 /-- **The number of crossings** for arbitrary sizes of the groups of the second part -/
 theorem Cor3.master (h : Cor3 R L a b D sb sa c μ τ β p s) {k l q : Int} (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s))
-    (kb : 100 * (k * k) ≤ 67 * b) (lb : 100 * (l * l) ≤ 67 * b) (hq : 100 ≤ q) (ha : 100 * q ≤ a) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b)
+    (kb : 100 * (k * k) ≤ 92 * b) (lb : 100 * (l * l) ≤ 92 * b) (hq : 100 ≤ q) (ha : 100 * q ≤ a) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b)
     {K K' e e' : Nat} (hK : (K : Int) = k) (hK' : (K' : Int) = l) (he : (e : Int) = pos (β - τ)) (he' : (e' : Int) = pos (β - μ)) :
     ∃ P E : Int, 0 ≤ P ∧ (2 * vq μ τ β + bm β) * ((q - 6) * (a * a)) ≤ q * P ∧ 0 ≤ E ∧ E ≤ k + l ∧ (10 * k ≤ 9 * a → 10 * l ≤ 9 * a → E = 0) ∧
       tri a (3 * a - m) * tri b (3 * b - n) + 4 * ((a - 1) * (k * k + l * l)) - 4 * ((k + l) * b) - 4 * ((a - 1) * (k * pos (β - τ) + l * pos (β - μ))) + 4 * ((k + l) * β) + 4 * (k * l) + P ≤
@@ -220,7 +238,7 @@ theorem Cor3.master (h : Cor3 R L a b D sb sa c μ τ β p s) {k l q : Int} (hk 
     exact Int.add_le_add (Int.add_le_add r1 r2) (Int.le_trans r3 (by rw [e3]; exact r4))
 /-- **The exact number** for bounded sizes: each pair of vertices of `A_{c+1}` and of `A_{c+2}` costs `vq μ τ β / 2`. -/
 theorem Cor3.master_sharp (h : Cor3 R L a b D sb sa c μ τ β p s) {k l q : Int} (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s))
-    (kb : 100 * (k * k) ≤ 67 * b) (lb : 100 * (l * l) ≤ 67 * b) (hq : 100 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) (hV : 1000 * (vq μ τ β * a) ≤ b)
+    (kb : 100 * (k * k) ≤ 92 * b) (lb : 100 * (l * l) ≤ 92 * b) (hq : 100 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) (hV : 1000 * (vq μ τ β * a) ≤ b)
     {K K' e e' : Nat} (hK : (K : Int) = k) (hK' : (K' : Int) = l) (he : (e : Int) = pos (β - τ)) (he' : (e' : Int) = pos (β - μ)) (h1 : τ = β → 10 * k ≤ 9 * a) (h2 : μ = β → 10 * l ≤ 9 * a) :
     tri a (3 * a - m) * tri b (3 * b - n) + 4 * ((a - 1) * (k * k + l * l)) - 4 * ((k + l) * b) - 4 * ((a - 1) * (k * pos (β - τ) + l * pos (β - μ))) + 4 * ((k + l) * β) + 4 * (k * l) + 2 * (vq μ τ β * (a * (a - 1))) ≤
       4 * crossings D + (sqd (ga sa) a - (3 * a - m)) * (sqd (gb sb) b - (3 * b - n)) + 4 * (max (bonus e K) (bonus e' K') : Nat) := by

@@ -187,7 +187,7 @@ theorem Cor.kl (h : Cor R L a b D sb sa c μ τ β p s) : 0 ≤ ct (OS D sb sa p
 /-- **The number of crossings in terms of the two corners.** `k` and `l` are the numbers of the special edges. The last term on the left side belongs to the pairs of vertices in the wrong order. -/
 theorem Cor.star (h : Cor R L a b D sb sa c μ τ β p s) {k l : Int} (hk : k = ct (OS D sb sa p)) (hl : l = ct (OS (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s)) :
     tri a (3 * a - m) * tri b (3 * b - n) + 4 * (k * (V0 a b β + τ * (a - 1))) + 4 * ((a - 1) * (k * k - k)) + 4 * (l * (V0 a b β + μ * (a - 1))) + 4 * ((a - 1) * (l * l - l)) + 4 * (k * l) + SP D sb sa a b c
-        + (XT D sb sa a c p + XT (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a (2 - c) s) + 4 * (su fun q => su fun p => bi (IV D sb sa q p) * TV (IV D sb sa) (gb sb) (ga sa) (off D sb sa) q p) ≤
+        + (XT D sb sa a c p + XT (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a (2 - c) s) + (XY D sb sa c + XY (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c)) + 4 * (su fun q => su fun p => bi (IV D sb sa q p) * TV (IV D sb sa) (gb sb) (ga sa) (off D sb sa) q p) ≤
       4 * crossings D + 4 * (k * NL D sb sa p) + 4 * (l * NL (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) s) + (sqd (ga sa) a - (3 * a - m)) * (sqd (gb sb) b - (3 * b - n)) := by
   have hN := h.near
   have h' := h.mir

@@ -29,6 +29,9 @@ variable {ι κ : Type} (C : Cert) (k : Nat) (x : ι → Nat) (y : κ → Nat) (
 /-- the edges `i0 j0` and `i1 j1` are on the same page and cross -/
 def K (i0 i1 : ι) (j0 j1 : κ) : Int := if c i0 j0 = c i1 j1 ∧ Alternate (x i0) (y j0) (x i1) (y j1) then 1 else 0
 theorem K_bound (i0 i1 : ι) (j0 j1 : κ) : 0 ≤ K x y c i0 i1 j0 j1 ∧ K x y c i0 i1 j0 j1 ≤ 1 := by unfold K; split <;> omega
+/-- the edges `i0 j0` and `i0 j1` are on the same page, or `i0 j0` and `i1 j0` -/
+def H (i0 i1 : ι) (j0 j1 : κ) : Int := (if c i0 j0 = c i0 j1 then 1 else 0) + (if c i0 j0 = c i1 j0 then 1 else 0)
+theorem H_bound (i0 i1 : ι) (j0 j1 : κ) : 0 ≤ H c i0 i1 j0 j1 ∧ H c i0 i1 j0 j1 ≤ 2 := by unfold H; split <;> split <;> omega
 def dl {α : Type} (p : α → Nat) (a b d : α) : Int := tie (p a) (p b) + tie (p a) (p d) + tie (p b) (p d)
 def dl4 {α : Type} (p : α → Nat) (a b d e : α) : Int := dl p a b d + (tie (p a) (p e) + tie (p b) (p e) + tie (p d) (p e))
 /-- three different positions -/
@@ -73,11 +76,12 @@ theorem dl4_pos {α : Type} (p : α → Nat) (a b d e : α) (h : ¬ Dst4 p a b d
         · exact absurd ⟨e0, e1, e2, e3⟩ h
   · have := dl_pos p a b d e0; omega
 /-- a large number -/
-def MM : Nat := C.A + C.B + k * (2 * CC)
+def MM : Nat := C.A + C.B + 2 * C.E + k * (2 * CC)
 /-- the squares for all pages -/
 def SP (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : Int := lsum (fun q => SQ C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3) (List.range k)
 /-- `G - B` with the crossings instead of `T0` and with an error term -/
-def G' (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : Int := (C.A : Int) * K x y c i0 i1 j0 j1 - SP C k x y c i0 i1 i2 i3 j0 j1 j2 j3 - C.B + MM C k * (dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3)
+def G' (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : Int :=
+  (C.A : Int) * K x y c i0 i1 j0 j1 - C.E * H c i0 i1 j0 j1 - SP C k x y c i0 i1 i2 i3 j0 j1 j2 j3 - C.B + MM C k * (dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3)
 theorem T0_pages (hc : ∀ i j, c i j < k) (i0 i1 : ι) (j0 j1 : κ) (h : crs (x i0) (y j0) (x i1) (y j1) = true → Alternate (x i0) (y j0) (x i1) (y j1)) :
     lsum (fun q => T0 x y (pg c q) i0 i1 j0 j1) (List.range k) ≤ K x y c i0 i1 j0 j1 := by
   unfold T0 pg
@@ -98,6 +102,20 @@ theorem T0_pages (hc : ∀ i j, c i j < k) (i0 i1 : ι) (j0 j1 : κ) (h : crs (x
         · rw [beq_ne f, Bool.false_and]; rfl
       rw [lsum_ext e1, lsum_const]
       have := (K_bound x y c i0 i1 j0 j1).1; omega
+theorem same_page (a b : Nat) (ha : a < k) : lsum (fun q => bif Nat.beq a q && Nat.beq b q then (1 : Int) else 0) (List.range k) = if a = b then 1 else 0 := by
+  by_cases e : a = b
+  · subst e
+    rw [ite_eq_left rfl, lsum_ext fun q => show (bif Nat.beq a q && Nat.beq a q then (1 : Int) else 0) = bif Nat.beq a q then 1 else 0 by rw [Bool.and_self], lsum_page k _ ha]
+  · rw [ite_eq_right e]
+    have e1 : ∀ q, (bif Nat.beq a q && Nat.beq b q then (1 : Int) else 0) = 0 := by
+      intro q
+      by_cases f : a = q
+      · rw [beq_ne (show b ≠ q from fun g => e (f.trans g.symm)), Bool.and_false]; rfl
+      · rw [beq_ne f, Bool.false_and]; rfl
+    rw [lsum_ext e1, lsum_const]; simp
+theorem U0_pages (hc : ∀ i j, c i j < k) (i0 i1 : ι) (j0 j1 : κ) : lsum (fun q => U0 (pg c q) i0 i1 j0 j1) (List.range k) = H c i0 i1 j0 j1 := by
+  unfold U0 pg H
+  rw [lsum_add, same_page k _ _ (hc _ _), same_page k _ _ (hc _ _)]
 theorem SQ_bound (hC : shortC C = true) (g : ι → κ → Bool) (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : SQ C x y g i0 i1 i2 i3 j0 j1 j2 j3 ≤ 2 * CC := by
   unfold shortC at hC
   rw [Bool.and_eq_true] at hC
@@ -122,11 +140,12 @@ theorem SP_bound (hC : shortC C = true) (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : 
   have h := lsum_mono (L := List.range k) fun q _ => SQ_bound C x y hC (pg c q) i0 i1 i2 i3 j0 j1 j2 j3
   rw [lsum_const, List.length_range, Int.mul_comm] at h
   exact h
-theorem G_split (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : G C x y c k i0 i1 i2 i3 j0 j1 j2 j3 = C.A * lsum (fun q => T0 x y (pg c q) i0 i1 j0 j1) (List.range k) - SP C k x y c i0 i1 i2 i3 j0 j1 j2 j3 := by
+theorem G_split (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) : G C x y c k i0 i1 i2 i3 j0 j1 j2 j3 = C.A * lsum (fun q => T0 x y (pg c q) i0 i1 j0 j1) (List.range k) - C.E * lsum (fun q => U0 (pg c q) i0 i1 j0 j1) (List.range k) - SP C k x y c i0 i1 i2 i3 j0 j1 j2 j3 := by
   unfold G SP
-  rw [← lsum_smul]
+  rw [← lsum_smul, ← lsum_smul]
   have h := lsum_add (fun q => F C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3) (fun q => SQ C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3) (List.range k)
-  rw [lsum_ext (fun q => show F C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3 + SQ C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3 = (C.A : Int) * T0 x y (pg c q) i0 i1 j0 j1 by unfold F; omega)] at h
+  have h2 := lsum_add (fun q => F C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3 + SQ C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3) (fun q => (C.E : Int) * U0 (pg c q) i0 i1 j0 j1) (List.range k)
+  rw [lsum_ext (fun q => show F C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3 + SQ C x y (pg c q) i0 i1 i2 i3 j0 j1 j2 j3 + (C.E : Int) * U0 (pg c q) i0 i1 j0 j1 = (C.A : Int) * T0 x y (pg c q) i0 i1 j0 j1 by unfold F; omega)] at h2
   omega
 theorem G_le (hxy : ∀ i j, x i ≠ y j) (hc : ∀ i j, c i j < k) (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) (hi : Dst4 x i0 i1 i2 i3) (hj : Dst4 y j0 j1 j2 j3) :
     G C x y c k i0 i1 i2 i3 j0 j1 j2 j3 + -(C.B : Int) ≤ G' C k x y c i0 i1 i2 i3 j0 j1 j2 j3 := by
@@ -135,7 +154,7 @@ theorem G_le (hxy : ∀ i j, x i ≠ y j) (hc : ∀ i j, c i j < k) (i0 i1 i2 i3
   have h2 := dl4_nonneg y j0 j1 j2 j3
   have h3 := Int.mul_le_mul_of_nonneg_left h (Int.natCast_nonneg C.A)
   have h4 : (0 : Int) ≤ MM C k * (dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3) := Int.mul_nonneg (Int.natCast_nonneg _) (by omega)
-  rw [G_split]
+  rw [G_split, U0_pages k c hc]
   unfold G'
   omega
 theorem G'_tie (hC : shortC C = true) (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) (h : ¬ Dst4 x i0 i1 i2 i3 ∨ ¬ Dst4 y j0 j1 j2 j3) : 0 ≤ G' C k x y c i0 i1 i2 i3 j0 j1 j2 j3 := by
@@ -146,10 +165,12 @@ theorem G'_tie (hC : shortC C = true) (i0 i1 i2 i3 : ι) (j0 j1 j2 j3 : κ) (h :
     · have := dl4_pos x i0 i1 i2 i3 h; omega
     · have := dl4_pos y j0 j1 j2 j3 h; omega
   have hK := K_bound x y c i0 i1 j0 j1
+  have hH := H_bound c i0 i1 j0 j1
   have k2 : 0 ≤ (C.A : Int) * K x y c i0 i1 j0 j1 := Int.mul_nonneg (Int.natCast_nonneg _) hK.1
+  have k7 : (C.E : Int) * H c i0 i1 j0 j1 ≤ C.E * 2 := Int.mul_le_mul_of_nonneg_left hH.2 (Int.natCast_nonneg _)
   have k3 : (MM C k : Int) * 1 ≤ MM C k * (dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3) := Int.mul_le_mul_of_nonneg_left h3 (Int.natCast_nonneg _)
   have k4 := SP_bound C k x y c hC i0 i1 i2 i3 j0 j1 j2 j3
-  have k5 : (MM C k : Int) = C.A + C.B + k * (2 * CC) := by unfold MM; simp only [Int.natCast_add, Int.natCast_mul]; rfl
+  have k5 : (MM C k : Int) = C.A + C.B + 2 * C.E + k * (2 * CC) := by unfold MM; simp only [Int.natCast_add, Int.natCast_mul]; rfl
   have k6 : (0 : Int) ≤ C.A := Int.natCast_nonneg _
   unfold G'
   omega
@@ -242,17 +263,21 @@ section
 variable {ι κ : Type} (C : Cert) (k : Nat) (x : ι → Nat) (y : κ → Nat) (c : ι → κ → Nat) (I : List ι) (J : List κ)
 /-- twice the number of crossings, also between edges with a common vertex -/
 def KS : Int := lsum (fun i0 => lsum (fun i1 => lsum (fun j0 => lsum (fun j1 => K x y c i0 i1 j0 j1) J) J) I) I
+/-- number of pairs of edges with a common vertex on the same page, weighted -/
+def HS : Int := lsum (fun i0 => lsum (fun i1 => lsum (fun j0 => lsum (fun j1 => H c i0 i1 j0 j1) J) J) I) I
 /-- number of pairs with the same position -/
 def ties {α : Type} (p : α → Nat) (L : List α) : Int := lsum (fun a => lsum (fun b => tie (p a) (p b)) L) L
 
 theorem S4_two {α : Type} (L : List α) (F : α → α → Int) : S4 L (fun a b _ _ => F a b) = L.length * L.length * lsum (fun a => lsum (F a) L) L := by
   simp only [S4, S3, lsum_const]
   rw [lsum_ext (fun a => lsum_ext (fun b => Int.mul_assoc _ _ _) L), lsum_ext (fun a => lsum_smul_right ((L.length : Int) * L.length) (F a) L), lsum_smul_right, Int.mul_comm]
-theorem K_sum : S4 I (fun i0 i1 _ _ => S4 J fun j0 j1 _ _ => K x y c i0 i1 j0 j1) = I.length * I.length * (J.length * J.length) * KS x y c I J := by
-  rw [S4_ext I fun i0 i1 _ _ => S4_two J fun j0 j1 => K x y c i0 i1 j0 j1, S4_two I fun i0 i1 => (J.length : Int) * J.length * lsum (fun j0 => lsum (fun j1 => K x y c i0 i1 j0 j1) J) J]
-  unfold KS
-  rw [lsum_ext (fun i0 => lsum_smul ((J.length : Int) * J.length) (fun i1 => lsum (fun j0 => lsum (fun j1 => K x y c i0 i1 j0 j1) J) J) I), lsum_smul]
+theorem two_sum (W : ι → ι → κ → κ → Int) : S4 I (fun i0 i1 _ _ => S4 J fun j0 j1 _ _ => W i0 i1 j0 j1) =
+    I.length * I.length * (J.length * J.length) * lsum (fun i0 => lsum (fun i1 => lsum (fun j0 => lsum (fun j1 => W i0 i1 j0 j1) J) J) I) I := by
+  rw [S4_ext I fun i0 i1 _ _ => S4_two J fun j0 j1 => W i0 i1 j0 j1, S4_two I fun i0 i1 => (J.length : Int) * J.length * lsum (fun j0 => lsum (fun j1 => W i0 i1 j0 j1) J) J]
+  rw [lsum_ext (fun i0 => lsum_smul ((J.length : Int) * J.length) (fun i1 => lsum (fun j0 => lsum (fun j1 => W i0 i1 j0 j1) J) J) I), lsum_smul]
   exact (Int.mul_assoc _ _ _).symm
+theorem K_sum : S4 I (fun i0 i1 _ _ => S4 J fun j0 j1 _ _ => K x y c i0 i1 j0 j1) = I.length * I.length * (J.length * J.length) * KS x y c I J := two_sum I J (K x y c)
+theorem H_sum : S4 I (fun i0 i1 _ _ => S4 J fun j0 j1 _ _ => H c i0 i1 j0 j1) = I.length * I.length * (J.length * J.length) * HS c I J := two_sum I J (H c)
 theorem dl4_sum {α : Type} (p : α → Nat) (L : List α) : S4 L (dl4 p) = 6 * (L.length * L.length * ties p L) := by
   have h1 : S4 L (fun a b _ _ => tie (p a) (p b)) = L.length * L.length * ties p L := S4_two L fun a b => tie (p a) (p b)
   have h2 : S4 L (fun a _ d _ => tie (p a) (p d)) = L.length * L.length * ties p L := (S4_swap23 L fun a b _ _ => tie (p a) (p b)).trans h1
@@ -278,7 +303,7 @@ theorem S4_sym4_out {α β : Type} (J : List β) (F : α → α → α → α �
   simp only [sym4, sym3, S4_add]
 /-- The lower bound for the vertices in the lists `I` and `J`, with an error term for equal positions. -/
 theorem crude (hC : certOK C k) (hxy : ∀ i j, x i ≠ y j) (hc : ∀ i j, c i j < k) :
-    (C.B : Int) * ((I.length * I.length * I.length * I.length) * (J.length * J.length * J.length * J.length)) ≤ C.A * (I.length * I.length * (J.length * J.length) * KS x y c I J)
+    (C.B : Int) * ((I.length * I.length * I.length * I.length) * (J.length * J.length * J.length * J.length)) + C.E * (I.length * I.length * (J.length * J.length) * HS c I J) ≤ C.A * (I.length * I.length * (J.length * J.length) * KS x y c I J)
       + MM C k * (6 * (I.length * I.length * ties x I) * (J.length * J.length * J.length * J.length) + 6 * (J.length * J.length * ties y J) * (I.length * I.length * I.length * I.length)) := by
   have h0 : 0 ≤ S4 I fun i0 i1 i2 i3 => S4 J fun j0 j1 j2 j3 => sym4 (fun i0 i1 i2 i3 => sym4 (G' C k x y c i0 i1 i2 i3) j0 j1 j2 j3) i0 i1 i2 i3 :=
     S4_nonneg I fun i0 i1 i2 i3 => S4_nonneg J fun j0 j1 j2 j3 => sym_nonneg C k x y c hC hxy hc i0 i1 i2 i3 j0 j1 j2 j3
@@ -292,18 +317,20 @@ theorem crude (hC : certOK C k) (hxy : ∀ i j, x i ≠ y j) (hc : ∀ i j, c i 
     rw [S4_smul] at this
     refine this.trans ?_
     omega
-  have h2 : S4 I (fun i0 i1 i2 i3 => S4 J (G' C k x y c i0 i1 i2 i3)) = C.A * (I.length * I.length * (J.length * J.length) * KS x y c I J) - S4 I (fun i0 i1 i2 i3 => S4 J (SP C k x y c i0 i1 i2 i3))
+  have h2 : S4 I (fun i0 i1 i2 i3 => S4 J (G' C k x y c i0 i1 i2 i3)) = C.A * (I.length * I.length * (J.length * J.length) * KS x y c I J) - C.E * (I.length * I.length * (J.length * J.length) * HS c I J) - S4 I (fun i0 i1 i2 i3 => S4 J (SP C k x y c i0 i1 i2 i3))
       - C.B * ((I.length * I.length * I.length * I.length) * (J.length * J.length * J.length * J.length))
       + MM C k * (6 * (I.length * I.length * ties x I) * (J.length * J.length * J.length * J.length) + 6 * (J.length * J.length * ties y J) * (I.length * I.length * I.length * I.length)) := by
-    have e : ∀ i0 i1 i2 i3, S4 J (G' C k x y c i0 i1 i2 i3) = C.A * S4 J (fun j0 j1 _ _ => K x y c i0 i1 j0 j1) - S4 J (SP C k x y c i0 i1 i2 i3) - C.B * (J.length * J.length * J.length * J.length)
+    have e : ∀ i0 i1 i2 i3, S4 J (G' C k x y c i0 i1 i2 i3) = C.A * S4 J (fun j0 j1 _ _ => K x y c i0 i1 j0 j1) - C.E * S4 J (fun j0 j1 _ _ => H c i0 i1 j0 j1) - S4 J (SP C k x y c i0 i1 i2 i3) - C.B * (J.length * J.length * J.length * J.length)
         + MM C k * (dl4 x i0 i1 i2 i3 * (J.length * J.length * J.length * J.length) + 6 * (J.length * J.length * ties y J)) := by
       intro i0 i1 i2 i3
-      show S4 J (fun j0 j1 j2 j3 => (C.A : Int) * K x y c i0 i1 j0 j1 - SP C k x y c i0 i1 i2 i3 j0 j1 j2 j3 - C.B + MM C k * (dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3)) = _
-      rw [S4_add J (fun j0 j1 j2 j3 => _ - _ - _) (fun j0 j1 j2 j3 => (MM C k : Int) * (dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3)),
-        S4_sub J (fun j0 j1 j2 j3 => _ - _) (fun _ _ _ _ => (C.B : Int)), S4_sub J (fun j0 j1 _ _ => (C.A : Int) * K x y c i0 i1 j0 j1) (fun j0 j1 j2 j3 => SP C k x y c i0 i1 i2 i3 j0 j1 j2 j3),
+      show S4 J (fun j0 j1 j2 j3 => (C.A : Int) * K x y c i0 i1 j0 j1 - C.E * H c i0 i1 j0 j1 - SP C k x y c i0 i1 i2 i3 j0 j1 j2 j3 - C.B + MM C k * (dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3)) = _
+      rw [S4_add J (fun j0 j1 j2 j3 => _ - _ - _ - _) (fun j0 j1 j2 j3 => (MM C k : Int) * (dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3)),
+        S4_sub J (fun j0 j1 j2 j3 => _ - _ - _) (fun _ _ _ _ => (C.B : Int)), S4_sub J (fun j0 j1 _ _ => (C.A : Int) * K x y c i0 i1 j0 j1 - C.E * H c i0 i1 j0 j1) (fun j0 j1 j2 j3 => SP C k x y c i0 i1 i2 i3 j0 j1 j2 j3),
+        S4_sub J (fun j0 j1 _ _ => (C.A : Int) * K x y c i0 i1 j0 j1) (fun j0 j1 _ _ => (C.E : Int) * H c i0 i1 j0 j1), S4_smul J (C.E : Int) (fun j0 j1 _ _ => H c i0 i1 j0 j1),
         S4_smul J (C.A : Int) (fun j0 j1 _ _ => K x y c i0 i1 j0 j1), S4_const, S4_smul J (MM C k : Int) (fun j0 j1 j2 j3 => dl4 x i0 i1 i2 i3 + dl4 y j0 j1 j2 j3),
         S4_add J (fun _ _ _ _ => dl4 x i0 i1 i2 i3) (fun j0 j1 j2 j3 => dl4 y j0 j1 j2 j3), S4_const, dl4_sum y J]
-    rw [S4_ext I e, S4_add I (fun i0 i1 i2 i3 => _ - _ - _) (fun i0 i1 i2 i3 => (MM C k : Int) * _), S4_sub I (fun i0 i1 i2 i3 => _ - _), S4_sub I (fun i0 i1 i2 i3 => (C.A : Int) * _), S4_smul I (C.A : Int), K_sum, S4_const,
+    rw [S4_ext I e, S4_add I (fun i0 i1 i2 i3 => _ - _ - _ - _) (fun i0 i1 i2 i3 => (MM C k : Int) * _), S4_sub I (fun i0 i1 i2 i3 => _ - _ - _), S4_sub I (fun i0 i1 i2 i3 => _ - _),
+      S4_sub I (fun i0 i1 i2 i3 => (C.A : Int) * _) (fun i0 i1 i2 i3 => (C.E : Int) * _), S4_smul I (C.A : Int), S4_smul I (C.E : Int), K_sum, H_sum, S4_const,
       S4_smul I (MM C k : Int), S4_add I (fun i0 i1 i2 i3 => dl4 x i0 i1 i2 i3 * _), S4_const]
     have h3 : S4 I (fun i0 i1 i2 i3 => dl4 x i0 i1 i2 i3 * ((J.length : Int) * J.length * J.length * J.length)) = 6 * (I.length * I.length * ties x I) * (J.length * J.length * J.length * J.length) := by
       have := S4_smul I ((J.length : Int) * J.length * J.length * J.length) (dl4 x)

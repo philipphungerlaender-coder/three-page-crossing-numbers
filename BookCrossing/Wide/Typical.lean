@@ -2,7 +2,7 @@ import BookCrossing.Wide.Star
 /-!
 # Typical vertices of `B_{c+2}`
 
-A vertex of `B_{c+2}` is typical (`typ`) if all its edges to the neighbouring groups are normal, except perhaps those to `p` and `s`. At least `0.88 b` vertices are typical (`Cor.typ_many`).
+A vertex of `B_{c+2}` is typical (`typ`) if all its edges to the neighbouring groups are normal, except perhaps those to `p` and `s`. At least `0.97 b` vertices are typical (`Cor.typ_many`).
 A cell is an edge with `f = 2` between a vertex `y` of `B_{c+2}` and a vertex of `A_{c+2}` different from `p`. If `y` has a cell, then every pair of `y` and a typical vertex costs something,
 unless `y` has exactly one wrong edge to the left neighbour, with `f = 2` (`Cor.pay`). Vertices in pairs in the wrong order are left out.
 -/
@@ -146,7 +146,7 @@ theorem SV_ge {v w : Fin n} {s t : Fin m} (r : SR D sb sa v w s t = true) : 1 �
   have k := su_ge2 (F := fun s t => bi (SR D sb sa v w s t)) (fun _ _ => bi_nonneg _) s t
   rw [r] at k; exact k
 /-- **Few vertices that are not near the end have a wrong edge to the right neighbour**, except those to `p`. -/
-theorem Cor.bad_right (h : Cor R L a b D sb sa c μ τ β p s) : 900 * (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 40 * rg (LB D sb) v) && !decide (wrR D sb sa p v = 0)))) ≤ b := by
+theorem Cor.bad_right (h : Cor R L a b D sb sa c μ τ β p s) : 900 * (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 400 * rg (LB D sb) v) && !decide (wrR D sb sa p v = 0)))) ≤ b := by
   have ob := ord_b (D := D) h.near.rb
   have oa := ord_a (D := D) h.near.ra
   have z := h.drw.reg.sizes
@@ -155,12 +155,12 @@ theorem Cor.bad_right (h : Cor R L a b D sb sa c μ τ β p s) : 900 * (su fun v
   have few := h.drw.inv_few
   obtain ⟨u, u1, u2⟩ := oa.second (p := p) (by rw [h.rest]; omega)
   have ju : ga sa u = pl c 2 := (oa.grp p u u1).symm.trans h.hp
-  have key : ∀ v, b * bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 40 * rg (LB D sb) v) && !decide (wrR D sb sa p v = 0))) ≤
-      b * bi (Nat.beq (gb sb v) (ga sa u) && !Nat.beq (off D sb sa v u) 0) + 50 * (su fun w => SV D sb sa v w) + b * su fun t => bi (IV D sb sa v t) := fun v => by
+  have key : ∀ v, b * bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 400 * rg (LB D sb) v) && !decide (wrR D sb sa p v = 0))) ≤
+      b * bi (Nat.beq (gb sb v) (ga sa u) && !Nat.beq (off D sb sa v u) 0) + 1000 * (su fun w => SV D sb sa v w) + b * su fun t => bi (IV D sb sa v t) := fun v => by
     have n1 := Int.mul_nonneg (by omega : 0 ≤ (b : Int)) (bi_nonneg (Nat.beq (gb sb v) (ga sa u) && !Nat.beq (off D sb sa v u) 0))
     have n2 : 0 ≤ su fun w => SV D sb sa v w := su_nonneg fun w => SV_nonneg v w
     have n3 : 0 ≤ (b : Int) * su fun t => bi (IV D sb sa v t) := Int.mul_nonneg (by omega) (su_nonneg fun _ => bi_nonneg _)
-    cases e : (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 40 * rg (LB D sb) v) && !decide (wrR D sb sa p v = 0)))
+    cases e : (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 400 * rg (LB D sb) v) && !decide (wrR D sb sa p v = 0)))
     · rw [bi_false (p := false) rfl, Int.mul_zero]; omega
     · simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, beq_iff] at e
       obtain ⟨e1, e2, e3⟩ := e
@@ -203,7 +203,7 @@ theorem Cor.bad_right (h : Cor R L a b D sb sa c μ τ β p s) : 900 * (su fun v
   rw [Int.mul_left_comm] at p1 p2 p4 ⊢
   omega
 /-- the same on the other side -/
-theorem Cor.bad_left (h : Cor R L a b D sb sa c μ τ β p s) : 900 * (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 40 * lf (LB D sb) v) && !decide (wrL D sb sa s v = 0)))) ≤ b := by
+theorem Cor.bad_left (h : Cor R L a b D sb sa c μ τ β p s) : 900 * (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 400 * lf (LB D sb) v) && !decide (wrL D sb sa s v = 0)))) ≤ b := by
   have hN := h.near
   refine Int.le_trans (Int.le_of_eq ?_) h.mir.bad_right
   refine congrArg (900 * ·) (su_congr fun v => congrArg bi ?_)
@@ -215,27 +215,27 @@ theorem Cor.bad_left (h : Cor R L a b D sb sa c μ τ β p s) : 900 * (su fun v 
   have e2 : pl (2 - c) 2 = (2 - c + 2) % 3 := rfl
   rw [beq_iff, beq_iff]; omega
 /-- **Most vertices of `B_{c+2}` are typical.** -/
-theorem Cor.typ_many (h : Cor R L a b D sb sa c μ τ β p s) : 88 * (b : Int) ≤ 100 * su fun v => bi (typ D sb sa c p s v) := by
+theorem Cor.typ_many (h : Cor R L a b D sb sa c μ τ β p s) : 97 * (b : Int) ≤ 100 * su fun v => bi (typ D sb sa c p s v) := by
   have ob := ord_b (D := D) h.near.rb
   have z := h.drw.reg.sizes
   obtain ⟨H, H0, H1, _, _, H2⟩ := h.drw.dev_b
   have u := (H2 _ (pl_lt c 2)).1
   have b1 := h.bad_right
   have b2 := h.bad_left
-  have e1 : 20 * (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && !decide ((b : Int) ≤ 40 * lf (LB D sb) v))) ≤ (b : Int) + 20 := ob.few _ (pl c 2) (fun v r => beq_iff.1 (Bool.and_eq_true_iff.1 r).1) (by decide) (by omega) fun v r => by
+  have e1 : 200 * (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && !decide ((b : Int) ≤ 400 * lf (LB D sb) v))) ≤ (b : Int) + 200 := ob.few _ (pl c 2) (fun v r => beq_iff.1 (Bool.and_eq_true_iff.1 r).1) (by decide) (by omega) fun v r => by
     have r := (Bool.and_eq_true_iff.1 r).2
     rw [Bool.not_eq_true', decide_eq_false_iff_not] at r; omega
-  have e2 : 20 * (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && !decide ((b : Int) ≤ 40 * rg (LB D sb) v))) ≤ (b : Int) + 20 := ob.rev.few _ (pl c 2) (fun v r => beq_iff.1 (Bool.and_eq_true_iff.1 r).1) (by decide) (by omega) fun v r => by
+  have e2 : 200 * (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && !decide ((b : Int) ≤ 400 * rg (LB D sb) v))) ≤ (b : Int) + 200 := ob.rev.few _ (pl c 2) (fun v r => beq_iff.1 (Bool.and_eq_true_iff.1 r).1) (by decide) (by omega) fun v r => by
     have r := (Bool.and_eq_true_iff.1 r).2
     rw [Bool.not_eq_true', decide_eq_false_iff_not] at r
-    show 20 * (2 * rg (LB D sb) v + 1) ≤ _
+    show 200 * (2 * rg (LB D sb) v + 1) ≤ _
     omega
-  have k : gs (gb sb) (pl c 2) ≤ (su fun v => bi (typ D sb sa c p s v)) + (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && !decide ((b : Int) ≤ 40 * lf (LB D sb) v))) + (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && !decide ((b : Int) ≤ 40 * rg (LB D sb) v)))
-      + (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 40 * rg (LB D sb) v) && !decide (wrR D sb sa p v = 0)))) + su fun v => bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 40 * lf (LB D sb) v) && !decide (wrL D sb sa s v = 0))) := by
+  have k : gs (gb sb) (pl c 2) ≤ (su fun v => bi (typ D sb sa c p s v)) + (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && !decide ((b : Int) ≤ 400 * lf (LB D sb) v))) + (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && !decide ((b : Int) ≤ 400 * rg (LB D sb) v)))
+      + (su fun v => bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 400 * rg (LB D sb) v) && !decide (wrR D sb sa p v = 0)))) + su fun v => bi (Nat.beq (gb sb v) (pl c 2) && (decide ((b : Int) ≤ 400 * lf (LB D sb) v) && !decide (wrL D sb sa s v = 0))) := by
     unfold gs typ
     rw [← su_add, ← su_add, ← su_add, ← su_add]
     refine su_le fun v => ?_
-    cases Nat.beq (gb sb v) (pl c 2) <;> cases decide (wrR D sb sa p v = 0) <;> cases decide (wrL D sb sa s v = 0) <;> cases decide ((b : Int) ≤ 40 * lf (LB D sb) v) <;> cases decide ((b : Int) ≤ 40 * rg (LB D sb) v) <;> decide
+    cases Nat.beq (gb sb v) (pl c 2) <;> cases decide (wrR D sb sa p v = 0) <;> cases decide (wrL D sb sa s v = 0) <;> cases decide ((b : Int) ≤ 400 * lf (LB D sb) v) <;> cases decide ((b : Int) ≤ 400 * rg (LB D sb) v) <;> decide
   unfold dev at u
   omega
 

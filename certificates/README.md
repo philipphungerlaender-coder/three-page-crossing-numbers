@@ -106,6 +106,10 @@ The programs that were used to find `BookCrossing/OnePage/Data4.lean` to `Data8.
 
 `one_page/pruefe_eine_seite.py` is independent of these programs. It reads the five files, recomputes the crossings from the positions of the vertices and tests all 655 360 cases for each number of pages in exact integers (about 15 seconds, only NumPy).
 
+## Four pages and small fixed m (directory `four_pages`)
+
+These files belong to an open question in the paper, not to a theorem: drawings of K_{9,n}, K_{10,n} and K_{13,n} on four pages that are better than the drawing of de Klerk, Pasechnik and Salazar by a constant factor. `four_pages/constants.py` counts their crossings from the definition. See [`four_pages/README.md`](four_pages/README.md).
+
 ## Large m and n (directory `stable`)
 
 The independent checks (`pruefe_stable.py`, `pruefe_zaehlformel.py`, `pruefe_lokal.py`, `pruefe_identitaet.py`, `pruefe_stern.py`, `pruefe_kante.py`, `pruefe_klassen.py`, `pruefe_rest.py`) and the programs that write the data in `BookCrossing/Stable` are described in [`stable/README.md`](stable/README.md).

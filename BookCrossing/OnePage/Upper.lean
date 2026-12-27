@@ -159,6 +159,43 @@ theorem upper_bound (m n k : Nat) (hk : 0 < k) : 4 * (k * k) * crossings (classD
   have h3 : 4 * (k * k) * (sameClass k n * sameClass k m) = 2 * k * sameClass k m * (2 * k * sameClass k n) := by grind
   omega
 
+/-- The number of pairs in `k` classes of sizes `⌊m/k⌋` and `⌈m/k⌉`, in closed form. -/
+theorem sameClass_eq (k : Nat) (hk : 0 < k) : ∀ m : Nat, 2 * sameClass k m = m / k * (m + m % k - k)
+  | 0 => by rw [Nat.zero_div, Nat.zero_mul]; rfl
+  | m + 1 => by
+    rw [sameClass_succ k m hk, Nat.mul_add, sameClass_eq k hk m]
+    have h1 := succ_div_mod k (m / k) (m % k) hk (Nat.mod_lt _ hk)
+    have h2 := Nat.mod_lt m hk
+    have h3 := Nat.div_add_mod m k
+    rw [h3] at h1
+    rw [h1.1, h1.2]
+    generalize m % k = t at *
+    generalize m / k = q at *
+    subst h3
+    rcases Nat.eq_zero_or_pos q with hq | hq
+    · subst hq
+      by_cases h : t + 1 = k
+      · rw [ite_eq_left h, ite_eq_left h]; omega
+      · rw [ite_eq_right h, ite_eq_right h]; omega
+    · obtain ⟨p, rfl⟩ : ∃ p, q = p + 1 := ⟨q - 1, by omega⟩
+      have e1 : k * (p + 1) + t + t - k = k * p + 2 * t := by rw [Nat.mul_add]; omega
+      by_cases h : t + 1 = k
+      · rw [ite_eq_left h, ite_eq_left h, e1]
+        have e2 : k * (p + 1) + t + 1 + 0 - k = k * p + k := by rw [Nat.mul_add]; omega
+        rw [e2]
+        subst h
+        grind
+      · rw [ite_eq_right h, ite_eq_right h, e1]
+        have e2 : k * (p + 1) + t + 1 + (t + 1) - k = k * p + 2 * t + 2 := by rw [Nat.mul_add]; omega
+        rw [e2]
+        grind
+/-- The drawing of de Klerk, Pasechnik and Salazar has at most as many crossings as there are pairs of pairs of vertices in the same class. -/
+theorem upper_bound_classes (m n k : Nat) (hk : 0 < k) : 4 * crossings (classDrawing m n k hk) ≤ m / k * (m + m % k - k) * (n / k * (n + n % k - k)) := by
+  rw [← sameClass_eq k hk m, ← sameClass_eq k hk n]
+  have h := crossings_classDrawing m n k hk
+  have e : 2 * sameClass k m * (2 * sameClass k n) = 4 * (sameClass k n * sameClass k m) := by grind
+  rw [e]; omega
+
 /-- The crossing number exists. -/
 theorem exists_crossing_number (m n k : Nat) (hk : 0 < k) : ∃ c, IsBookCrossingNumber m n k c := by
   have h : ∀ t : Nat, ∀ D : BookDrawing m n k, crossings D ≤ t → ∃ c, IsBookCrossingNumber m n k c := by

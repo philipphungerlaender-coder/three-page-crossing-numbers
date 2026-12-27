@@ -1,6 +1,6 @@
 import BookCrossing.OnePage.Main
 import BookCrossing.OnePage.Data4
-/-! The lower bound for four pages. The kernel checks the certificate for each of the ten cyclic orders. -/
+/-! The lower bounds for four pages. The kernel checks the certificate for each of the ten cyclic orders. -/
 set_option Elab.async false
 namespace BookCrossing.OnePage
 open BookCrossing
@@ -20,4 +20,8 @@ theorem c4_ok : certOK C4 4 := certOK_of C4 4 c4_short (fun w hw => by have h :=
 /-- Every four-page drawing of `K_{m,n}` has at least `(153 / 10000) m² n² - m n (m + n - 1) / 4` crossings. -/
 theorem four_pages {m n : Nat} (D : BookDrawing m n 4) : 612 * (m * m * (n * n)) + 10000 * (m * n) ≤ 10000 * (4 * crossings D + m * n * (m + n)) :=
   lower_bound_const C4 c4_ok 153 10000 (by decide) (by decide) D
+/-- For `m, n ≥ 200` every four-page drawing of `K_{m,n}` has at least `(153 / 10000) m² n² - m n (m + n - 4) / 16` crossings. -/
+theorem four_pages_large {m n : Nat} (hm : 200 ≤ m) (hn : 200 ≤ n) (D : BookDrawing m n 4) :
+    4 * 4 * 153 * (m * m * (n * n)) + 4 * 10000 * (m * n) ≤ 10000 * (4 * 4 * crossings D + m * n * (m + n)) :=
+  lower_bound_large_const C4 c4_ok 153 10000 200 (by decide) (by decide) (by decide) hm hn D
 end BookCrossing.OnePage

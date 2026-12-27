@@ -17,6 +17,7 @@
 \newcommand{\one}{\mathbf 1}
 \newcommand{\file}[1]{\texttt{#1}}
 \DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\crn}{cr}
 \setlength{\emergencystretch}{2em}
 \title{Book crossing numbers of complete bipartite graphs}
 \author{Philipp Hungerländer\\[6pt]
@@ -24,18 +25,18 @@
 \normalsize \texttt{philipp.hungerlaender@aau.at}\\[4pt]
 \normalsize Anexia Holding GmbH, Klagenfurt, Austria\\
 \normalsize \texttt{phungerlaender@anexia.com}}
-\date{Version 12, 27 December 2026}
+\date{Version 13, 27 December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent The $k$-page crossing number $\nu_k(G)$ is the minimum number of crossings in a drawing of $G$ with all vertices on a line and every edge in one of $k$ half-planes bounded by it. De Klerk, Pasechnik and Salazar gave a drawing of $K_{m,n}$ for every~$k$. For three pages it has $U(m,n)=\bigl\lfloor\frac{(m-1)(m-2)}6\bigr\rfloor\bigl\lfloor\frac{(n-1)(n-2)}6\bigr\rfloor$ crossings. We prove that for all sufficiently large $m$ and $n$ this drawing is optimal if and only if neither $m$ nor $n$ is congruent to $1$ modulo~$3$, or exactly one of them is congruent to $1$ and the other one is divisible by $3$ and smaller. In the other cases we determine $\nu_3(K_{m,n})$ for large $m\le n$ as well: exactly if $m\not\equiv1\pmod3$ or if $n\le\frac78m^2$, and otherwise $U(m,n)-\nu_3(K_{m,n})=\frac{n^2}{6m}+O\bigl(\frac{n^2}{m^2}\bigr)$. For all $m$ and $n$ the drawing is optimal up to at most $\frac12(m+n)^2$ crossings, so $\nu_3(K_{m,n})/(m^2n^2)$ converges to $\frac1{36}$ for $m,n\to\infty$, and up to a small proportion of the vertices and edges it is the only drawing that attains this limit. Moreover, we determine $\nu_3(K_{m,n})$ for $5\le m\le9$ and all sufficiently large~$n$. The drawing is optimal for $m=6$ and all $n\ge18$ and for $m=9$ and all $n\ge15$. For $m=8$ and all $n\ge39$ it has one, two or three crossings too many. For $m=5$ and $m=7$ it is not even asymptotically optimal: $\nu_3(K_{m,n})/n^2$ converges to $71/228$ and to $1581/1964$ for $n\to\infty$. For $k=4$, $5$, $6$, $7$ and $8$ pages and large $m$ and $n$ we show that the drawing has at most $1.03$, $1.08$, $1.14$, $1.21$ and $1.28$ times the minimum number of crossings. The lower bounds are computer-assisted. We use exhaustive searches, semidefinite programming and, for general $m$ and $n$, flag algebras. The main results (Theorems~\ref{all} to~\ref{one}, Corollary~\ref{cor} and Theorem~\ref{pages}) are proved formally in Lean~4.
+\noindent The $k$-page crossing number $\nu_k(G)$ is the minimum number of crossings in a drawing of $G$ with all vertices on a line and every edge in one of $k$ half-planes bounded by it. De Klerk, Pasechnik and Salazar gave a drawing of $K_{m,n}$ for every~$k$. For three pages it has $U(m,n)=\bigl\lfloor\frac{(m-1)(m-2)}6\bigr\rfloor\bigl\lfloor\frac{(n-1)(n-2)}6\bigr\rfloor$ crossings. We prove that for all sufficiently large $m$ and $n$ this drawing is optimal if and only if neither $m$ nor $n$ is congruent to $1$ modulo~$3$, or exactly one of them is congruent to $1$ and the other one is divisible by $3$ and smaller. In the other cases we determine $\nu_3(K_{m,n})$ for large $m\le n$ as well: exactly if $m\not\equiv1\pmod3$ or if $n\le0.94\,m^2$, and otherwise $U(m,n)-\nu_3(K_{m,n})=\frac{n^2}{6m}+O\bigl(\frac{n^2}{m^2}\bigr)$. For all $m$ and $n$ the drawing is optimal up to at most $\frac12(m+n)^2$ crossings, so $\nu_3(K_{m,n})/(m^2n^2)$ converges to $\frac1{36}$ for $m,n\to\infty$, and up to a small proportion of the vertices and edges it is the only drawing that attains this limit. Moreover, we determine $\nu_3(K_{m,n})$ for $5\le m\le9$ and all sufficiently large~$n$. The drawing is optimal for $m=6$ and all $n\ge18$ and for $m=9$ and all $n\ge15$. For $m=8$ and all $n\ge39$ it has one, two or three crossings too many. For $m=5$ and $m=7$ it is not even asymptotically optimal: $\nu_3(K_{m,n})/n^2$ converges to $71/228$ and to $1581/1964$ for $n\to\infty$. For $k=4$, $5$, $6$, $7$ and $8$ pages and all $m,n\ge200$ we show that the drawing has at most $1.03$, $1.08$, $1.15$, $1.23$ and $1.31$ times the minimum number of crossings. For every~$k$, it has less than $\frac32$ times the minimum number of crossings if $m$ and $n$ are large, and it is optimal among all $k$-page drawings with the same order of the vertices. Most lower bounds are computer-assisted. We use exhaustive searches, semidefinite programming and, for general $m$ and $n$, flag algebras. The main results (Theorems~\ref{all} to~\ref{one}, Corollary~\ref{cor} and Theorems~\ref{pages} and~\ref{order8}) are proved formally in Lean~4.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 In a $k$-page book drawing the vertices lie on a line (the spine) and every edge lies in one of $k$ half-planes (pages) bounded by it. Two edges cross exactly if they lie on the same page and their endpoints are distinct and alternate along the spine. Let $\nu_k(G)$ be the minimum number of crossings over all $k$-page drawings of $G$. We study $\nu_k(K_{m,n})$ for $k\ge3$.
 
-For two pages, the proof of the Zarankiewicz conjecture~\cite{OAI} (see also~\cite{SS}) gives $\nu_2(K_{m,n})=\lfloor\frac m2\rfloor\lfloor\frac{m-1}2\rfloor\lfloor\frac n2\rfloor\lfloor\frac{n-1}2\rfloor$. For $k\ge3$ much less is known. De Klerk, Pasechnik and Salazar~\cite{KPS} determined $\nu_k(K_{k+1,n})$ for $3\le k\le6$. They also gave a drawing for all $m$, $n$ and $k$. Both parts are divided into $k$ classes $A_0,\dots,A_{k-1}$ and $B_0,\dots,B_{k-1}$ of almost equal size. On the spine, closed to a circle, they lie in the order $A_0,B_0,A_1,B_1,\dots,A_{k-1},B_{k-1}$, and the edges between $A_i$ and $B_j$ are on page $i+j$ modulo~$k$. Then two edges on the same page can cross only if they join the same two classes (see the first row of Figure~\ref{fig} for $k=3$). So the number of crossings is
+For two pages, the Zarankiewicz conjecture, which was proved in the preprint~\cite{OAI} (with a formal proof in Lean, see also~\cite{SS}), gives $\nu_2(K_{m,n})=\lfloor\frac m2\rfloor\lfloor\frac{m-1}2\rfloor\lfloor\frac n2\rfloor\lfloor\frac{n-1}2\rfloor$. For $k\ge3$ much less is known. De Klerk, Pasechnik and Salazar~\cite{KPS} determined $\nu_k(K_{k+1,n})$ for $3\le k\le6$. They also gave a drawing for all $m$, $n$ and~$k$ \cite[Theorem~6]{KPS}. Both parts are divided into $k$ classes $A_0,\dots,A_{k-1}$ and $B_0,\dots,B_{k-1}$ of almost equal size. On the spine, closed to a circle, they lie in the order $A_0,B_0,A_1,B_1,\dots,A_{k-1},B_{k-1}$, and the edges between $A_i$ and $B_j$ are on page $i+j$ modulo~$k$. Then two edges on the same page can cross only if they join the same two classes (see the first row of Figure~\ref{fig} for $k=3$). So the number of crossings is
 \[
 \sum_i\tbinom{\lvert A_i\rvert}2\sum_j\tbinom{\lvert B_j\rvert}2\ \le\ \frac{m(m-1)\,n(n-1)}{4k^2} .
 \]
@@ -43,9 +44,9 @@ For three pages the two sums are $\lfloor\frac{(m-1)(m-2)}6\rfloor$ and $\lfloor
 \begin{equation}\label{kps}
 \nu_3(K_{m,n})\ \le\ U(m,n)=\Bigl\lfloor\frac{(m-1)(m-2)}6\Bigr\rfloor\Bigl\lfloor\frac{(n-1)(n-2)}6\Bigr\rfloor .
 \end{equation}
-For complete bipartite graphs and $k\ge3$, the survey~\cite{Sch} (edition of July 2026) lists no other results in its entry on book crossing numbers. In~\cite[Theorem~15]{H} we prove a lower bound for every $k\ge2$, which for $3\le k\le8$ and large $m$ and $n$ is weaker than Theorems~\ref{all} and~\ref{pages} below. We are not aware of any further results.
+For complete bipartite graphs and $k\ge3$, the survey~\cite{Sch} (edition of July 2026) lists no other results in its entry on book crossing numbers. In~\cite[Theorem~15]{H} we prove a lower bound for every $k\ge2$, which is weaker than Theorem~\ref{order8}(c) below. We are not aware of any further results.
 
-This paper is mainly about three pages. In Section~\ref{sec:res-large} we determine $\nu_3(K_{m,n})$ for all large $m$ and~$n$, exactly or asymptotically. Section~\ref{sec:res-small} contains the results for fixed $m\le9$ and large~$n$, and Section~\ref{sec:res-pages} the bounds for more than three pages.
+This paper is mainly about three pages. In Section~\ref{sec:res-large} we determine $\nu_3(K_{m,n})$ for all large $m$ and~$n$, exactly or asymptotically. Section~\ref{sec:res-small} contains the results for fixed $m\le9$ and large~$n$, and Section~\ref{sec:res-pages} the bounds for more than three pages. The results in Section~\ref{sec:res-order} hold for every number of pages.
 
 \subsection{Three pages, large \texorpdfstring{$m$}{m} and \texorpdfstring{$n$}{n}}\label{sec:res-large}
 Our first theorem shows that the drawing in~\cite{KPS} is always almost optimal, and it determines for which large $m$ and $n$ it is optimal. The second theorem gives the value of $\nu_3(K_{m,n})$ for large $m$ and~$n$, exactly or up to a small error.
@@ -91,15 +92,17 @@ $i$&$n_0,\,n_1,\,n_2$&$j,\,j',\,t$&$n_0,\,n_1,\,n_2$&$j,\,j',\,t$&$n_0,\,n_1,\,n
 $0$&$b,\ b,\ b$&$0,\,0,\,0$&$b,\ b,\ b+1$&$1,\,0,\,0$&$b,\ b+1,\ b+1$&$1,\,1,\,0$\\
 $1$&$b-1,\ b,\ b+1$&$2,\,1,\,1$&$b-1,\ b+1,\ b+1$&$2,\,2,\,1$&$b-1,\ b+1,\ b+2$&$3,\,2,\,2$\\
 $2$&$b-2,\ b+1,\ b+1$&$3,\,3,\,3$&$b-2,\ b+1,\ b+2$&$4,\,3,\,4$&$b-2,\ b+2,\ b+2$&$4,\,4,\,5$\\
+\midrule
+$3$&$b-3,\ b+1,\ b+2$&$5,\,4,\,7$&$b-3,\ b+2,\ b+2$&$5,\,5,\,8$&$b-3,\ b+2,\ b+3$&$6,\,5,\,10$\\
 \bottomrule
 \end{tabular}
-\caption{The sizes of the three classes of the larger part and the numbers $j$, $j'$ and $t$.}\label{tab:sizes}
+\caption{The sizes of the three classes of the larger part and the numbers $j$, $j'$ and $t$, where $b=\lfloor\frac n3\rfloor$. The last row is not used in the definition of~$g(m,n)$.}\label{tab:sizes}
 \end{table}
 
 \begin{theorem}\label{values}
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item[\textup{(a)}] For all $4\le m\le n$ we have $\nu_3(K_{m,n})\le U(m,n)-g(m,n)$.
-\item[\textup{(b)}] There is a number $N$ such that $\nu_3(K_{m,n})=U(m,n)-g(m,n)$ for all $m,n$ with $N\le m\le n$ that satisfy $m\not\equiv1\pmod3$ or $n\le\frac78m^2$.
+\item[\textup{(b)}] Let $\omega_n=\frac{26}{27}$, $\frac{17}{18}$ and $\frac{40}{33}$ for $n\equiv0$, $1$ and $2\pmod3$, respectively. For every $\varepsilon>0$ there is a number $N$ such that the following holds for all $m,n$ with $N\le m\le n$. If $m\not\equiv1\pmod3$ or $n\le(\omega_n-\varepsilon)\,m^2$, then $\nu_3(K_{m,n})=U(m,n)-g(m,n)$. If $m\equiv1\pmod3$ and $n\ge(\omega_n+\varepsilon)\,m^2$, then $\nu_3(K_{m,n})<U(m,n)-g(m,n)$.
 \item[\textup{(c)}] There is a constant $C$ such that for all $m\le n$ with $m\equiv1\pmod3$
 \[
 \Bigl|\,U(m,n)-\nu_3(K_{m,n})-\frac{n^2}{6m}\,\Bigr|\ \le\ C\Bigl(n+\frac{n^2}{m^2}\Bigr) .
@@ -116,7 +119,7 @@ g(m,n)=\begin{cases}
 2\lfloor\frac n3\rfloor-1&\text{if }n\equiv2\pmod3.
 \end{cases}
 \end{equation}
-For larger $n$ larger values of $k$ and $l$ are better, about $\frac n{2m}$, and $g(m,n)$ is about $\frac{n^2}{6m}$. For large $m$ the best value of $i$ is $0$ up to about $n=\delta_nm^2$, where $\delta_n=4-\frac83\sqrt2=0.2287\ldots$ for $n\not\equiv2\pmod3$ and $\delta_n=\frac49$ for $n\equiv2\pmod3$. From there on it is better if one class of the larger part has one vertex less and another one has one vertex more, that is, $i=1$ is better. From about $n=\frac49m^2$ on for $n\equiv0\pmod3$ and from about $n=\frac23m^2$ on for $n\not\equiv0\pmod3$, the value $i=2$ is better than $i=1$. For still larger~$n$ smaller numbers $n_0$ can be better, and then further changes of the drawings are necessary. By part~(c) the main term $\frac{n^2}{6m}$ remains the same for these~$n$. Both error terms in part~(c) are necessary: for $n\equiv2\pmod3$ and $n\le2m+3$, \eqref{gsmall} and part~(b) show that the left-hand side is at least $\frac n3-4$ if $m$ is large, and for the second term see~\eqref{fixedm} below. The explicit bound~\eqref{order} in Section~\ref{sec:upper} holds for all $m\equiv1\pmod3$ with $m\ge4$ and all~$n$. For $m=4$ the number $U(m,n)-g(m,n)$ is the value of $\nu_3(K_{4,n})$ in~\cite{KPS} for all $n\ge4$.
+For larger $n$ larger values of $k$ and $l$ are better, about $\frac n{2m}$, and $g(m,n)$ is about $\frac{n^2}{6m}$. For large $m$ the best value of $i$ is $0$ up to about $n=\delta_nm^2$, where $\delta_n=4-\frac83\sqrt2=0.2287\ldots$ for $n\not\equiv2\pmod3$ and $\delta_n=\frac49$ for $n\equiv2\pmod3$. From there on it is better if one class of the larger part has one vertex less and another one has one vertex more, that is, $i=1$ is better. From about $n=\frac49m^2$ on for $n\equiv0\pmod3$ and from about $n=\frac23m^2$ on for $n\not\equiv0\pmod3$, the value $i=2$ is better than $i=1$. From about $n=\omega_nm^2$ on, the sizes for $i=3$ in Table~\ref{tab:sizes} are better still, if the edges between $A_1$ and two further vertices are changed as well (see Section~\ref{sec:upper}). So by part~(b) the formula $U(m,n)-g(m,n)$ gives the exact value up to this point and not beyond it. By part~(c) the main term $\frac{n^2}{6m}$ remains the same for all larger~$n$. Both error terms in part~(c) are necessary: for $n\equiv2\pmod3$ and $n\le2m+3$, \eqref{gsmall} and part~(b) show that the left-hand side is at least $\frac n3-4$ if $m$ is large, and for the second term see~\eqref{fixedm} below. The explicit bound~\eqref{order} in Section~\ref{sec:upper} holds for all $m\equiv1\pmod3$ with $m\ge4$ and all~$n$. For $m=4$ the number $U(m,n)-g(m,n)$ is the value of $\nu_3(K_{4,n})$ in~\cite{KPS} for all $n\ge4$.
 
 
 \subsection{Three pages, fixed \texorpdfstring{$m$}{m}}\label{sec:res-small}
@@ -205,19 +208,31 @@ $m$ & construction in \cite{KPS} & best upper bound & lower bound\\
 10 & $2$ & $402/203\approx1.9803$ (Theorem~\ref{one}) & $15/8=1.875$ (Corollary~\ref{cor})\\
 \bottomrule
 \end{tabular}
-\caption{Bounds for $\lim_{n\to\infty}\nu_3(K_{m,n})/n^2$.}\label{tab}
+\caption{Bounds for $\lim_{n\to\infty}\nu_3(K_{m,n})/n^2$. For $m=10$ the types in Question~4 of Section~\ref{sec:open} give the slightly smaller upper bound $\frac{22151}{11188}\approx1.9799$, which is not part of the formal proof.}\label{tab}
 \end{table}
 
 \subsection{Four to eight pages}\label{sec:res-pages}
 For $k$ pages and large $m$ and $n$ the drawing in~\cite{KPS} has about $\frac1{4k^2}m^2n^2$ crossings. For $k=2$ and $k=3$ it is asymptotically optimal, see~\cite{OAI} and Theorem~\ref{all}(a). For four to eight pages we prove that it is not far from the optimum.
 
 \begin{theorem}\label{pages}
-Let $c_4=0.0153$, $c_5=0.00934$, $c_6=0.0061$, $c_7=0.00422$ and $c_8=0.00307$. For $4\le k\le8$ and all $m$ and $n$ we have
+Let $c_4=0.0153$, $c_5=0.00934$, $c_6=0.0061$, $c_7=0.00422$ and $c_8=0.00307$, and let $4\le k\le8$.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item[\textup{(a)}] For all $m$ and $n$ we have
 \[
 c_k\,m^2n^2-\tfrac14mn(m+n-1)\ \le\ \nu_k(K_{m,n})\ \le\ \tfrac1{k^2}\tbinom m2\tbinom n2 .
 \]
+\item[\textup{(b)}] For all $m,n\ge200$ we have
+\[
+\nu_k(K_{m,n})\ \ge\ c_k\,m^2n^2-\tfrac1{4k}mn(m+n-k) .
+\]
+\item[\textup{(c)}] For all $m,n\ge200$ the drawing in~\cite{KPS} has at most $1.03$, $1.08$, $1.15$, $1.23$ and $1.31$ times the minimum number of crossings, for $k=4$, $5$, $6$, $7$ and $8$ in this order.
+\end{enumerate}
 \end{theorem}
-Table~\ref{tab:pages} compares the two bounds for large $m$ and~$n$. For $k\ge9$ the best lower bound we know is \cite[Theorem~15]{H}.
+If $k$ divides $m$ and $n$, then the drawing in~\cite{KPS} has exactly
+\[
+k\tbinom{m/k}2\cdot k\tbinom{n/k}2\ =\ \tfrac1{4k^2}\,m^2n^2-\tfrac1{4k}\,mn(m+n-k)
+\]
+crossings. So the lower bound in~(b) differs from this number only in the constant factor of $m^2n^2$. Table~\ref{tab:pages} compares the two constants. For $k\ge9$ the best lower bound we know is Theorem~\ref{order8}(c).
 
 \begin{table}[ht]
 \centering
@@ -236,12 +251,36 @@ $k$&lower bound&drawing in \cite{KPS}&factor&factor from \cite[Theorem~15]{H}\\
 \caption{Bounds for $\nu_k(K_{m,n})/(m^2n^2)$ for $m,n\to\infty$. The factor is the quotient of the two bounds, rounded up.}\label{tab:pages}
 \end{table}
 
+\subsection{Every number of pages}\label{sec:res-order}
+Our last theorem holds for every number of pages. In the first two parts the order of the vertices on the spine is given. Here the spine is closed to a circle, so we mean the cyclic order.
+
+\begin{theorem}\label{order8}
+Let $k\ge2$.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item[\textup{(a)}] For all $m$ and $n$, the drawing in~\cite{KPS} has the smallest number of crossings among all $k$-page drawings of $K_{m,n}$ with the same order of the vertices. If $k$ divides $m$ and~$n$, it also has the smallest number of crossings among all $k$-page drawings of $K_{m,n}$ in which the order of the vertices does not change under a rotation of the circle by $\frac{m+n}k$ positions.
+\item[\textup{(b)}] Let the vertices of the two parts of $K_{n,n}$ alternate on the spine, and let $s=\lfloor\frac nk\rfloor$. The smallest number of crossings of a $k$-page drawing with this order is
+\[
+s^2n^2-ks^2(s+1)\,n+\tfrac k2\,s^2(s+1)^2+\tfrac{k-2}6\,ns(s+1)(2s+1) .
+\]
+\item[\textup{(c)}] For all $m$ and $n$ we have
+\[
+\nu_k(K_{m,n})\ \ge\ \Bigl(\frac1{6k^2}+\frac1{16k^3}\Bigr)m^2n^2-\tfrac14\,mn(m+n-1) .
+\]
+For all $m,n\ge8k^3$ the drawing in~\cite{KPS} has less than $\frac32$ times the minimum number of crossings.
+\end{enumerate}
+\end{theorem}
+By~(a), every drawing with fewer crossings than the one in~\cite{KPS} has another order of the vertices, and if $k$ divides $m$ and~$n$, this order is not invariant under the rotation. For three pages and $m\equiv1\pmod3$ there are such drawings by Theorem~\ref{values}(a). For $n\to\infty$ the number in~(b) is about $\frac{4k-2}{3k}$ times the number of crossings in~\cite{KPS}. The constant in~(c) is $\frac23+\frac1{4k}$ times the constant $\frac1{4k^2}$ of the drawing in~\cite{KPS}. In~\cite[Theorem~15]{H} the factor is $\frac23-\frac1{6k}$, with the same error term. For four to eight pages Theorem~\ref{pages}(a) is better.
+
+Parts~(a) and~(b) follow from an inequality for a single page that holds for every order of the vertices (Theorem~\ref{chords} in Section~\ref{sec:order}). For two pages this inequality gives the Zarankiewicz number as a lower bound for every order. For part~(c) we combine it with a similar inequality for all graphs \cite[Theorem~2]{H}. The proof is not computer-assisted. A related argument for drawings in the plane gives a crossing lemma with the constant $\frac2{27}$, see~\cite{HC}.
+
 \subsection{About the proofs}\label{sec:about}
-The lower bounds are computer-assisted, and the computer is used in different ways.
+Except for Theorem~\ref{order8}, the lower bounds are computer-assisted, and the computer is used in different ways.
 
 For fixed $m$ we describe a vertex of the larger part by its \emph{type}, that is, by its position among the $m$ vertices of the smaller part and by the pages of its edges. The types of two vertices determine the least possible number of crossings between their edges. So a lower bound for $\nu_3(K_{m,n})$ is a statement about lists of $n$ types (Section~\ref{sec:red}). Semidefinite programming gives an inequality for all pairs of types that is almost sharp. To get the exact value for $m=6$, $8$ and $9$, we also use exhaustive searches and induction: certain triples of types can be removed from a list, and lists without such triples satisfy a stronger inequality (Sections~\ref{sec:six} to~\ref{sec:eight}). For $m=5$ and $m=7$ the optimal lists consist of six types, and we use a case distinction and the conditions for a local minimum (Section~\ref{sec:cases}).
 
 For arbitrary $m$ and $n$ we use flag algebras (Section~\ref{sec:flag}). An inequality for all drawings of $K_{3,4}$ is summed over the subgraphs $K_{3,4}$ of $K_{m,n}$. Equality holds for the subgraphs of the drawing in~\cite{KPS}. The results for large $m$ and $n$ in Theorems~\ref{all} and~\ref{values} follow from this by a stability argument. It shows that an almost optimal drawing is close to the one in~\cite{KPS} on average, which gives Theorem~\ref{all}(e), and that an optimal drawing is close to it at every vertex (Section~\ref{sec:div}). An exact formula for the number of crossings then shows which further changes can save crossings (Section~\ref{sec:values}). Except for two small finite checks, this part of the proof is done by hand. For Theorem~\ref{pages} we use an inequality for a single page of a drawing of $K_{4,4}$, in which every edge has a weight (Section~\ref{sec:pages}).
+
+Theorem~\ref{order8} is proved by hand in Section~\ref{sec:order}. Its proof uses linear algebra with polynomials, as the proofs of the Zarankiewicz conjecture~\cite{OAI} and of the Harary--Hill conjecture~\cite{OAIn}.
 
 \section{Reduction to a quadratic program}\label{sec:red}
 The reduction follows the method that de Klerk, Maharry, Pasechnik, Richter and Salazar~\cite{KMPRS} introduced for ordinary crossing numbers and that de Klerk and Pasechnik~\cite{KP} used for two pages; see also~\cite{BrP}.
@@ -491,7 +530,7 @@ This form is positive semidefinite, and again $R(x+w)=R(x)$. We put
 For every $n$ there is a vector $x$ with nonnegative entries, $\sum_ix_i=n$ and $R(x)<1964\,(1+\varepsilon_7(n))$. So the least value of $c(x)$ is $f_7(n)$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{values}\textup{(a)}, one half of Theorem~\ref{values}\textup{(c)}, and Theorem~\ref{one}]
+\begin{proof}[Proof of the upper bounds in Theorem~\ref{values} and of Theorem~\ref{one}]
 Let $m=3a+1$ with $a\ge1$.
 Put $c=\frac12a(3a-1)$. Then $U(m,n)=c\,\bigl\lfloor\frac{(n-1)(n-2)}6\bigr\rfloor$. We divide $a_0,\dots,a_{m-1}$ into seven blocks of consecutive vertices and use five types for which all edges to a block lie on the same page. In the following table the first row contains the sizes of the blocks, and a vertical line marks the gap of a type.
 \begin{center}
@@ -509,7 +548,7 @@ $s_4$&0&0&1&1&1&2\rlap{$\;\,|$}&2&$0$&$0$&$0$&$c-a$&$c$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The types $s_0$, $s_1$ and $s_4$ have pairwise cost $0$. If only they occur, and as evenly as possible, we get a drawing with $U(m,n)$ crossings, as in~\cite{KPS}. If one edge of $s_1$ is moved to another page, we get $s_2$, and in the same way $s_3$ arises from $s_4$. The costs follow by counting for every pair of blocks. For two edges to the same block note that two vertices $b,b'$ and two vertices $a_i,a_j$ of the same block give exactly one crossing if all four edges between them lie on the same page.
+The types $s_0$, $s_1$ and $s_4$ have pairwise cost $0$. If only they occur, and as evenly as possible, we get a drawing with $U(m,n)$ crossings, the same number as in~\cite{KPS}. If one edge of $s_1$ is moved to another page, we get $s_2$, and in the same way $s_3$ arises from $s_4$. The costs follow by counting for every pair of blocks. For two edges to the same block note that two vertices $b,b'$ and two vertices $a_i,a_j$ of the same block give exactly one crossing if all four edges between them lie on the same page.
 
 In the notation of Section~\ref{sec:intro}, the third to fifth block form $A_0$, the sixth block is $A_1$, and the last block and the first two form $A_2$. The types $s_1$ and $s_2$ belong to $B_0$, the types $s_3$ and $s_4$ to $B_1$, and $s_0$ to $B_2$. The difference to~\cite{KPS} is shown in Figure~\ref{fig:gkl}.
 
@@ -621,7 +660,23 @@ c-1,\quad0,\quad a-1,\quad a-1,\quad1 ,
 \]
 and the cost of two vertices of type~$v$ is~$c$. So $s_0$ and $v$ have different costs only with $s_0$ and~$s_4$, and this remains true if the edges between $A_1$ and a vertex of type $s_1,\dots,s_4$ are moved to page~$0$. If we replace the last $z$ vertices of type $s_0$ by vertices of type~$v$, we therefore save $z(n_0-z)-z(n_2-k)=z(k-j-z)$ crossings. For $k\ge j$ we choose $z=\lfloor\frac{k-j}2\rfloor$, which is at most $n_0$ because of $k\le n_2$, and we save $\kappa_j(k)$ crossings.
 
-If we reverse the order of all vertices and exchange the pages $1$ and $2$, then $A_0$ and $A_2$, $B_0$ and $B_1$, and $k$ and $l$ change their roles. So we can save $\kappa_{j'}(l)$ crossings instead. Hence there is a drawing with $U(m,n)-g^{(i)}_{k,l}(m,n)$ crossings, and Theorem~\ref{values}(a) is proved for $m\equiv1\pmod3$. For $m\equiv2$ and $n\equiv1\pmod3$ we exchange the roles of $m$ and $n$. With $m=3b+2$ the choice $(x_0,\dots,x_4)=(b,b,1,1,b)$ in~\eqref{five} gives $U(m,n)-(2b-1)$ crossings. Otherwise $g(m,n)=0$, and the claim is~\eqref{kps}.
+We have not used $n_1\le n_2$, except that for $i=1$ we have changed a vertex in the larger one of the classes $B_0$ and $B_1$. So we can carry out the same construction with $n_1$ and $n_2$ exchanged, and also $k$ and $l$. Then $j$ and $j'$ are exchanged as well, \eqref{sized} remains the same, and we save $\kappa_{j'}(l)$ crossings instead. Hence there is a drawing with $U(m,n)-g^{(i)}_{k,l}(m,n)$ crossings, and Theorem~\ref{values}(a) is proved for $m\equiv1\pmod3$. For $m\equiv2$ and $n\equiv1\pmod3$ we exchange the roles of $m$ and $n$. With $m=3b+2$ the choice $(x_0,\dots,x_4)=(b,b,1,1,b)$ in~\eqref{five} gives $U(m,n)-(2b-1)$ crossings. Otherwise $g(m,n)=0$, and the claim is~\eqref{kps}.
+
+For the last statement in Theorem~\ref{values}(b) let $m=3a+1$ be large and $n\ge(\omega_n+\varepsilon)\,m^2$. We take the sizes for $i=3$ in Table~\ref{tab:sizes} and numbers $k,l\ge2$, and we move the edges between $A_1$ and both the last vertex of $B_0$ and the first vertex of $B_1$ to page~$0$, as for $i=2$. This saves $(j+j'-3)\binom{a-1}2$ crossings. In addition we move the edges between the first $u$ vertices of $A_1$ and the second vertex of $B_1$ and the edges between the last $v$ vertices of $A_1$ and the last but one vertex of $B_0$ to page~$0$, where $u+v\le a-2$. Put $p_u=\binom{a-1}2-\binom{a-1-u}2$. The cost of the second vertex of $B_1$ increases by $p_u$ with each of the $n_0$ vertices of $B_2$ and with the last vertex of~$B_0$, by $p_u+u(u+1)$ with the first vertex of $B_1$, and by $uv$ with the last but one vertex of~$B_0$. With each of the other $n_2-2$ vertices of $B_1$ it decreases by~$p_u$. For the last but one vertex of $B_0$ the same holds with $v$ and $n_1$ instead of $u$ and~$n_2$. So the number of crossings changes by
+\[
+u(u+1)+v(v+1)+uv-(j-4)\,p_u-(j'-4)\,p_v .
+\]
+We choose $(u,v)=(\lfloor\frac a3\rfloor,0)$, $(\lfloor\frac a4\rfloor,\lfloor\frac a4\rfloor)$ and $(\lfloor\frac{5a}{11}\rfloor,\lfloor\frac{2a}{11}\rfloor)$ for $n\equiv0$, $1$ and $2\pmod3$. Because of $c=\frac32a^2+O(a)$ and $p_u=ua-\frac12u^2+O(a)$, the term $(a^2+a-1)\,t$ in~\eqref{sized} is then replaced by $t^*a^2+O(a)$, where
+\begin{equation}\label{tstar}
+t^*=\tfrac{22}3,\ \tfrac{33}4\text{ and }\tfrac{115}{11}\qquad\text{for }n\equiv0,\ 1\text{ and }2\pmod3 .
+\end{equation}
+As above we can also save $\kappa_j(k)$ or $\kappa_{j'}(l)$ crossings.
+
+Now let $i\in\{0,1,2\}$, $k$ and $l$ be numbers for which the maximum in the definition of $g(m,n)$ is attained. Then \eqref{gkl} does not become larger if we increase or decrease $k$ by~$1$. It follows that $k=O(\frac na)$, and that $ak\ge\frac n6-O(\frac na)$ if $i\ge1$ or $k<a$. The same holds for~$l$. If $i=0$, then we have $k=l=a$, because $k,l\le a$ and $\frac n6>\frac43a^2$. But this is not possible, because $g^{(1)}_{a,a}(m,n)-g^{(0)}_{a,a}(m,n)\ge3a^2-2a^2-\frac14a^2-O(a)$ is positive. So we have $i\in\{1,2\}$. We compare the new drawing for the same $k$ and $l$ with the drawing with $U(m,n)-g(m,n)$ crossings. In the new drawing $n_0$ is smaller by $3-i$, both $j$ and $j'$ are larger, and $j+j'$ is larger by $3(3-i)$. The numbers $\kappa_j(k)$ and $\kappa_{j'}(l)$ change by $O(k+l)$. So the new drawing has at most
+\[
+(t^*-t)\,a^2-\tfrac{3-i}2\,n+O\bigl(\tfrac na\bigr)
+\]
+crossings more than the other one, where $t$ is the number in row~$i$ of Table~\ref{tab:sizes}. For $i=2$ we have $t^*-t=\frac{13}3$, $\frac{17}4$ and $\frac{60}{11}$, which is $\frac92\omega_n$, and for $i=1$ we have $t^*-t=\frac{19}3$, $\frac{29}4$ and $\frac{93}{11}$, which is less than~$9\omega_n$. Because of $9(\omega_n+\varepsilon)\,a^2<n$ the new drawing has fewer crossings if $m$ is large.
 
 For Theorem~\ref{values}(c) we show that for all $n$
 \begin{equation}\label{order}
@@ -643,7 +698,7 @@ Four vertices of the types $0\,|\,00001100$, $0\,|\,01111122$, $6\,|\,22222011$ 
 The upper bounds in Theorem~\ref{exact}(b) and in Theorem~\ref{all} are~\eqref{kps}.
 
 \section{Lower bound for all \texorpdfstring{$m$}{m} and \texorpdfstring{$n$}{n}}\label{sec:flag}
-For Theorem~\ref{all} we use the method of flag algebras~\cite{Raz}: a few vertices are fixed, and squares of sums over all further vertices are combined to a lower bound. Norin and Zwols (unpublished, see~\cite{BLS}) were the first to apply this method to crossing numbers, namely to the ordinary crossing number of $K_{n,n}$. Balogh, Lidick\'y and Salazar~\cite{BLS} applied it to $K_n$, and the authors of~\cite{BLL} to the ordinary and to the rectilinear crossing number of $K_{n,n}$. In the last section of~\cite{BLL} they also report a lower bound of $0.976$ times the Zarankiewicz number for 2-page drawings of $K_{n,n}$, without a proof. We are not aware of an application to three or more pages. We describe the proof without the general terminology.
+For Theorem~\ref{all} we use the method of flag algebras~\cite{Raz}: a few vertices are fixed, and squares of sums over all further vertices are combined to a lower bound. Norin and Zwols (unpublished, see~\cite{BLL,BLS}) were the first to apply this method to crossing numbers, namely to the ordinary crossing number of $K_{n,n}$. Balogh, Lidick\'y and Salazar~\cite{BLS} applied it to $K_n$, and the authors of~\cite{BLL} to the ordinary and to the rectilinear crossing number of $K_{n,n}$. In the last section of~\cite{BLL} they also report a lower bound of $0.976$ times the Zarankiewicz number for 2-page drawings of $K_{n,n}$, without a proof. We are not aware of an application to three or more pages. We describe the proof without the general terminology.
 
 Consider a 3-page drawing of $K_{m,n}$ and regard the spine as a circle. We call the vertices of the part with $m$ elements a-vertices and the other ones b-vertices. We fix some vertices, the \emph{roots}, in one of three ways:
 \begin{enumerate}\setlength{\itemsep}{1pt}
@@ -674,7 +729,7 @@ The functions were found by semidefinite programming. The semidefinite program h
 Inequality~\eqref{point} depends only on the cyclic order of the seven vertices and on the pages of the twelve edges, so there are $5\cdot3^{12}=2\,657\,205$ cases to check.
 
 \begin{proof}[Proof of Theorem~\ref{all}\textup{(a)} and~\textup{(b)}]
-The upper bound is~\eqref{kps}. For the lower bound let $D$ be a 3-page drawing of $K_{m,n}$ with $c$ crossings. Let $\alpha$ be the number of ordered pairs $(e,f)$ of edges of $D$ that lie on the same page and have a common a-vertex, and $\beta$ the number of those with a common b-vertex. Here $e=f$ is allowed. Take the sum of the brackets in~\eqref{point} over all $m^3n^4$ choices of $a_0,a_1,a_2$ and $b_0,\dots,b_3$, where a vertex may be chosen several times. The choices of different vertices contribute at least $0$ by Proposition~\ref{flags}. There are at most $3m^2n^4+6m^3n^3$ other choices, and each of them contributes at least $-K$ for an absolute constant $K$. On the other hand, the sums of $T_1$, $T_2$ and $T_3$ are nonnegative, and every crossing of $D$ occurs $2mn^2$ times in the sum of $\chi$. The sum of the products with $\eta$ is $m(3\alpha-mn^2)^2$, because the two factors depend on different vertices. Hence
+The upper bound is~\eqref{kps}. For the lower bounds we may assume $m,n\ge1$. Let $D$ be a 3-page drawing of $K_{m,n}$ with $c$ crossings. Let $\alpha$ be the number of ordered pairs $(e,f)$ of edges of $D$ that lie on the same page and have a common a-vertex, and $\beta$ the number of those with a common b-vertex. Here $e=f$ is allowed. Take the sum of the brackets in~\eqref{point} over all $m^3n^4$ choices of $a_0,a_1,a_2$ and $b_0,\dots,b_3$, where a vertex may be chosen several times. The choices of different vertices contribute at least $0$ by Proposition~\ref{flags}. There are at most $3m^2n^4+6m^3n^3$ other choices, and each of them contributes at least $-K$ for an absolute constant $K$. On the other hand, the sums of $T_1$, $T_2$ and $T_3$ are nonnegative, and every crossing of $D$ occurs $2mn^2$ times in the sum of $\chi$. The sum of the products with $\eta$ is $m(3\alpha-mn^2)^2$, because the two factors depend on different vertices. Hence
 \begin{equation}\label{crude}
 2A\,mn^2\,c-B\,m^3n^4-E\,m\,(3\alpha-mn^2)^2\ \ge\ -3K(m^2n^4+2m^3n^3).
 \end{equation}
@@ -696,13 +751,17 @@ U(m,n)\ \le\ \tfrac1{36}(m^2-3m+2)(n^2-3n+2)\ \le\ \tfrac1{36}m^2n^2-\tfrac1{12}
 \]
 So $c\ge U(m,n)-\frac{17}{36}(m+n)^2$, which is slightly stronger than the claim in part~(a). The statement about the limit follows immediately.
 
-For part~(b) we may assume $m,n\ge1$. If every vertex has the same number of edges on each page, then $m$ and $n$ are divisible by $3$, $\alpha=\frac13mn^2$ and $\beta=\frac13m^2n$. So $X=Y=0$, and we get $c\ge\frac1{36}(m^2-3m)(n^2-3n)=U(m,n)$.
+In part~(b) every vertex has the same number of edges on each page. So $m$ and $n$ are divisible by $3$, $\alpha=\frac13mn^2$ and $\beta=\frac13m^2n$. Hence $X=Y=0$, and we get $c\ge\frac1{36}(m^2-3m)(n^2-3n)=U(m,n)$.
 \end{proof}
 
 The two terms with $X$ and $Y$ measure how far the drawing is from having $\frac n3$ and $\frac m3$ edges on every page at every vertex. Without the term with $\eta$ in~\eqref{point} we would only get an error of the order $mn(m+n)$. With drawings of $K_{3,3}$ instead of $K_{3,4}$ the same method gives only the constant $0.0267$ instead of $\frac1{36}\approx0.0278$.
 
 \section{The structure of optimal drawings}\label{sec:div}
-In this section and the next one we prove Theorem~\ref{all}(e) and the lower bounds in Theorem~\ref{values}, and Theorem~\ref{all}(c) and~(d) follow. Let $m=3a-d$ and $n=3b-d'$ with integers $a,b$ and $d,d'\in\{0,1,2\}$. So from now on we have $a=\lceil\frac m3\rceil$ and $b=\lceil\frac n3\rceil$. Let $T_m=\lfloor(m-1)(m-2)/6\rfloor$, so $U(m,n)=T_mT_n$. We divide the $a$-vertices into classes $A_0,A_1,A_2$ and the $b$-vertices into classes $B_0,B_1,B_2$, and we read the indices and the pages modulo $3$. In the cyclic order $A_0,B_0,A_1,B_1,A_2,B_2$ the class $A_i$ has the left neighbour $B_{i-1}$, the right neighbour $B_i$ and the opposite class $B_{i+1}$. The \emph{normal page} of an edge between $A_i$ and $B_j$ is $i+j$, and the edge is \emph{wrong} if it is on another page. Two vertices of neighbouring classes form an \emph{inverted pair} if they are in the wrong order. We show that a drawing with at most $(\frac1{36}+\delta)m^2n^2$ crossings has a division with few wrong edges and few inverted pairs if $\delta>0$ is small. Because of $U(m,n)\le\frac1{36}m^2n^2$ this includes all optimal drawings. For these we show that there are few wrong edges and inverted pairs at every single vertex. Then we count over all quadruples of vertices.
+In this section and the next one we prove Theorem~\ref{all}(e) and the lower bounds in Theorem~\ref{values}, and Theorem~\ref{all}(c) and~(d) follow. Let $m=3a-d$ and $n=3b-d'$ with integers $a,b$ and $d,d'\in\{0,1,2\}$. So from now on we have $a=\lceil\frac m3\rceil$ and $b=\lceil\frac n3\rceil$. Before, in~\eqref{gkl}, in Table~\ref{tab:sizes} and in Section~\ref{sec:upper}, the letters $a$ and $b$ stood for $\lfloor\frac m3\rfloor$ and $\lfloor\frac n3\rfloor$. Let $T_m=\lfloor(m-1)(m-2)/6\rfloor$, so $U(m,n)=T_mT_n$. We divide the $a$-vertices into classes $A_0,A_1,A_2$ and the $b$-vertices into classes $B_0,B_1,B_2$, and we read the indices and the pages modulo $3$. In the cyclic order $A_0,B_0,A_1,B_1,A_2,B_2$ the class $A_i$ has the left neighbour $B_{i-1}$, the right neighbour $B_i$ and the opposite class $B_{i+1}$. The \emph{normal page} of an edge between $A_i$ and $B_j$ is $i+j$, and the edge is \emph{wrong} if it is on another page.
+
+To compare the positions of two vertices, we close the spine to a circle and unroll the circle to a line, so every vertex occurs once in every period of this line. A \emph{division} also contains a number for every vertex on the line: the vertices in $A_i$ get numbers that are congruent to $2i+1$ modulo~$6$, those in $B_j$ numbers congruent to $2j+2$, and the number of a vertex increases by $6$ from one period to the next. Two vertices on the line with different numbers are \emph{in the right order} if the one with the smaller number comes first. They form an \emph{inverted pair} if their numbers differ by $1$ and they are not in the right order. Here we count a pair only once and not once in every period. If we compare two vertices of the same class, for example if we say that $z$ is before $z'$ in $A_i$, we mean two vertices on the line with the same number.
+
+We show that a drawing with at most $(\frac1{36}+\delta)m^2n^2$ crossings has a division with few wrong edges and few inverted pairs if $\delta>0$ is small. Because of $U(m,n)\le\frac1{36}m^2n^2$ this includes all optimal drawings. For these we show that there are few wrong edges and inverted pairs at every single vertex. Then we count over all quadruples of vertices.
 
 \paragraph{Almost all subgraphs $K_{3,4}$.}
 We call a drawing of $K_{3,4}$ \emph{normal} if it is contained in a drawing of~\cite{KPS}. Up to symmetry there are $19$ normal drawings.
@@ -715,11 +774,11 @@ We consider the drawings of $K_{3,4}$ up to symmetry. We call a drawing $H$ \emp
 
 Now let $H$ be one of the $1461$ drawings. We double a vertex of $H$, that is, we add a vertex next to it with the same pages. If a proportion $p$ of all choices gives $H$, then by the Cauchy--Schwarz inequality a proportion of at least $p^2$ of all choices with one more vertex gives $H$ for both of the two vertices. So $H$ is rare if the larger drawing contains a rare $K_{3,4}$. In $1241$ of the $1461$ cases the doubling of a suitable vertex gives a $K_{3,4}$ with a positive value in~\eqref{point}, and in $104$ further cases the doubling of two vertices does. The other $116$ drawings are the $19$ normal ones and $97$ more.
 
-For these $97$ we use a second certificate with only $33$ functions of the first two kinds in~\eqref{point}. They have values in $\{-3,\dots,3\}$ and positive integer weights. The sum of $864\,\chi(a_0b_0,a_1b_1)-48$ minus the weighted products over the $144$ notations is $0$ for the $19$ normal drawings, at least $44$ for the $97$ drawings, and at least $-15\,840$ for the $1345$ drawings that we already know to be rare. If we sum over all choices as before, we see that the $97$ drawings are rare, too.
+For these $97$ we use a second certificate with only $33$ functions of the first two kinds in~\eqref{point}. They have values in $\{-3,\dots,3\}$ and positive integer weights. The sum of $864\,\chi(a_0b_0,a_1b_1)-48$ minus the weighted products over the $144$ notations is $0$ for the $19$ normal drawings, at least $44$ for the $97$ drawings, and at least $-16\,092$ for all other drawings of $K_{3,4}$. We already know that these other drawings are rare: they are the $1345$ drawings above and the ones with a positive value in~\eqref{point}. So if we sum over all choices as before, we see that the $97$ drawings are rare, too.
 \end{proof}
 
 \paragraph{The structure of the drawing.}
-For $M\ge1$ we call a division into classes \emph{$M$-regular} if it has four properties: (i)~Vertices of classes that are not neighbours are in the right order. (ii)~All $|A_i|$ differ from $a$ by at most $a/M$, and all $|B_j|$ from $b$ by at most $b/M$. (iii)~There are at most $ab/M$ wrong edges and at most $ab/M$ inverted pairs. (iv)~Every $a$-vertex is in at most $\frac9{10}b$ inverted pairs, and every $b$-vertex in at most $\frac9{10}a$.
+For $M\ge1$ we call a division into classes \emph{$M$-regular} if it has four properties: (i)~Any two vertices on the line whose numbers differ by at least $2$ are in the right order. (ii)~All $|A_i|$ differ from $a$ by at most $a/M$, and all $|B_j|$ from $b$ by at most $b/M$. (iii)~There are at most $ab/M$ wrong edges and at most $ab/M$ inverted pairs. (iv)~Every $a$-vertex is in at most $\frac9{10}b$ inverted pairs, and every $b$-vertex in at most $\frac9{10}a$.
 
 \begin{lemma}\label{frame}
 For every $M$ there are $\delta>0$ and $N$ such that for $m,n\ge N$ every $3$-page drawing of $K_{m,n}$ with at most $(\frac1{36}+\delta)m^2n^2$ crossings has an $M$-regular division if the pages are renamed suitably.
@@ -727,7 +786,7 @@ For every $M$ there are $\delta>0$ and $N$ such that for $m,n\ge N$ every $3$-pa
 \begin{proof}
 By the inequality with $X^2$ in the proof of Theorem~\ref{all}, almost all vertices are \emph{balanced} if $\delta$ is small and $m$ and $n$ are large, that is, they have almost the same number of edges on each page. We choose balanced vertices $x$ and $y$, two further $a$-vertices and two further $b$-vertices such that $y$ is joined to the three $a$-vertices on three different pages, and $x$ to the three $b$-vertices. We also require that each of the three $a$-vertices $x'$ lies in the middle of its class: among the $a$-vertices joined to $y$ on the same page as $x'$ at least $m/24$ lie on each side of $x'$, seen from $y$. We require the same for the $b$-vertices, seen from $x$. A positive proportion of all choices has these properties. So by Proposition~\ref{normal34} we can choose the six vertices such that for almost all pairs $(z,z')$ of an $a$-vertex and a $b$-vertex the six vertices and $z'$ give a normal $K_{3,4}$, and still do so if any one of the three $a$-vertices is replaced by $z$.
 
-We name the six vertices and the pages such that $x_0,y_0,x_1,y_1,x_2,y_2$ is the cyclic order and $x_iy_j$ is on page $i+j$. Let $A_i$ be the set of the $a$-vertices between $y_{i-1}$ and $y_i$, and $B_j$ the set of the $b$-vertices between $x_j$ and $x_{j+1}$. Then (i) holds. For almost all pairs $(z,z')$ the edge $zz'$ is not wrong, the vertices $z$ and $z'$ are not an inverted pair, and the pages of $zy$ and $xz'$ determine the classes of $z$ and $z'$. This gives (ii) and (iii). If $z\in A_i$ lies before $x_i$, then only the vertices of $B_{i-1}$ after $y_{i-1}$ can form an inverted pair with $z$. These are at most about $b-n/24$ vertices. The other cases of (iv) are the same.
+We name the six vertices and the pages such that $x_0,y_0,x_1,y_1,x_2,y_2$ is the cyclic order and $x_iy_j$ is on page $i+j$. Let $A_i$ be the set of the $a$-vertices between $y_{i-1}$ and $y_i$, and $B_j$ the set of the $b$-vertices between $x_j$ and $x_{j+1}$. In one period of the line we give $x_i$ the number $2i+1$ and $y_j$ the number $2j+2$, and every vertex between the chosen vertices with the numbers $s-1$ and $s+1$ that is of the other kind than these two gets the number~$s$. Then (i) holds: a vertex with the number $s$ comes before the chosen vertex with the number $s+1$, and a vertex with a number $s'\ge s+2$ comes after the chosen vertex with the number $s'-1\ge s+1$. For almost all pairs $(z,z')$ the edge $zz'$ is not wrong, the vertices $z$ and $z'$ are not an inverted pair, and the pages of $zy$ and $xz'$ determine the classes of $z$ and $z'$. This gives (ii) and (iii). If $z\in A_i$ lies before $x_i$, then only the vertices of $B_{i-1}$ after $y_{i-1}$ can form an inverted pair with $z$. These are at most about $b-n/24$ vertices. The other cases of (iv) are the same.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{all}\textup{(e)}]
@@ -740,7 +799,7 @@ For every $L$ there are $M\ge L$ and $N$ such that the following holds for $m,n\
 \begin{proof}
 Let $c(x)$ be the number of crossings on the edges at $x$. If we replace $x$ by a copy of an $a$-vertex $x'$ next to $x'$, we get at most $c(x')-c(x)+n^2$ additional crossings, so $c(x)\le c(x')+n^2$. The numbers $c(x')$ add up to at most $2\,U(m,n)$. Hence $2c(x)\le3ab^2+18b^2$.
 
-For a lower bound suppose first that all classes have $a$ or $b$ elements and that all wrong edges and inverted pairs contain $x$. Let $h$ and $r$ be the numbers of the vertices of $A_i$ on the left and on the right of $x$. By (i) and by symmetry we may assume that $x$ has inverted pairs only with $B_i$. Let $k$ be their number and $u=b-k$. Let $s$ be the number of wrong edges from $x$ to the other $u$ vertices of $B_i$, let $t$ and $t'$ be the numbers of edges from $x$ to $B_{i+1}$ on the pages $2i$ and $2i+2$, and let $w$ be the number of wrong edges from $x$ to $B_{i-1}$. Counting the crossings with the edges at the other $a$-vertices we get
+For a lower bound suppose first that all classes have $a$ or $b$ elements and that all wrong edges and inverted pairs contain $x$. Let $h$ and $r$ be the numbers of the vertices of $A_i$ on the left and on the right of $x$. If $x$ had inverted pairs with both $B_i$ and $B_{i-1}$, then a vertex of $B_i$ would be before $x$ and $x$ before a vertex of $B_{i-1}$, in contradiction to~(i). So by symmetry we may assume that $x$ has inverted pairs only with $B_i$. Let $k$ be their number and $u=b-k$. If $k>0$, then $r=0$, because a vertex of $A_i$ after $x$ would also form an inverted pair with a vertex of~$B_i$. Let $s$ be the number of wrong edges from $x$ to the other $u$ vertices of $B_i$, let $t$ and $t'$ be the numbers of edges from $x$ to $B_{i+1}$ on the pages $2i$ and $2i+2$, and let $w$ be the number of wrong edges from $x$ to $B_{i-1}$. Counting the crossings with the edges at the other $a$-vertices we get
 \begin{equation}\label{star}
 2c(x)\ \ge\ 3(a-1)b(b-1)+2(a-1)uk+2r(s^2+t^2)+4hut+4rut'+2h(t'-k)^2+2h(w-k)^2 .
 \end{equation}
@@ -814,7 +873,7 @@ For an edge on page $2i+2$ we get the same with $\beta_i,\alpha_{i+2},r,r'$ inst
 \paragraph{There are only few wrong edges.}
 Let $s=a$ if $a\le b$ and $d\le1$, and $s=a+b$ otherwise. Suppose first that no class is larger than $a$ or $b$. Then all $\alpha_i$ and $\beta_j$ are in $\{0,1,2\}$, and $v(e)\ge-s$ for all $e\in P$. Let $F$ be the set of all $e\in P$ with $bh+ah'\le4s$, or $br+ar'\le4s$ if $e$ is on page $2i+2$. Then $|F|\le6(1+\frac{4s}a)(1+\frac{4s}b)$. For large $L$ every other edge contributes at least $\frac12(bh+ah')$ and hence at least $\frac14b(h+1)$ or at least $\frac14a(h'+1)$, for page $2i+2$ with $r$ and $r'$. Let $f$ be the number of these other edges. Every $a$-vertex is in at most $b/L$ edges of $P$. So for every edge $e=xy$ on page $2i$ as above, at most $(h+1)b/L$ edges of $P$ are on page $2i$ and join $B_{i+1}$ to $x$ or to a vertex before $x$ in $A_i$. If $f_1$ of the $f$ edges are on page $2i$, start in $A_i$ and contribute at least $\frac14b(h+1)$, it follows that $f_1^2\le\frac2L\sum b(h+1)$, where the sum is over these edges. There are twelve cases of this kind, so all contributions together are at least $\frac L{96}f^2$, and they are also at least $2sf$.
 
-In general let $X=\sum_i\max(-\alpha_i,0)$ and $Y=\sum_j\max(-\beta_j,0)$. Then the contribution of every edge becomes smaller by at most $O(aY+bX)$. On the other hand, if $\beta_{i+1}<0$, then \eqref{loss} holds for all pairs in $A_i$ without the last term and with $D_{xx'}-\frac12\beta_{i+1}^2$ instead of $D_{xx'}$, and similarly for the pairs in $B_{i+1}$ if $\alpha_i<0$. So we gain at least $\gamma(a^2Y^2+b^2X^2)$ with an absolute constant $\gamma>0$. If $L$, $M$, $a$ and $b$ are large, then by (ii) and the inequality of arithmetic and geometric means the other terms with $X$, $Y$ and $f$ in~\eqref{count} are smaller, and we get, with a smaller constant $\gamma>0$,
+In general let $X=\sum_i\max(-\alpha_i,0)$ and $Y=\sum_j\max(-\beta_j,0)$. Then the contribution of every edge becomes smaller by at most $O(aY+bX)$. On the other hand, if $\beta_{i+1}<0$, then \eqref{loss} holds for all pairs in $A_i$ without the last term and with $D_{xx'}-\frac12\beta_{i+1}^2$ instead of $D_{xx'}$, and similarly for the pairs in $B_{i+1}$ if $\alpha_i<0$. So we gain at least $\gamma(a^2Y^2+b^2X^2)$ with an absolute constant $\gamma>0$. If $L$, $M$, $a$ and $b$ are large, then the other terms with $X$, $Y$ and $f$ in~\eqref{count} are smaller. This follows from the inequality of arithmetic and geometric means. For the term $-|P|^2$ we use $|P|^2\le2|F|^2+2f^2$ and $|F|^2=O\bigl(s(1+\frac sa)(1+\frac sb)\bigr)$, and for the last term, which is $O\bigl((1+X^2)(1+Y^2)\bigr)$, we use~(ii). So we get, with a smaller constant $\gamma>0$,
 \begin{equation}\label{coarse}
 c\ \ge\ U(m,n)+\gamma\bigl(a^2Y^2+b^2X^2+ab\,I+s\,|P|\bigr)-\tfrac1\gamma\,s\bigl(1+\tfrac sa\bigr)\bigl(1+\tfrac sb\bigr) .
 \end{equation}
@@ -837,9 +896,9 @@ q\,(1+\log q)=o(b).
 Let $T=D+\sum_Q\varphi(Q)$, where the sum is over all $Q$ without inverted pairs. All summands of $T$ are nonnegative. For a class $E$ let $D(E)$ be the sum of the numbers $D_{zz'}$ over all pairs of vertices of $E$. As in~\eqref{count} we write $V(e)$ for the right-hand side of~\eqref{Ve}, also if there are inverted pairs. We distinguish how the $d$ and $d'$ missing vertices are distributed among the classes. The main case is the one in which two vertices are missing in a class $A_i$. In this case the drawings from Section~\ref{sec:upper} appear.
 
 \paragraph{The losses.}
-Let $x'\in A_i$ and $\lambda^+_{x'}=\max\bigl(\lambda_{x'}-\max(\beta_{i+1},0),0\bigr)$. By~\eqref{word} we have $D_{xx'}\ge\binom{\lambda^+_{x'}+1}2$ for all $x$ before $x'$ in $A_i$. Let $M\ge1$, and let $R\ge1$ be the number of these vertices~$x$. If $R\ge M$, then $M\lambda^+_{x'}\le\sum_xD_{xx'}$, and if $R<M$, then $M\lambda^+_{x'}\le\frac R2(\lambda^+_{x'})^2+\frac{M^2}{2R}\le\sum_xD_{xx'}+\frac{M^2}{2R}$. Hence
+Let $x'\in A_i$ and $\lambda^+_{x'}=\max\bigl(\lambda_{x'}-\max(\beta_{i+1},0),0\bigr)$. By~\eqref{word} we have $D_{xx'}\ge\binom{\lambda^+_{x'}+1}2$ for all $x$ before $x'$ in $A_i$. Let $J\ge1$, and let $R\ge1$ be the number of these vertices~$x$. If $R\ge J$, then $J\lambda^+_{x'}\le\sum_xD_{xx'}$, and if $R<J$, then $J\lambda^+_{x'}\le\frac R2(\lambda^+_{x'})^2+\frac{J^2}{2R}\le\sum_xD_{xx'}+\frac{J^2}{2R}$. Hence
 \begin{equation}\label{pay}
-M\sum_{x'}\lambda^+_{x'}\ \le\ D(A_i)+\tfrac12M^2(1+\log M) ,
+J\sum_{x'}\lambda^+_{x'}\ \le\ D(A_i)+\tfrac12J^2(1+\log J) ,
 \end{equation}
 where the sum is over all vertices of $A_i$ except the first one. The same holds for the numbers $\rho^+_x=\max\bigl(\rho_x-\max(\beta_{i+1},0),0\bigr)$ if we leave out the last vertex instead of the first one, and for the vertices of $B_{i+1}$ with $\alpha_i$ instead of~$\beta_{i+1}$.
 
@@ -847,7 +906,7 @@ Let $e=xy\in P$ be on page $2i$ with $x\in A_i$ and $y\in B_{i+1}$, and let $h$ 
 \begin{equation}\label{Vlow}
 V(e)\ \ge\ v(e)+\bigl(2-O(\tfrac1L)\bigr)(bh+ah')-2hh'-O(aY)-\ell(e) .
 \end{equation}
-If $e$ is on page $2i+2$, the same holds with the numbers $r$ and $r'$ of the vertices after $x$ and $y$ instead of $h$ and $h'$ and with the numbers $\rho^+_z$ of all vertices except the last ones. By~\eqref{pay} with $M=2q$ the numbers $\ell(e)$ of all $e\in P$ add up to at most $\frac12T+O(q^2(1+\log q))$. The last two terms in~\eqref{count} are at least $-O(q^2+Y^2)$, and $Y^2=O(q^2)$. So~\eqref{count} gives
+If $e$ is on page $2i+2$, the same holds with the numbers $r$ and $r'$ of the vertices after $x$ and $y$ instead of $h$ and $h'$ and with the numbers $\rho^+_z$ of all vertices except the last ones. By~\eqref{pay} with $J=2q$ the numbers $\ell(e)$ of all $e\in P$ add up to at most $\frac12T+O(q^2(1+\log q))$. The last two terms in~\eqref{count} are at least $-O(q^2+Y^2)$, and $Y^2=O(q^2)$. So~\eqref{count} gives
 \begin{equation}\label{few}
 c\ \ge\ U(m,n)+\tfrac12T+\sum_{e\in P}\Bigl(v(e)+\bigl(2-O(\tfrac1L)\bigr)(bh+ah')-2hh'-O(aY)\Bigr)-O\bigl(q^2(1+\log q)\bigr) .
 \end{equation}
@@ -855,7 +914,7 @@ Since $h<a$ and $h'\le(1+o(1))b$, the terms with $h$ and $h'$ are at least $(1-o
 \begin{equation}\label{Tsmall}
 T=O(qb),\qquad\text{so}\qquad T=o(b^2).
 \end{equation}
-Now we use~\eqref{pay} again, with a large multiple of~$q$ as~$M$. We get $\ell(e)=O\bigl(\frac{qb}M+M(1+\log M)\bigr)$, and therefore $\ell(e)=o(b)$ for all $e\in P$.
+Now we use~\eqref{pay} again, with a large multiple of~$q$ as~$J$. We get $\ell(e)=O\bigl(\frac{qb}J+J(1+\log J)\bigr)$, and therefore $\ell(e)=o(b)$ for all $e\in P$.
 
 \paragraph{Wrong edges between neighbouring classes.}
 We say that the last vertex of $A_i$ is \emph{next to}~$B_i$ and the first vertex of $A_i$ is next to~$B_{i-1}$. In the same way, the first vertex of $B_i$ is next to~$A_i$ and the last one is next to~$A_{i+1}$. Almost all wrong edges between neighbouring classes contain such a vertex:
@@ -870,7 +929,7 @@ If $a\le b\le Ka$, then the same is true with $a$ and $b$ and with the two parts
 \begin{proof}
 By symmetry we may assume $j=i$, so $x'$ is the last vertex of $A_i$. Let $x$ be another vertex of $A_i$. By Lemma~\ref{single} the numbers $\lambda_{x'}$ and $\lambda'_{x'}$ are $o(b)$, and all $\beta_l$ are $o(b)$, too. Because of $D_{xx'}\le T=o(b^2)$ the upper entries of the three binomial coefficients in~\eqref{word} are also $o(b)$. Hence $\rho_x=o(b)$ and $\rho'_x=o(b)$, which proves~(a).
 
-For~(b) we may leave out the vertices in inverted pairs, because $I=o(b)$ by~\eqref{bounds}. Let $N$ be the set of all other vertices of $B_i$ that have a wrong edge to a vertex of $A_i$ other than~$x'$. For every $y\in N$ we choose such a vertex $x(y)$ of~$A_i$. By~(a), for all but $|N|\cdot o(b)$ pairs of vertices $y,y'$ in $N$ the edges $x(y)y'$ and $x(y')y$ are not wrong. Then $x(y)\ne x(y')$, and $Q=\{x(y),x(y'),y,y'\}$ contains exactly two wrong edges, which have no common vertex. So either the outer edge of $Q$ is wrong and $z_1z_3$ and $z_2z_4$ are not, or it is the other way round. In both cases $\varphi(Q)\ge1$. So we have $\frac12|N|^2-|N|\cdot o(b)\le T=o(b^2)$, and therefore $|N|=o(b)$.
+For~(b) we may leave out the vertices in inverted pairs, because $I=o(b)$ by~\eqref{bounds}. Let $B'_i$ be the set of all other vertices of $B_i$ that have a wrong edge to a vertex of $A_i$ other than~$x'$. For every $y\in B'_i$ we choose such a vertex $x(y)$ of~$A_i$. By~(a), for all but $|B'_i|\cdot o(b)$ pairs of vertices $y,y'$ in $B'_i$ the edges $x(y)y'$ and $x(y')y$ are not wrong. Then $x(y)\ne x(y')$, and $Q=\{x(y),x(y'),y,y'\}$ contains exactly two wrong edges, which have no common vertex. So either the outer edge of $Q$ is wrong and $z_1z_3$ and $z_2z_4$ are not, or it is the other way round. In both cases $\varphi(Q)\ge1$. So we have $\frac12|B'_i|^2-|B'_i|\cdot o(b)\le T=o(b^2)$, and therefore $|B'_i|=o(b)$.
 
 If $a\le b\le Ka$, then $q$ is bounded, so \eqref{Tsmall} gives $T=O(a)$ and hence $T=o(a^2)$, and we can exchange the two parts.
 \end{proof}
@@ -893,7 +952,7 @@ Let $e$ be the vertex of $E$ next to $F$ and $f$ the vertex of $F$ next to~$E$. 
 In all other cases two vertices are missing in a class of one part, and if $d\le1$ or $b\le Ka$, then at most one vertex is missing in every class of the other part. If $d\le1$ or $b\le Ka$ and if some $\beta_j$ is $2$, we exchange the roles of $m$ and~$n$. So we may assume $\alpha_1=2$, hence $m\equiv1\pmod3$ and $\alpha_0=\alpha_2=0$, and one of the following two cases occurs:
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item[\textup{(I)}] The number $q$ is bounded by a constant that depends only on~$K$, and all $\beta_j$ are $0$ or~$1$. Here we do not assume $a\le b$.
-\item[\textup{(II)}] We have $d=2$ and $b>Ka$. In this case we first prove part~(c) of Theorem~\ref{values}, and then part~(b) for $n\le\frac78m^2$.
+\item[\textup{(II)}] We have $d=2$ and $b>Ka$. In this case we first prove part~(c) of Theorem~\ref{values}, and then part~(b) for $n\le(\omega_n-\varepsilon)\,m^2$.
 \end{enumerate}
 We define $g^{(0)}_{k,l}(m,n)$ by~\eqref{gkl} for all $m\equiv1\pmod3$, all $n$ and all $k,l\ge0$. In case~(I) we show
 \begin{equation}\label{gklbound}
@@ -960,30 +1019,30 @@ k\Lambda+l\Lambda'\ \le\ \tfrac12T'+\tfrac14ab\,I+O(b+aqY+q^2) .
 \]
 \end{lemma}
 \begin{proof}
-We show that the sum of $k\sum_{r\ge2}\lambda_r$ and its mirror image is at most the right-hand side. Let $\theta=\frac1{4C}$, where $C$ is the constant with $q=Cb/a$. Let $Z$ be the set of all $y\in B_2$ that are in no inverted pair, satisfy $\lambda_y=1$ and $\lambda'_y=0$ and are in a cell $x_ry$ with $r\le\theta a$. For $2\le r\le\theta a$ let $\zeta_r$ be the number of cells $x_ry$ with $y\in Z$, and for $r>\theta a$ let $\zeta_r=\lambda_r$. Put $\nu_r=\max(\zeta_r-\max(\beta_1,0),0)$. Since $\beta_1\le2+Y$ and $qa=Cb$, we have
+We show that the sum of $k\sum_{r\ge2}\lambda_r$ and its mirror image is at most the right-hand side. Let $\theta=\frac1{4C}$, where $C$ is the constant with $q=Cb/a$. Let $Z$ be the set of all $y\in B_2$ that are in no inverted pair, satisfy $\lambda_y=1$ and $\lambda'_y=0$ and are in a cell $x_ry$ with $r\le\theta a$. For $2\le r\le\theta a$ let $\zeta_r$ be the number of cells $x_ry$ with $y\in Z$, and for $r>\theta a$ let $\zeta_r=\lambda_r$. Put $\bar\zeta_r=\max(\zeta_r-\max(\beta_1,0),0)$. Since $\beta_1\le2+Y$ and $qa=Cb$, we have
 \[
-k\sum_r\zeta_r\ \le\ k\sum_r\nu_r+qa(2+Y)\ =\ k\sum_r\nu_r+O(b+aqY) .
+k\sum_r\zeta_r\ \le\ k\sum_r\bar\zeta_r+qa(2+Y)\ =\ k\sum_r\bar\zeta_r+O(b+aqY) .
 \]
 
-By~\eqref{word} we have $D_{x_sx_r}\ge\frac12\nu_r^2$ for all $s<r$, and therefore
+By~\eqref{word} we have $D_{x_sx_r}\ge\frac12\bar\zeta_r^2$ for all $s<r$, and therefore
 \begin{equation}\label{rowsum0}
-\sum_{r\ge2}(r-1)\,\nu_r^2\ \le\ 2D(A_0) .
+\sum_{r\ge2}(r-1)\,\bar\zeta_r^2\ \le\ 2D(A_0) .
 \end{equation}
-For $r>\theta a$ we use $k\nu_r\le\frac14(r-1)\nu_r^2+\frac{k^2}{r-1}$. The sum of the last terms over all these $r$ is $O(k^2/\theta)=O(q^2)$.
+For $r>\theta a$ we use $k\bar\zeta_r\le\frac14(r-1)\bar\zeta_r^2+\frac{k^2}{r-1}$. The sum of the last terms over all these $r$ is $O(k^2/\theta)=O(q^2)$.
 
 Now let $2\le s<r\le\theta a$. We claim that
 \begin{equation}\label{pairs0}
 \zeta_s\zeta_r\ \le\ \Phi_{sr}+E_{sr}+\zeta_r^2 .
 \end{equation}
-There are $\zeta_s\zeta_r$ pairs $(z,y)$ of vertices in $Z$ such that $x_sz$ and $x_ry$ are cells. For at most $\zeta_r^2$ of them $x_rz$ is a cell, too. We consider the other pairs. For these we have $z\ne y$. If $z$ is before $y$, then $x_rz$ is the outer edge of $Q=\{x_s,x_r,z,y\}$. It is not on page~$1$, but $x_sz$ and $x_ry$ are, so $\varphi(Q)=2$. If $z$ is after $y$, then $x_ry$ is the outer edge. If $x_sy$ is on page $1$, then $\eta_{sr}(y)=2$. Otherwise neither $x_sy$ nor $x_rz$ is on the page of the outer edge, and $\varphi(Q)\ge1$. So every pair $(z,y)$ gives at least $1$ for $\Phi_{sr}+E_{sr}$. Since $x_rz$ is not a cell, the pairs $(z,y)$ and $(y,z)$ do not both occur. This proves~\eqref{pairs0}. The inequality remains true if we replace $\zeta_s$ and $\zeta_r$ by $\nu_s$ and $\nu_r$, because $(\nu_s-\nu_r)\,\nu_r\le\max(\zeta_s-\zeta_r,0)\,\zeta_r$.
+There are $\zeta_s\zeta_r$ pairs $(z,y)$ of vertices in $Z$ such that $x_sz$ and $x_ry$ are cells. For at most $\zeta_r^2$ of them $x_rz$ is a cell, too. We consider the other pairs. For these we have $z\ne y$. If $z$ is before $y$, then $x_rz$ is the outer edge of $Q=\{x_s,x_r,z,y\}$. It is not on page~$1$, but $x_sz$ and $x_ry$ are, so $\varphi(Q)=2$. If $z$ is after $y$, then $x_ry$ is the outer edge. If $x_sy$ is on page $1$, then $\eta_{sr}(y)=2$. Otherwise neither $x_sy$ nor $x_rz$ is on the page of the outer edge, and $\varphi(Q)\ge1$. So every pair $(z,y)$ gives at least $1$ for $\Phi_{sr}+E_{sr}$. Since $x_rz$ is not a cell, the pairs $(z,y)$ and $(y,z)$ do not both occur. This proves~\eqref{pairs0}. The inequality remains true if we replace $\zeta_s$ and $\zeta_r$ by $\bar\zeta_s$ and $\bar\zeta_r$, because $(\bar\zeta_s-\bar\zeta_r)\,\bar\zeta_r\le\max(\zeta_s-\zeta_r,0)\,\zeta_r$.
 
-Let $N$ be the sum of all $\nu_r$ with $2\le r\le\theta a$. Then
+Let $N$ be the sum of all $\bar\zeta_r$ with $2\le r\le\theta a$. Then
 \[
-N^2\ =\ \sum_r\nu_r^2+2\sum_{s<r}\nu_s\nu_r\ \le\ 2\sum_{s<r}(\Phi_{sr}+E_{sr})+2\sum_r(r-1)\,\nu_r^2 ,
+N^2\ =\ \sum_r\bar\zeta_r^2+2\sum_{s<r}\bar\zeta_s\bar\zeta_r\ \le\ 2\sum_{s<r}(\Phi_{sr}+E_{sr})+2\sum_r(r-1)\,\bar\zeta_r^2 ,
 \]
 where all sums are over $s,r\in[2,\theta a]$, and $kN\le\frac18N^2+2k^2$. Together with~\eqref{rowsum0} and the estimate for $r>\theta a$ we get
 \[
-k\sum_r\nu_r\ \le\ \tfrac12D(A_0)+\tfrac14\sum_{s<r}(\Phi_{sr}+E_{sr})+O(q^2) .
+k\sum_r\bar\zeta_r\ \le\ \tfrac12D(A_0)+\tfrac14\sum_{s<r}(\Phi_{sr}+E_{sr})+O(q^2) .
 \]
 
 It remains to consider the cells $x_ry$ with $r\le\theta a$ and $y\notin Z$ and their mirror images. Let $Z'$ be the mirror image of~$Z$. If $y\in Z$, then $y$ is in no mirror image of a cell because of $\lambda'_y=0$. In the same way a vertex of $Z'$ is in no cell. So let $y\in B_2\setminus(Z\cup Z')$ be a vertex that is in a cell $x_ry$ with $r\le\theta a$ or in the mirror image of such a cell. At $y$ these cells and their mirror images save at most $(k+l)\,\theta a\le\frac14b$. If $y$ is in an inverted pair, this is at most $\frac14ab$, so all these vertices together save at most $\frac14ab\,I$. If $y$ is in no inverted pair, then Lemma~\ref{cells}(a) or its mirror image shows that every typical vertex $y^\circ$ gives at least $1$ for $D_{yy^\circ}$ or for $\varphi(Q)$ with $Q=\{x_1,x_r,y,y^\circ\}$ or for the mirror image. This is at least $\frac12b$ in total. We use one half of it. Typical vertices are in no cells and in no mirror images of cells. So the contributions are different for different~$y$, and none of them has been used in $\Phi_{sr}$ or $E_{sr}$ or in their mirror images. Altogether we have used at most one half of~$T'$.
@@ -1004,13 +1063,13 @@ U(m,n)-\nu_3(K_{m,n})\ \le\ \frac{n^2}{6m}+O\Bigl(n+\frac{n^2}{m^2}\Bigr)
 \end{equation}
 for all large $m\equiv1\pmod3$ and all $n$ with $b>Ka$ and $n\le m^4$.
 
-\emph{The size of $k$ and~$l$.} From now on we assume $n\le\frac78m^2$ in case~(II). In case~(I) the numbers $k$ and $l$ are bounded by a constant that depends only on~$K$, and so is $T/b$ by~\eqref{Tsmall}. In case~(II) let $\xi=b/a^2$. Because of $m=3a-2$ and $b\le\frac{n+2}3$ we have $\xi\le\frac{21}8$. Then the last term in~\eqref{roughc} is $O(b)$, and together with~\eqref{glow} we get
+\emph{The size of $k$ and~$l$.} From now on let $\varepsilon>0$, and in case~(II) let $n\le(\omega_n-\varepsilon)\,m^2$. The numbers $L$ and $K$ and the lower bound for $m$ may also depend on~$\varepsilon$. In case~(I) the numbers $k$ and $l$ are bounded by a constant that depends only on~$K$, and so is $T/b$ by~\eqref{Tsmall}. In case~(II) let $\xi=b/a^2$. Because of $m=3a-2$ and $b\le\frac{n+2}3$ we have $\xi\le3\omega_n-\varepsilon$ for large $m$, where $3\omega_n=\frac{26}9$, $\frac{17}6$ and $\frac{40}{11}$ for $n\equiv0$, $1$ and $2\pmod3$. Then the last term in~\eqref{roughc} is $O(b)$, and together with~\eqref{glow} we get
 \[
 a\bigl(k-\tfrac b{2a}\bigr)^2+a\bigl(l-\tfrac b{2a}\bigr)^2+\tfrac14T'+\tfrac14ab\,I\ =\ O(b) .
 \]
 So for large $m$ there are no inverted pairs in case~(II) either. We also get $k=\frac b{2a}+O(\sqrt{b/a})=\bigl(\frac12+o(1)\bigr)\frac ba$ and $k^2=\bigl(\frac14+o(1)\bigr)\xi b$, and the same holds for~$l$. So in both cases we have
 \begin{equation}\label{klsmall}
-k\min(k,a)\le\bigl(\tfrac12+o(1)\bigr)b,\qquad k^2\le\tfrac23b,\qquad(k+l+Y)(1+Y)=o(b),\qquad T'=o(ab) ,
+k\min(k,a)\le\bigl(\tfrac12+o(1)\bigr)b,\qquad k^2\le\tfrac{10}{11}b,\qquad(k+l+Y)(1+Y)=o(b),\qquad T'=o(ab) ,
 \end{equation}
 and the first two inequalities also hold for $l$ instead of~$k$.
 
@@ -1022,6 +1081,36 @@ and the first two inequalities also hold for $l$ instead of~$k$.
 0&\text{if }\beta_2<\beta_0,\beta_1.
 \end{cases}
 \]
+\begin{table}[!tbp]
+\centering\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.40\textwidth}p{0.55\textwidth}@{}}
+\toprule
+Notion&Meaning\\
+\midrule
+special edge&edge on page~$0$ between $x_1$ and $B_1$, or the mirror image of such an edge; there are $k$ of them at $x_1$ and $l$ at~$x'_1$\\
+regular vertex of $B_1$&$y_t$ with $t\notin S$ and without wrong edge to $A_1$ whose only wrong edge to $A_2$ is $x'_ay_t$, on page~$2$; for $B_0$ the mirror image. $D^*(B_1)$ is the sum of the numbers $D_{y_uy_w}$ with $u<w$ and regular $y_w$, and $D^*(B_0)$ is its mirror image\\
+cell&edge $x_ry$ on page~$1$ with $r\ge2$ and $y\in B_2$\\
+typical vertex&$y\in B_2$ in no inverted pair whose edges to $x_2,\dots,x_a$ and to $x'_2,\dots,x'_a$ are not wrong; it is in no cell and in no mirror image of a cell\\
+clean vertex&$x_r$ with $r=a$ or without wrong edge to~$B_0$\\
+late and early vertex&$x_r$ with $r\ge2$ is late if at least $k$ clean vertices come before it in $A_0$, and early otherwise; $\mathcal E$ is the set of the early clean vertices\\
+$Z$ and $Z'$&$Z$ is the set of all $y\in B_2$ with $\lambda_y=1$ and $\lambda'_y=0$ that are in a cell $x_ry$ with $x_r\in\mathcal E$, and $Z'$ its mirror image; $Z\cap Z'=\emptyset$\\
+\midrule
+Summands of $T'$&Used for\\
+\midrule
+$D_{x_sx_r}-\psi$ for clean $x_s$ and $s<r$&late $x_r$; for $x_r\in\mathcal E$ in~\eqref{rows} and, if $s=1$, in the bound for $D_{x_1x_r}$\\
+$D_{x_1x_r}$ for early $x_r$ that are not clean, and for $x_r\in\mathcal E$ if $x_1$ is not clean&the bounds from~\eqref{weak}\\
+the remaining $\psi$ in $D_{x_sx_r}$ for all pairs of clean vertices&the term with $\Psi$ in~(a) and~(b) (``what is left in $A_0$'')\\
+$\varphi(Q)$ for $Q\subset A_0\cup B_0$, and $D^*(B_0)$&at least $(1-o(1))\,b$ for every vertex of $A_0$ that is not clean: at most $(\frac5{11}+o(1))\,b$ of it in the paragraphs on early vertices that are not clean and on $x_1$ if $x_1$ is not clean, the rest for the pairs in $A_0$ in which less than $\psi$ is left\\
+$\Phi_{sr}$ for $x_s,x_r\in\mathcal E$ ($Q$ with two vertices of $Z$)&\eqref{pairs} and~\eqref{rows}\\
+$D_{yy'}$ for $y,y'\in Z$&the numbers $E_{sr}$, by~\eqref{late}\\
+$D_{yy^\circ}$, $\varphi(\{x_1,x_r,y,y^\circ\})$ and its mirror image, for typical $y^\circ$ and for $y\in B_2\setminus(Z\cup Z')$ in a cell $x_ry$ with $x_r\in\mathcal E$ or in its mirror image&the cells $x_ry$ with $x_r\in\mathcal E$ and their mirror images at~$y$\\
+the same for one vertex $y\in Z$ and one vertex $y\in Z'$, for typical $y^\circ$ with a wrong edge to $A_0$ or~$A_2$&the second one of the numbers $\kappa_{\tau_1}(k)$ and $\kappa_{\tau_0}(l)$\\
+$D(A_1)$&the term $\frac12\binom{\min(\beta_2,0)}2$ of $\Psi$ in~(a)\\
+$D(A_2)$, $D^*(B_1)$, the pairs in $Z'$, and the summands with $Q\subset A_2\cup B_1$, with $x'_1$ or with two vertices of~$Z'$&the mirror image\\
+\bottomrule
+\end{tabular}
+\caption{The notions in the proof of Lemma~\ref{corner} and the use of the summands of~$T'$. Summands in different lines are different: the quadruples $Q$ contain two vertices of $B_0$, of $B_1$, of $Z$ or of $Z'$, or $x_1$ or $x'_1$ together with a typical vertex, and the pairs in $B_2$ lie in $Z$ or in $Z'$ or contain a typical vertex, which is not in $Z\cup Z'$. Different vertices $y$ use different summands. We do not use $D(A_1)$ for $\beta_2\ge0$ and the numbers $\varphi(Q)$ for the sets $Q$ with two vertices of~$A_1$. They are needed in Lemma~\ref{third}.}\label{tab:book}
+\end{table}
 \begin{lemma}\label{corner}
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item[\textup{(a)}] We have
@@ -1035,7 +1124,7 @@ k\Lambda+l\Lambda'\ \le\ T'+\max\bigl(\kappa_{\tau_1}(k),\kappa_{\tau_0}(l)\bigr
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-We show that the sum of $k\sum_{r\ge2}\lambda_r$ and its mirror image is at most the right-hand side. For this we compare the number of cells at the vertices $x_r$ and $y\in B_2$ with different summands of~$T'$. No summand is used twice.
+We show that the sum of $k\sum_{r\ge2}\lambda_r$ and its mirror image is at most the right-hand side. For this we compare the number of cells at the vertices $x_r$ and $y\in B_2$ with different summands of~$T'$. No summand is used twice. Table~\ref{tab:book} lists the notions that we use and what every kind of summand is used for.
 
 \emph{Words.} We call $x_r$ \emph{clean} if $r=a$ or if $x_r$ has no wrong edge to~$B_0$. The edges between $x_a$ and $B_0$ do not occur in the words $W_{x_sx_a}$. If $x_s$ is clean and $s<r$, then \eqref{word} gives
 \[
@@ -1056,9 +1145,9 @@ For $r\ge2$ let $c_r$ be the number of clean vertices $x_s$ with $s<r$. We call 
 
 \emph{Late vertices.} If $x_r$ is late, then \eqref{free} gives $k(\lambda_r-\theta_1)\le\sum_s(D_{x_sx_r}-\psi)$, where the sum is over the $c_r$ clean vertices $x_s$ with $s<r$. For $\lambda_r\le\theta_1$ this follows from the first inequality, and for $\lambda_r>\theta_1$ from the second one, because $\lambda_r\ge1$ and $\lambda_r+\beta_2-\beta_1\ge\lambda_r-\theta_1$.
 
-\emph{Early vertices that are not clean.} Let $\beta^+=\max(\beta_1,0)$. If $x_r$ is early and not clean, then \eqref{weak} with $s=1$ gives $k\lambda_r\le k\beta^++k\max(\lambda_r-\beta^+,0)\le k\beta^++\frac12k^2+D_{x_1x_r}$. By~\eqref{klsmall} the first two terms together are at most $(\frac13+o(1))\,b$, and we use the contribution of $x_r$ for them.
+\emph{Early vertices that are not clean.} Let $\beta^+=\max(\beta_1,0)$. If $x_r$ is early and not clean, then \eqref{weak} with $s=1$ gives $k\lambda_r\le k\beta^++k\max(\lambda_r-\beta^+,0)\le k\beta^++\frac12k^2+D_{x_1x_r}$. By~\eqref{klsmall} the first two terms together are at most $(\frac5{11}+o(1))\,b$, and we use the contribution of $x_r$ for them.
 
-\emph{Early clean vertices.} Let $\mathcal E$ be the set of all early clean vertices $x_r$ with $r\ge2$. Their numbers $c_r$ are different and less than $k$, so $|\mathcal E|\le\min(k,a)$. Let $Z$ be the set of all $y\in B_2$ with $\lambda_y=1$ and $\lambda'_y=0$ for which there is a cell $x_ry$ with $x_r\in\mathcal E$. For $x_r\in\mathcal E$ let $\zeta_r$ be the number of cells $x_ry$ with $y\in Z$, let $\nu_r=\max(\zeta_r-\theta_1,0)$, and let $N$ be the sum of these numbers~$\nu_r$. In this paragraph we consider only the cells $x_ry$ with $x_r\in\mathcal E$ and $y\in Z$. We have $k\sum\zeta_r\le kN+k\theta_1|\mathcal E|$.
+\emph{Early clean vertices.} Let $\mathcal E$ be the set of all early clean vertices $x_r$ with $r\ge2$. Their numbers $c_r$ are different and less than $k$, so $|\mathcal E|\le\min(k,a)$. Let $Z$ be the set of all $y\in B_2$ with $\lambda_y=1$ and $\lambda'_y=0$ for which there is a cell $x_ry$ with $x_r\in\mathcal E$. For $x_r\in\mathcal E$ let $\zeta_r$ be the number of cells $x_ry$ with $y\in Z$, let $\bar\zeta_r=\max(\zeta_r-\theta_1,0)$, and let $N$ be the sum of these numbers~$\bar\zeta_r$. In this paragraph we consider only the cells $x_ry$ with $x_r\in\mathcal E$ and $y\in Z$. We have $k\sum\zeta_r\le kN+k\theta_1|\mathcal E|$.
 
 Let $x_s,x_r\in\mathcal E$ with $s<r$. We use the numbers $\Phi_{sr}$, $\eta_{sr}(y)$ and $E_{sr}$ from above for this set~$Z$. We claim that
 \begin{equation}\label{pairs}
@@ -1068,13 +1157,13 @@ There are $\zeta_s\zeta_r$ pairs $(z,y)$ of vertices in $Z$ such that $x_sz$ and
 
 We claim that
 \begin{equation}\label{rows}
-D_{x_sx_r}+\Phi_{sr}+E_{sr}\ \ge\ \begin{cases}\psi+\zeta_r(2\zeta_s+\tau_1-1)&\text{if }\tau_1\ge1,\\\psi+\nu_s\nu_r&\text{if }\tau_1=0.\end{cases}
+D_{x_sx_r}+\Phi_{sr}+E_{sr}\ \ge\ \begin{cases}\psi+\zeta_r(2\zeta_s+\tau_1-1)&\text{if }\tau_1\ge1,\\\psi+\bar\zeta_s\bar\zeta_r&\text{if }\tau_1=0.\end{cases}
 \end{equation}
-If $\nu_r=0$, or if $\nu_s=0$ and $\tau_1=0$, this follows from the first inequality in~\eqref{free}. Otherwise we have $\lambda_r\ge\zeta_r>\theta_1$. So we may replace $\lambda_r$ by $\zeta_r$ in the second inequality, and together with~\eqref{pairs} we see that the left-hand side is at least $\psi+\zeta_r(2\zeta_s-1+\beta_2-\beta_1)$. For $\tau_1\ge1$ we have $\beta_2-\beta_1=\tau_1$. For $\tau_1=0$ we have $\beta_2-\beta_1=-\theta_1$ and $2\zeta_s-1-\theta_1\ge\nu_s$. This proves~\eqref{rows}.
+If $\tau_1\ge1$, then $\theta_1=0$, and hence $\bar\zeta_r=\zeta_r$ and $\bar\zeta_s=\zeta_s$. So if $\bar\zeta_r=0$, or if $\bar\zeta_s=0$ and $\tau_1=0$, the claim follows from the first inequality in~\eqref{free}. Otherwise we have $\lambda_r\ge\zeta_r>\theta_1$. So we may replace $\lambda_r$ by $\zeta_r$ in the second inequality, and together with~\eqref{pairs} we see that the left-hand side is at least $\psi+\zeta_r(2\zeta_s-1+\beta_2-\beta_1)$. For $\tau_1\ge1$ we have $\beta_2-\beta_1=\tau_1$. For $\tau_1=0$ we have $\beta_2-\beta_1=-\theta_1$ and $2\zeta_s-1-\theta_1\ge\bar\zeta_s$. This proves~\eqref{rows}.
 
-If $x_1$ is clean, the second inequality in~\eqref{free} gives $D_{x_1x_r}\ge\psi+\zeta_r(\zeta_r+\tau_1)$ for $\tau_1\ge1$ and $D_{x_1x_r}\ge\psi+\nu_r^2\ge\psi+\binom{\nu_r+1}2$ for $\tau_1=0$. For $\tau_1\ge1$ we have $\theta_1=0$ and $\zeta_r=\nu_r$. So the numbers $D_{x_1x_r}-\psi$ for all $x_r\in\mathcal E$ and the numbers $D_{x_sx_r}-\psi$, $\Phi_{sr}$ and $E_{sr}$ for all $x_s,x_r\in\mathcal E$ with $s<r$ add up to at least $N^2+\tau_1N$ if $\tau_1\ge1$, and to at least $\binom{N+1}2$ if $\tau_1=0$. In both cases this is at least $kN-\kappa_{\tau_1}(k)$, because $N(k-\tau_1-N)\le\kappa_{\tau_1}(k)$ for $\tau_1\ge1$ and $kN-\binom{N+1}2\le\binom k2$ for all integers $N\ge0$. If $Z=\emptyset$, then $N=0$, and we do not need $\kappa_{\tau_1}(k)$.
+If $x_1$ is clean, the second inequality in~\eqref{free} gives $D_{x_1x_r}\ge\psi+\zeta_r(\zeta_r+\tau_1)$ for $\tau_1\ge1$ and $D_{x_1x_r}\ge\psi+\bar\zeta_r^2\ge\psi+\binom{\bar\zeta_r+1}2$ for $\tau_1=0$. For $\tau_1\ge1$ we have $\zeta_r=\bar\zeta_r$, as noted above. So the numbers $D_{x_1x_r}-\psi$ for all $x_r\in\mathcal E$ and the numbers $D_{x_sx_r}-\psi$, $\Phi_{sr}$ and $E_{sr}$ for all $x_s,x_r\in\mathcal E$ with $s<r$ add up to at least $N^2+\tau_1N$ if $\tau_1\ge1$, and to at least $\binom{N+1}2$ if $\tau_1=0$. In both cases this is at least $kN-\kappa_{\tau_1}(k)$, because $N(k-\tau_1-N)\le\kappa_{\tau_1}(k)$ for $\tau_1\ge1$ and $kN-\binom{N+1}2\le\binom k2$ for all integers $N\ge0$. If $Z=\emptyset$, then $N=0$, and we do not need $\kappa_{\tau_1}(k)$.
 
-If $x_1$ is not clean, then \eqref{weak} gives $D_{x_1x_r}\ge\frac12\nu_r^2-\beta^+\nu_r$. In this case the numbers $D_{x_1x_r}$ and the numbers in~\eqref{rows} minus $\psi$ add up to at least $\frac12N^2-\beta^+N\ge kN-\frac12(k+\beta^+)^2$. By~\eqref{klsmall} the last term is at most $(\frac13+o(1))\,b$, and we use the contribution of $x_1$ for it.
+If $x_1$ is not clean, then \eqref{weak} gives $D_{x_1x_r}\ge\frac12\bar\zeta_r^2-\beta^+\bar\zeta_r$. In this case the numbers $D_{x_1x_r}$ and the numbers in~\eqref{rows} minus $\psi$ add up to at least $\frac12N^2-\beta^+N\ge kN-\frac12(k+\beta^+)^2$. By~\eqref{klsmall} the last term is at most $(\frac5{11}+o(1))\,b$, and we use the contribution of $x_1$ for it.
 
 \emph{What is left in $A_0$.} So far we have considered all cells except those between $\mathcal E$ and $B_2\setminus Z$. If $x_s$ is clean and $s<r$, we have used only $D_{x_sx_r}-\psi$, with one exception: for $s=1$ and an early vertex $x_r$ that is not clean we have used $D_{x_1x_r}$. For each of the $p$ vertices that are not clean, there are at most $a$ pairs of vertices of $A_0$ for which less than $\psi$ is left, and at least $\frac12b$ of its contribution is left. So altogether at least $\psi\bigl(\binom a2-pa\bigr)+\frac12pb$ is left. In~(b) this is at least $\psi\binom a2$, because we have $\psi=0$ or $5a\le\frac12b$. In general it is at least $(1-o(1))\frac12\psi a^2$ because of $p=o(a)$. The same holds for the mirror image.
 
@@ -1085,7 +1174,7 @@ If one of the sets $Z$ and $Z'$ is empty, then we need only one of the numbers $
 \emph{The class $A_1$.} For $\beta_2<0$ \eqref{word} gives $D_{zz'}\ge\binom{\beta_2}2$ for all $z$ before $z'$ in~$A_1$, so $D(A_1)\ge\binom{\beta_2}2\binom{a-2}2$. We have not used $D(A_1)$ so far. Together with what is left in $A_0$ and in $A_2$ this proves~(a).
 \end{proof}
 
-\emph{The sizes in Table~\ref{tab:sizes}.} The numbers $|B_2|=b-\beta_2$, $|B_0|=b-\beta_0$ and $|B_1|=b-\beta_1$ add up to $n$. We say that the classes have the sizes in row~$i$ of Table~\ref{tab:sizes} if $|B_2|=n_0$ and $\{|B_0|,|B_1|\}=\{n_1,n_2\}$. Then we have $\beta_0,\beta_1\le\beta_2$, the differences $\tau_1$ and $\tau_0$ are the numbers $j$ and $j'$ up to the order, and $\psi=\sum_j\binom{\beta_j}2=\sum_j\binom{|B_j|}2-\lfloor\frac{(n-1)(n-2)}6\rfloor=t\le5$. The last term in~\eqref{corners} is~$-\psi$. So if $i=0$, or if we are in case~(II), then \eqref{corners} and Lemma~\ref{corner}(b) give
+\emph{The sizes in Table~\ref{tab:sizes}.} The numbers $|B_2|=b-\beta_2$, $|B_0|=b-\beta_0$ and $|B_1|=b-\beta_1$ add up to $n$. We say that the classes have the sizes in row~$i$ of Table~\ref{tab:sizes} if $|B_2|=n_0$ and $\{|B_0|,|B_1|\}=\{n_1,n_2\}$. (Recall that $b$ stands for $\lfloor\frac n3\rfloor$ in the table and for $\lceil\frac n3\rceil$ in this section.) Then we have $\beta_0,\beta_1\le\beta_2$, the differences $\tau_1$ and $\tau_0$ are the numbers $j$ and $j'$ up to the order, and $\psi=\sum_j\binom{\beta_j}2=\sum_j\binom{|B_j|}2-\lfloor\frac{(n-1)(n-2)}6\rfloor=t$. For $i\le2$ this is at most~$5$. The last term in~\eqref{corners} is~$-\psi$. So if $i=0$, or if $i\in\{1,2\}$ and we are in case~(II), then \eqref{corners} and Lemma~\ref{corner}(b) give
 \[
 U(m,n)-c\ \le\ (k+l)\,|B_2|-(a-1)\bigl(k(k-\tau_1)+l(l-\tau_0)\bigr)-kl+\max\bigl(\kappa_{\tau_1}(k),\kappa_{\tau_0}(l)\bigr)-(a^2-a-1)\,t .
 \]
@@ -1095,11 +1184,51 @@ This proves~\eqref{gklbound} in case~(I) if $0\le\beta_0,\beta_1\le\beta_2\le1$,
 
 In case~(II) we have proved $c\ge U(m,n)-g(m,n)$ if the classes have the sizes in row $1$ or $2$ of Table~\ref{tab:sizes}. For row $0$ and $\xi\le\frac32$ this is also true, because then $k$ and $l$ are at most $(\frac34+o(1))\,a$ and hence at most $\lfloor\frac m3\rfloor$.
 
+\emph{The sizes for $i=3$.} For these sizes Lemma~\ref{corner}(a) is not sufficient if $\xi$ is close to~$3\omega_n$. In its proof we have not used $D(A_1)$, because $\beta_2$ is positive, and we have not used the numbers $\varphi(Q)$ for any $Q$ that contains two vertices of~$A_1$.
+\begin{lemma}\label{third}
+Suppose that in case~\textup{(II)} the classes have the sizes in row~$3$ of Table~\ref{tab:sizes} and that $\xi\ge1$. Then the inequality in Lemma~\ref{corner}\textup{(a)} remains true if we replace $\Psi$ by the number $t^*$ from~\eqref{tstar}.
+\end{lemma}
+\begin{proof}
+By symmetry we may assume that $(\beta_0,\beta_1,\beta_2)$ is $(-1,-2,3)$, $(-1,-1,4)$ and $(-1,-2,4)$ for $n\equiv0$, $1$ and $2\pmod3$. Then $\Psi=\psi$ is $7$, $8$ and $10$, so $t^*-\Psi$ is $\frac13$, $\frac14$ and $\frac5{11}$. We have to find summands that add up to at least $(t^*-\Psi-o(1))\,a^2$ and that have not been used so far.
+
+\emph{The first vertex of $B_1$.} If a vertex of $A_0$ is not clean, then by the proof of Lemma~\ref{corner} at least $(\frac12-o(1))\,b$ is left in addition to $(1-o(1))\frac12\psi a^2$. This is sufficient because of $b\ge a^2$. The same holds for~$A_2$. So we may assume that all these vertices are clean. Then $x'_ay_1$ is the only edge between $y_1$ and $A_2$ that can be wrong. If it is not on page~$2$, then $\rho'_{y_1}=0$, and \eqref{wordBone} gives $D_{y_1y}\ge\binom22$ for all regular vertices $y\ne y_1$ of~$B_1$. These numbers are summands of $D^*(B_1)$, which has only been used for vertices that are not clean. So $(1-o(1))\,b$ is left, and this is sufficient again. Hence we may assume $\rho_{y_1}=0$ and $\rho'_{y_1}=1$. For $s\ge2$ we write $\lambda$ and $\lambda'$ for $\lambda_{y_s}$ and~$\lambda'_{y_s}$. Then \eqref{wordBone} gives
+\[
+D_{y_1y_s}=\lambda^2+\lambda\lambda'+\lambda'^2+\lambda ,
+\]
+and in the proof of~\eqref{corners} we have used at most $\lambda$ of it. So we may add $\lambda^2+\lambda\lambda'+\lambda'^2$ for every $s\ge2$ to the right-hand side of~\eqref{corners}, and the mirror images of these numbers as well.
+
+\emph{Pairs of vertices of $A_1$.} For $z\in A_1$ the numbers $\rho_z$ and $\rho'_z$ count the edges from $z$ to $B_1$ on the pages $0$ and $1$, and $\lambda_z$ and $\lambda'_z$ the edges from $z$ to $B_0$ on the pages $0$ and~$2$. Let $z$ be before $z'$ in~$A_1$. Let $\pi(z,z')$ be the sum of $\varphi(Q)$ over all $Q=\{z,z',y_s,y_t\}$ with $2\le s<t$ plus the number of all $s\ge2$ for which $zy_s$ and $z'y_s$ are both wrong, where $s$ is counted twice if these two edges are on the same page. With $\lambda$ and $\lambda'$ as above, $y_s$ is counted $2\binom\lambda2+2\binom{\lambda'}2+\lambda\lambda'$ times for all pairs together, which is at most $\lambda^2+\lambda\lambda'+\lambda'^2$. So all numbers $\pi(z,z')$ together are at most the sum of numbers $\varphi(Q)$ and $\lambda^2+\lambda\lambda'+\lambda'^2$ that have not been used. We claim that
+\begin{equation}\label{pairsA}
+\pi(z,z')\ge1\quad\text{if }\rho_z+\rho'_z\ge2\text{ and }\rho_{z'}+\rho'_{z'}\ge2,\qquad\pi(z,z')\ge2\quad\text{if }\rho_z\ge2\text{ and }\rho_{z'}\ge2 .
+\end{equation}
+In the first case there are $s,t\ge2$ such that $zy_s$ and $z'y_t$ are wrong. If $zy_t$ or $z'y_s$ is wrong as well, for example for $s=t$, we are done. Otherwise these two edges are on page~$2$. Let $Q=\{z,z',y_s,y_t\}$. For $s<t$ the outer edge is $zy_t$, and $zy_s$ and $z'y_t$ are not on its page. For $t<s$ the outer edge is $zy_s$, and $zy_t$ and $z'y_s$ are not on its page. So $\varphi(Q)\ge1$ in both cases. In the second case of~\eqref{pairsA} we choose $s,t\ge2$ such that $zy_s$ and $z'y_t$ are on page~$0$. If $zy_t$ or $z'y_s$ is on page $0$, too, we are done. Otherwise we have $\varphi(Q)=2$ for $s<t$. For $t<s$ we have $\varphi(Q)=2$ if $zy_t$ and $z'y_s$ are on the same page. If not, then $\varphi(Q)=1$, and one of these two edges is on page~$1$, which gives another~$1$. This proves~\eqref{pairsA}. The mirror image gives the same for $B_0$ with $\lambda$ and $\lambda'$ instead of $\rho$ and~$\rho'$.
+
+\emph{The sum over all pairs.} Let $R$ and $R'$ be the sets of all $z\in A_1$ with $\rho_z\ge2$ and with $\lambda_z\ge2$, respectively, and let $\mathcal M$ be the set of all $z\in A_1\setminus R$ with $\rho_z+\rho'_z\ge2$. Let $u$, $v$ and $w$ be the numbers of elements of $R$, $R'$ and $\mathcal M$, let $N=a-2$ be the number of vertices of $A_1$, and let $N'\ge N-u-v$ be the number of vertices that are neither in $R$ nor in~$R'$. By~\eqref{pairsA} and its mirror image the numbers $\pi(z,z')$ and their mirror images add up to at least $u^2+uw+\frac12w^2+v^2-O(a)$. For $z$ before $z'$ in $A_1$ \eqref{word} gives
+\[
+D_{zz'}=\tbinom{\beta_2-\rho_z-\lambda_{z'}}2+\tbinom{\beta_1+\rho_z+\rho'_z-\lambda'_{z'}}2+\tbinom{\beta_0+\lambda_{z'}+\lambda'_{z'}-\rho'_z}2 .
+\]
+The upper entries of the three binomial coefficients add up to $d'$, that is, to $0$, $2$ and $1$ for $n\equiv0$, $1$ and $2\pmod3$.
+
+First let $n\equiv0$. If $D_{zz'}=0$, then the three entries are $0$, because they are $0$ or~$1$. So $\rho_z+\lambda_{z'}=3$ and $\rho_z+\rho'_z\ge2$, and hence $z\in R$, or $z\in \mathcal M$ and $z'\in R'$. It follows that $D(A_1)\ge\binom{N-u}2-vw$. Since $\frac12w^2-vw+v^2\ge0$, the sum is at least
+\[
+\tfrac12(N-u)^2+u^2-O(a)\ \ge\ \tfrac13N^2-O(a) .
+\]
+Here and in the next two cases we use the Cauchy--Schwarz inequality, now in the form $((N-u)+u)^2\le(2+1)\bigl(\frac12(N-u)^2+u^2\bigr)$.
+
+Now let $n\equiv1$. If $D_{zz'}=0$, then the first entry is at most~$1$, so $\rho_z+\lambda_{z'}\ge3$, and $z\in R$ or $z'\in R'$. Hence $D(A_1)\ge\binom{N'}2$, and the sum is at least $\frac12N'^2+u^2+v^2-O(a)\ge\frac14(N'+u+v)^2-O(a)\ge\frac14N^2-O(a)$.
+
+Finally let $n\equiv2$. If $z\notin R$ and $z'\notin R'$, then the first entry is at least $2$ and one of the others is negative, so $D_{zz'}\ge2$. If $z\notin R\cup \mathcal M$ and $z'\in R'$, then the second entry is negative, and $D_{zz'}\ge1$. So $D(A_1)\ge\binom{N-u}2+\binom{N'}2-vw$, and the sum is at least
+\[
+\tfrac12(N-u)^2+\tfrac12N'^2+u^2+v^2+(u-v)\,w+\tfrac12w^2-O(a) .
+\]
+If $v\le u$, we may leave out the terms with~$w$. Since $3(N-u)+2N'+5u+2v\ge5N$ and $\frac{3^2}{1/2}+\frac{2^2}{1/2}+5^2+2^2=55$, the rest is at least $\frac{25}{55}N^2=\frac5{11}N^2$. If $v>u$, then the terms with $w$ are at least $-\frac12(v-u)^2$, and with $\sigma=u+v$ the sum is at least $\frac12\bigl((N-u)^2+N'^2+\sigma^2\bigr)-O(a)$. Because of $2(N-u)+N'+2\sigma\ge3N$ and $2^2+1^2+2^2=9$ this is at least $\frac12N^2-O(a)$.
+\end{proof}
+
 \emph{The other sizes.} From now on we are in case~(II). Let $s=\tau_0+\tau_1$, let $\mu=\frac18$ if $\tau_0=0$ or $\tau_1=0$, and $\mu=\frac1{16}$ otherwise. Put
 \[
-F=\tfrac12\xi s+\mu\,\xi^2-\Psi .
+F=\tfrac12\xi s+\mu\,\xi^2-\Psi ,
 \]
-We insert Lemma~\ref{corner}(a) in~\eqref{corners}. Since $\beta_j-\beta_2-\theta_j=-\tau_j$, we get
+but for the sizes in row~$3$ of Table~\ref{tab:sizes} and $\xi\ge1$ we take $t^*$ instead of~$\Psi$, here and in the next formula. We insert Lemma~\ref{corner}(a), or Lemma~\ref{third} for these sizes, in~\eqref{corners}. Since $\beta_j-\beta_2-\theta_j=-\tau_j$, we get
 \begin{multline*}
 U(m,n)-c\ \le\ (k+l)(b-\beta_2)-(a-1)(k^2-\tau_1k+l^2-\tau_0l)-kl\\+\max\bigl(\kappa_{\tau_1}(k),\kappa_{\tau_0}(l)\bigr)-(1-o(1))\,\Psi a^2+\tfrac12\sum_j\beta_j(\beta_j-1) .
 \end{multline*}
@@ -1111,7 +1240,7 @@ Let $F_i$ be the number $F$ for the sizes in row~$i$ of Table~\ref{tab:sizes}. I
 \begin{equation}\label{rowi}
 U(m,n)-c\ \ge\ g(m,n)\ \ge\ \tfrac{b^2}{2a}+\tfrac14\xi b+F_ia^2-o(\xi a^2)
 \end{equation}
-for $i=1$ and $i=2$, and also for $i=0$ if $\xi\le\frac32$. For $n\equiv0,1,2\pmod3$ we have $d'=0,2,1$ and
+for $i=1$ and $i=2$, and also for $i=0$ if $\xi\le\frac32$. For $i=0$ the definition of $g(m,n)$ requires $k,l\le\lfloor\frac m3\rfloor$, and this holds because of $\lfloor\frac b{2a}\rfloor\le\frac12\xi a\le\frac34a\le a-1=\lfloor\frac m3\rfloor$. For $n\equiv0,1,2\pmod3$ we have $d'=0,2,1$ and
 \[
 \begin{array}{l@{\qquad}l@{\qquad}l}
 F_0=\frac18\xi^2,&F_1=\frac32\xi+\frac1{16}\xi^2-1,&F_2=3\xi+\frac1{16}\xi^2-3,\\[2pt]
@@ -1121,36 +1250,40 @@ F_0=\xi+\frac1{16}\xi^2,&F_1=\frac52\xi+\frac1{16}\xi^2-2,&F_2=4\xi+\frac1{16}\x
 \]
 For $\xi>\frac32$ we have $F_0<F_1-\frac15$. So the following lemma completes the proof of Theorem~\ref{values}(b): if the classes have other sizes, or the sizes in row~$0$ with $\xi>\frac32$, then \eqref{sizes} and~\eqref{rowi} contradict each other.
 \begin{lemma}\label{classes}
-There is an absolute constant $\eta>0$ with the following property. If $0<\xi\le\frac{21}8$ and the classes $B_0$, $B_1$, $B_2$ do not have the sizes in one of the three rows of Table~\ref{tab:sizes}, then $F\le\max(F_0,F_1,F_2)-\eta\,(\xi+\xi s+\Psi)$.
+There is a number $\eta>0$ that depends only on $\varepsilon$ and has the following property. If $0<\xi\le3\omega_n-\varepsilon$ and the classes $B_0$, $B_1$, $B_2$ do not have the sizes in row $0$, $1$ or $2$ of Table~\ref{tab:sizes}, then $F\le\max(F_0,F_1,F_2)-\eta\,(\xi+\xi s+\Psi)$.
 \end{lemma}
 \begin{proof}
-It suffices to show that $F$ is smaller than $\max(F_0,F_1,F_2)$ by at least a positive constant or by at least $\frac12\xi+\Psi$. Then the lemma holds if $\Psi$ is bounded, because there are only finitely many such sizes. For large $\Psi$ it follows from $s=O(1+\sqrt\Psi)$, which is true in all cases below, so $F\le-\frac12\Psi$, whereas $F_0\ge0$.
+It suffices to show that $F$ is smaller than $\max(F_0,F_1,F_2)$ by at least a positive number that depends only on $\varepsilon$ or by at least $\frac12\xi+\Psi$. Then the lemma holds if $\Psi$ is bounded, because there are only finitely many such sizes. For large $\Psi$ it follows from $s=O(1+\sqrt\Psi)$, which is true in all cases below, so $F\le-\frac12\Psi$, whereas $F_0\ge0$.
 
 First let $\beta_0,\beta_1\le\beta_2$, and put $\gamma=(\beta_0-\beta_1)^2$. Because of $\beta_0+\beta_1=d'-\beta_2$ we have $s=3\beta_2-d'\ge0$ and
 \[
 \Psi=\psi=\tfrac1{12}s^2+\tfrac14\gamma-\epsilon\qquad\text{with }\epsilon=0\text{ for }d'=0\text{ and }\epsilon=\tfrac13\text{ for }d'\ne0 ,
 \]
-and $\gamma$ has the parity of $d'-\beta_2$. In row $i$ of Table~\ref{tab:sizes} we have $s=s_0+3i$ with $s_0=0,1,2$ for $n\equiv0,1,2\pmod3$, and $\gamma\le1$. If $s$ is one of these three numbers, but the sizes are different from those in the table, then $\gamma$ is larger than in the table by at least~$4$. So $F\le F_i-1+\frac1{16}\xi^2<F_i-\frac12$. Now let $s=s_0+3h$ with $h\ge3$. If $\mu=\frac18$, then one of the numbers $\tau_0$, $\tau_1$ is $0$, so $\gamma=s^2$ and $F\le\frac12\xi s+\frac18\xi^2+\frac13-\frac13s^2<0\le F_0$, and the difference is at least~$1$. If $\mu=\frac1{16}$, let $G_h$ be the largest value of $F$ for this~$h$, that is, for $\gamma\le1$. Then $G_2=F_2$ and
+and $\gamma$ has the parity of $d'-\beta_2$. In row $i$ of Table~\ref{tab:sizes} we have $s=s_0+3i$ with $s_0=0,1,2$ for $n\equiv0,1,2\pmod3$, and $\gamma\le1$. If $s=s_0+3i$ with $i\le2$, but the sizes are different from those in row~$i$, then $\gamma$ is larger than in the table by at least~$4$. So $F\le F_i-1+\frac1{16}\xi^2<F_i-\frac16$, because $\xi<\frac{40}{11}$. Now let $s=s_0+3h$ with $h\ge3$. If $\mu=\frac18$, then one of the numbers $\tau_0$, $\tau_1$ is $0$, so $\gamma=s^2$ and $F\le\frac12\xi s+\frac18\xi^2+\frac13-\frac13s^2<0\le F_0$, and the difference is at least~$1$. If $\mu=\frac1{16}$, let $G_h$ be the largest value of $\frac12\xi s+\frac1{16}\xi^2-\Psi$ for this~$h$, that is, for $\gamma\le1$. Then $G_2=F_2$ and
 \[
 G_{h+1}-G_h=\tfrac32\xi-\tfrac12s-\tfrac34\pm\tfrac14\qquad\text{for }s=s_0+3h .
 \]
-For $h=2$ this is $\frac32\xi-4$, $\frac32\xi-4$ and $\frac32\xi-5$ for $n\equiv0,1,2\pmod3$, and for $h\ge3$ it is at most $\frac32\xi-5$. Because of $\frac32\xi\le\frac{63}{16}$ it follows that $F\le G_h\le F_2-\frac1{16}$.
+For $n\equiv0$, $1$ and $2\pmod3$ this is $\frac32\xi-4$, $\frac32\xi-4$ and $\frac32\xi-5$ for $h=2$ and $\frac32\xi-5$, $\frac32\xi-6$ and $\frac32\xi-6$ for $h=3$, and for $h\ge4$ it is negative because of $\frac32\xi<\frac{60}{11}$. For the sizes in row~$3$ and $\xi\ge1$ we have
+\[
+F=G_3+\Psi-t^*=F_2+\tfrac32(\xi-3\omega_n)\le F_2-\tfrac32\varepsilon ,
+\]
+and for $\xi<1$ we have $F=G_3<F_2-2$. For the other sizes with $h=3$ the number $\gamma$ is larger by at least $4$, so $F\le G_3-1<F_2-\frac12$. For $h\ge4$ we have $F\le G_4$, and $G_4-F_2$ is $3\xi-9$, $3\xi-10$ and $3\xi-11$ for $n\equiv0$, $1$ and $2\pmod3$. This is less than~$-\frac1{11}$ for $\xi<3\omega_n$.
 
 Now let $\beta_1\le\beta_2<\beta_0$. The case $\beta_0\le\beta_2<\beta_1$ is the same. Then $s=\beta_2-\beta_1$, $\mu=\frac18$ and $\Psi\ge\binom{\beta_1}2$. If $\beta_1\ge0$, then $d'\ge\beta_1+2\beta_2+1$, so $\beta_1=\beta_2=0$, $d'\ge1$ and $F=\frac18\xi^2\le F_0-\frac12\xi$, and $\Psi=0$. If $p=-\beta_1$ is positive, then $2\beta_2\le d'-1+p$ gives $s\le\frac12(d'-1+3p)$ and
 \[
 F\ \le\ \tfrac14\xi\,(d'-1+3p)+\tfrac18\xi^2-\tfrac12p(p+1) .
 \]
-Because of $\frac34\xi<2$ the right-hand side is largest for $p=1$. Then it is $\frac14\xi(d'+2)+\frac18\xi^2-1$. For $d'=1$ this is at most $F_0-1$. For $d'=0$ and $d'=2$ it is $F_0-1+\frac12\xi$ and also $F_1-\xi+\frac1{16}\xi^2$, so it is at most $\max(F_0,F_1)-\frac12$.
+Because of $\frac34\xi<3$ the right-hand side is largest for $p=1$ or $p=2$. For $p=1$ it is $\frac14\xi(d'+2)+\frac18\xi^2-1$. For $d'=1$ this is at most $F_0-1$. For $d'=0$ and $d'=2$ it is $F_0-1+\frac12\xi$ and also $F_1-\xi+\frac1{16}\xi^2$, so it is at most $\max(F_0,F_1)-\frac12$. For $p=2$ it is $F_1-\frac14\xi+\frac1{16}\xi^2-2$ for $d'=0$ and $d'=2$ and $F_1-\xi+\frac1{16}\xi^2-1$ for $d'=1$, so it is at most $F_1-1$ because of $\xi<4$.
 
 Finally let $\beta_2<\beta_0,\beta_1$. Then $s=0$, $\mu=\frac18$ and $F=\frac18\xi^2-\Psi$. For $d'\ne0$ this is at most $F_0-\frac12\xi-\Psi$. For $d'=0$ we have $\beta_2\le-1$ and therefore $\Psi\ge\frac12$, so $F\le F_0-\frac12$.
 \end{proof}
 
-The proof also works for $n\le(\frac89-\varepsilon)\,m^2$ with any $\varepsilon>0$, that is, for $\xi<\frac83$. For larger $n$ the difference $G_3-G_2$ in the last proof can be positive.
+For $\xi>3\omega_n$ the last proof fails, because then $F$ is larger than $F_2$ for the sizes in row~$3$. The drawings for the last statement in Theorem~\ref{values}(b) have these sizes.
 
 \begin{proof}[Proof of Theorem~\ref{values}\textup{(c)}]
-In Section~\ref{sec:upper} we have proved that $U(m,n)-\nu_3(K_{m,n})$ is at least $\frac{n^2}{6m}-2n-\frac{n^2}{m^2}$. So it remains to show~\eqref{upperc} for all $m\le n$ with $m\equiv1\pmod3$. By the first part of this section there are numbers $N$ and $K'$ such that this holds if $m\ge N$ and $K'm\le n\le m^4$. For $m<N$ it is clear, because then $U(m,n)\le\frac1{36}m^2n^2\le\frac{N^4}{36}\cdot\frac{n^2}{m^2}$. For $m\ge N$ and $n<K'm$ we may assume $K'm\le\frac78m^2$. Then we have $U(m,n)-\nu_3(K_{m,n})=g(m,n)$, and \eqref{gkl} shows that this is $O(n)$: with $a=\lfloor\frac m3\rfloor$ and $b=\lfloor\frac n3\rfloor$ we have $j,j'\le4$ and $\kappa_j(k)\le\frac12k^2$, so
+In Section~\ref{sec:upper} we have proved that $U(m,n)-\nu_3(K_{m,n})$ is at least $\frac{n^2}{6m}-2n-\frac{n^2}{m^2}$. So it remains to show~\eqref{upperc} for all $m\le n$ with $m\equiv1\pmod3$. By the first part of this section there are numbers $N$ and $K'$ such that this holds if $m\ge N$ and $K'm\le n\le m^4$. For $m<N$ it is clear, because then $U(m,n)\le\frac1{36}m^2n^2\le\frac{N^4}{36}\cdot\frac{n^2}{m^2}$. For $m\ge N$ and $n<K'm$ we may assume $K'm\le\frac12m^2$. Then we have $U(m,n)-\nu_3(K_{m,n})=g(m,n)$, and \eqref{gkl} shows that this is $O(n)$: with $\bar a=\lfloor\frac m3\rfloor$ and $\bar b=\lfloor\frac n3\rfloor$ we have $j,j'\le4$ and $\kappa_j(k)\le\frac12k^2$, so
 \[
-g^{(i)}_{k,l}(m,n)\ \le\ (k+l)(b+4a)-\tfrac12a(k^2+l^2)\ \le\ \tfrac1a(b+4a)^2\ =\ O(n) .
+g^{(i)}_{k,l}(m,n)\ \le\ (k+l)(\bar b+4\bar a)-\tfrac12\bar a(k^2+l^2)\ \le\ \tfrac1{\bar a}(\bar b+4\bar a)^2\ =\ O(n) .
 \]
 
 Finally let $m\ge N$ and $n>n_0=m^4$. By averaging over the subgraphs $K_{m,n_0}$ of $K_{m,n}$ we get
@@ -1427,7 +1560,7 @@ X&=\bigl\{0\,|\,f_0\,001112\,f_7\ :\ f_0,f_7\in\{0,2\},\ (f_0,f_7)\ne(0,0)\bigr\
 Y&=\bigl\{3\,|\,11\,f_2f_3\,2200\ :\ f_2,f_3\in\{0,1,2\},\ f_2\ne f_3\bigr\},\\
 Z&=\bigl\{6\,|\,22200\,f_5f_6\,1\ :\ f_5,f_6\in\{0,1\},\ (f_5,f_6)\ne(0,0)\bigr\}.
 \end{align*}
-These sets have $3$, $6$ and $3$ elements. We have $C_{ss}=7$ for all $s\in X\cup Y\cup Z$, and $C_{st}=0$ if $s$ and $t$ belong to different sets. The rotations of $a_0,\dots,a_7$ and the permutations of the pages map $X\cup Y\cup Z$ to $48$ pairwise disjoint sets. As in Section~\ref{sec:exact} we call these sets clusters, the images of $X$, $Y$ and $Z$ their parts, and three types from the three parts of a cluster a good triple. There are $48\cdot54=2592$ good triples, and equal weights on each of them give $x^{\mathsf T}Cx=\frac73$.
+These sets have $3$, $6$ and $3$ elements. We have $C_{ss}=7$ for all $s\in X\cup Y\cup Z$, and $C_{st}=0$ if $s$ and $t$ belong to different sets. The rotations of $a_0,\dots,a_7$ and the permutations of the pages map $X\cup Y\cup Z$ to $48$ pairwise disjoint sets. As in Section~\ref{sec:exact} we call these sets clusters, the images of $X$, $Y$ and $Z$ their parts, and three types from the three parts of a cluster a good triple. There are $48\cdot54=2592$ good triples, and for each of them the weights $\frac13$ on its three types give $x^{\mathsf T}Cx=\frac73$.
 
 The proof is similar to the one for $m=9$. We remove all good triples from a multiset. For the remaining multiset we use quadratic inequalities, and we treat the case separately in which some good triple has very few crossings with it. Let $\Omega(s,t)$ be defined for $s,t\in\T_8$ as in Section~\ref{sec:exact}.
 
@@ -1563,7 +1696,7 @@ Let $x$ be a minimizer. If its support avoids $O$, Proposition~\ref{c1} contradi
 In~\eqref{loc}, equality holds for $371$ ordered pairs if $m=5$ and for $524$ ordered pairs if $m=7$, because $P$ annihilates the images of the solution in Section~\ref{sec:upper} that contain $t$. There are three of them for $m=5$ and four for $m=7$. The entries of $P$ at these pairs were fixed exactly, and only the remaining part of $P$ was rounded. For $m=7$, \eqref{loc} consists of about $72$ million inequalities. We solved this semidefinite program with a splitting method and then with a Newton method for matrices $P$ of low rank.
 
 \begin{remark}
-Case~1 shows that every asymptotically optimal drawing of $K_{5,n}$ uses the pattern $O$: two consecutive edges of a vertex on one page, the next two on a second page, the last one on the third page. The numerical optimum without this pattern is $\frac23$, which is twice the constant $\frac13$ of the construction in~\cite{KPS}. A second certificate (file \file{beweis\_fall1.npz}) proves $x^{\mathsf T}Cx>0.6664$ in Case~1. In the same way, every asymptotically optimal drawing of $K_{7,n}$ contains vertices with a type in the orbit of $2\,|\,2001112$.
+Case~1 shows that every asymptotically optimal drawing of $K_{5,n}$ uses the pattern $O$: two consecutive edges of a vertex on one page, the next two on a second page, the last one on the third page. Without this pattern the numerical optimum of $x^{\mathsf T}Cx$ is $\frac23$. This corresponds to the constant $\frac13$ for $\nu_3(K_{5,n})/n^2$, which is the constant of the construction in~\cite{KPS}. A second certificate (file \file{beweis\_fall1.npz}) proves $x^{\mathsf T}Cx>0.6664$ in Case~1. In the same way, every asymptotically optimal drawing of $K_{7,n}$ contains vertices with a type in the orbit of $2\,|\,2001112$.
 \end{remark}
 
 It remains to prove that the upper bounds in Theorem~\ref{main} are attained for large $n$. As in Sections~\ref{sec:six} and~\ref{sec:exact} we consider multisets of types, now in $\T_5$ or $\T_7$, and the cost $c(T)$ of a multiset $T$ is the sum of $C_{ss'}$ over all pairs of its elements. Let $S$ be the set of the six types listed in Section~\ref{sec:upper}.
@@ -1614,53 +1747,294 @@ T(x_0,x_1,y_0,y_1;x',y',x'',y'')\ =\ \sum_iu_i(\varphi(x',y'))\,u_i(\varphi(x'',
 \]
 and $T=0$ if the roots do not lie on the circle in one of the two orders. If the roots are fixed, the sum of $T$ over all further vertices is a sum of squares and therefore nonnegative. As in Section~\ref{sec:flag}, a vertex may occur several times here, and in this case the flags are defined arbitrarily.
 
-For two edges $e$ and $f$ let $\chi_G(e,f)$ be $1$ if $e$ and $f$ belong to $G$ and their endpoints are distinct and alternate on the circle, and $0$ otherwise. Four a-vertices and four b-vertices can lie on the circle in ten cyclic orders $\omega$. For each of them we use a number $D_\omega$ and a weight $w_\omega(e)$ for each of the sixteen edges.
+For two edges $e$ and $f$ let $\chi_G(e,f)$ be $1$ if $e$ and $f$ belong to $G$ and their endpoints are distinct and alternate on the circle, and $0$ otherwise. Let $\eta_G(e,f)$ be $1$ if $e$ and $f$ belong to $G$, and $0$ otherwise. Four a-vertices and four b-vertices can lie on the circle in ten cyclic orders $\omega$. For each of them we use a number $D_\omega$ and a weight $w_\omega(e)$ for each of the sixteen edges.
 
 \begin{proposition}\label{onepage}
-Let $4\le k\le8$. There are positive integers $A$ and $B$ with $\frac B{2A}\ge c_k$, integers $D_\omega$ and $w_\omega(e)$ with
+Let $4\le k\le8$. There are positive integers $A$, $B$ and $E$ with
+\begin{equation}\label{ABE}
+\frac B{2A}+\frac E{kA}\ \ge\ c_k\qquad\text{and}\qquad A\ \le\ 400\,E ,
+\end{equation}
+integers $D_\omega$ and $w_\omega(e)$ with
 \begin{equation}\label{budget}
 \sum_ew_\omega(e)\ \ge\ k\,D_\omega+576\,B\qquad\text{for every }\omega,
 \end{equation}
 and integer functions $u_i$ such that for every drawing of $K_{4,4}$ with the cyclic order $\omega$ and for every set $G$ of its edges
-\begin{equation}\label{page}
-\sum\Bigl[A\,\chi_G(a_0b_0,a_1b_1)-T(a_0,a_1,b_0,b_1;a_2,b_2,a_3,b_3)\Bigr]\ \ge\ \sum_{e\in G}w_\omega(e)-D_\omega .
-\end{equation}
+\begin{multline}\label{page}
+\sum\Bigl[A\,\chi_G(a_0b_0,a_1b_1)-E\bigl(\eta_G(a_0b_0,a_0b_1)+\eta_G(a_0b_0,a_1b_0)\bigr)\\
+-T(a_0,a_1,b_0,b_1;a_2,b_2,a_3,b_3)\Bigr]\ \ge\ \sum_{e\in G}w_\omega(e)-D_\omega .
+\end{multline}
 The sum on the left is over all $576$ ways to denote the a-vertices by $a_0,a_1,a_2,a_3$ and the b-vertices by $b_0,b_1,b_2,b_3$.
 \end{proposition}
 For every $k$ there are only $10\cdot2^{16}=655\,360$ cases to check. We use $24$ functions $u_i$ for each of the two orders of the roots and each of the $16$ sets of edges between them. They were found by semidefinite programming and rounded to integers with $16$ binary digits. After that, the best numbers $D_\omega$ and $w_\omega(e)$ are the solution of a small linear program for every~$\omega$.
 
 \begin{proof}[Proof of Theorem~\ref{pages}]
-The upper bound is the one from~\cite{KPS}. For the lower bound let $D$ be a $k$-page drawing of $K_{m,n}$ with $c$ crossings. Choose different a-vertices $a_0,\dots,a_3$ and different b-vertices $b_0,\dots,b_3$. For every page we apply~\eqref{page} to the set $G$ of all edges between these vertices that lie on this page, and we add the $k$ inequalities. Every edge lies on exactly one page. So the sum of the right-hand sides is
+The upper bound in~(a) is the one from~\cite{KPS}. For the lower bounds let $D$ be a $k$-page drawing of $K_{m,n}$ with $c$ crossings. Let $\alpha$ be the number of ordered pairs of edges of $D$ that lie on the same page and have a common a-vertex, and $\beta$ the number of those with a common b-vertex. Here the two edges may be equal. Choose different a-vertices $a_0,\dots,a_3$ and different b-vertices $b_0,\dots,b_3$. For every page we apply~\eqref{page} to the set $G$ of all edges between these vertices that lie on this page, and we add the $k$ inequalities. Every edge lies on exactly one page. So the sum of the right-hand sides is
 \[
 \sum_ew_\omega(e)-k\,D_\omega\ \ge\ 576\,B ,
 \]
-and it does not depend on the pages of the edges. Now take the sum over all $m^4n^4$ choices of $a_0,\dots,a_3$ and $b_0,\dots,b_3$ as in the proof of Theorem~\ref{all}. For each page the sum of $T$ is nonnegative, and every crossing of $D$ is counted $2m^2n^2$ times. So there is a constant $K$, which depends only on $k$, with
+and it does not depend on the pages of the edges. Now take the sum over all $m^4n^4$ choices of $a_0,\dots,a_3$ and $b_0,\dots,b_3$ as in the proof of Theorem~\ref{all}. For each page the sum of $T$ is nonnegative. Every crossing of $D$ is counted $2m^2n^2$ times, and the sum of the terms with $\eta_G$ over all pages is $m^3n^2\alpha+m^2n^3\beta$. So there is a constant $K$, which depends only on $k$, with
 \[
-2A\,m^2n^2\,c\ \ge\ B\,m^4n^4-K(m^3n^4+m^4n^3).
+2A\,m^2n^2\,c\ \ge\ B\,m^4n^4+E\,(m^3n^2\alpha+m^2n^3\beta)-K(m^3n^4+m^4n^3).
 \]
-We replace every vertex by $L$ copies as in the proof of Theorem~\ref{all}, divide by $2A\,L^8m^2n^2$ and let $L\to\infty$. This gives $c+\frac14(\alpha+\beta-mn)\ge\frac B{2A}m^2n^2$ with the numbers $\alpha$ and $\beta$ of ordered pairs of edges on the same page that have a common a-vertex or a common b-vertex. Since $\alpha\le mn^2$ and $\beta\le m^2n$, the claim follows.
+We replace every vertex by $L$ copies as in the proof of Theorem~\ref{all}. This multiplies $\alpha$ and $\beta$ by $L^3$. We divide by $2A\,L^8m^2n^2$ and let $L\to\infty$. The result is
+\begin{equation}\label{alphabeta}
+c+\tfrac14(\alpha+\beta-mn)\ \ge\ \tfrac B{2A}\,m^2n^2+\tfrac E{2A}\,(m\alpha+n\beta) .
+\end{equation}
+Every a-vertex has $n$ edges on $k$ pages, so $\alpha\ge\frac1kmn^2$, and in the same way $\beta\ge\frac1km^2n$. On the other hand, $\alpha\le mn^2$ and $\beta\le m^2n$. We use the lower bounds on the right-hand side of~\eqref{alphabeta} and the upper bounds on the left-hand side. With~\eqref{ABE} this gives part~(a).
+
+For part~(b) let $m,n\ge200$. We write~\eqref{alphabeta} as
+\[
+c\ \ge\ \tfrac B{2A}\,m^2n^2+\tfrac14mn+\Bigl(\tfrac{Em}{2A}-\tfrac14\Bigr)\alpha+\Bigl(\tfrac{En}{2A}-\tfrac14\Bigr)\beta .
+\]
+Since $A\le400E$, the two brackets are nonnegative. So we may replace $\alpha$ by $\frac1kmn^2$ and $\beta$ by $\frac1km^2n$, and the claim follows from~\eqref{ABE}.
+
+For part~(c) let $m=qk+r$ with $0\le r<k$. The classes $A_i$ of the drawing in~\cite{KPS} satisfy
+\[
+\sum_i\tbinom{\lvert A_i\rvert}2\ =\ \tfrac q2\,(m+r-k)\ =\ \tfrac1{2k}\bigl(m^2-km+r(k-r)\bigr)\ \le\ \tfrac1{8k}\,(2m-k)^2 .
+\]
+The same holds for $n$ and the classes $B_j$. So the drawing has at most $\frac1{64k^2}(2m-k)^2(2n-k)^2$ crossings. Let $\varrho$ be the factor for $k$ in part~(c). By part~(b) it suffices to show
+\[
+\tfrac1{64k^2}\,(2m-k)^2(2n-k)^2\ \le\ \varrho\,\Bigl(c_k\,m^2n^2-\tfrac1{4k}mn(m+n-k)\Bigr) .
+\]
+With $m=200+x$ and $n=200+y$ the right-hand side minus the left-hand side is a polynomial in $x$ and $y$ whose coefficients are all positive.
 \end{proof}
+
+The terms with $E$ are used only for parts~(b) and~(c). They cost almost nothing, because in the drawings in~\cite{KPS} every vertex has almost the same number of edges on each page, so that $\alpha$ and $\beta$ are almost as small as possible.
 
 The weights $w_\omega(e)$ have to depend on the edge~$e$. With constant weights, \eqref{page} would only use the number of edges on a page. But if all a-vertices come before all b-vertices and $m$ and $n$ are large, one page can contain a quarter of all edges with less than $0.003\,m^2n^2$ crossings. So for four pages we could not prove more than $0.012\,m^2n^2$ in this way.
 
 With $K_{3,4}$ instead of $K_{4,4}$ and the three kinds of roots from Section~\ref{sec:flag}, the same method can give only about $0.0144$, $0.0086$, $0.0056$, $0.0039$ and $0.0029$ according to our computations. For a proof with $\frac1{4k^2}$ one would probably need still larger graphs or, as in Section~\ref{sec:flag}, inequalities that combine several pages.
 
+\section{Every number of pages}\label{sec:order}
+In this section we prove Theorem~\ref{order8}. The notation is independent of the other sections. We put $m$ a-vertices and $n$ b-vertices on a circle, in any order, and regard the edges of $K_{m,n}$ as chords. For a set $G$ of chords let $\crn(G)$ be the number of pairs of chords in $G$ that cross. A chord $e=ab$ has two \emph{sides}, the sets of all vertices in the two open arcs between $a$ and~$b$. For a set $S$ of vertices let $|S|_A$ and $|S|_B$ be the numbers of a-vertices and b-vertices in~$S$. Let $p,q\ge1$ be integers, and put
+\[
+\varphi(e)=\sum_{S\text{ side of }e}\max(0,p-|S|_A)\cdot\max(0,q-|S|_B),\qquad\Phi=\sum_{ab}\varphi(ab) ,
+\]
+where the second sum is over all $mn$ chords, and $\lambda=(q+1)m+(p+1)n-(p+1)(q+1)$. The number $\Phi$ depends only on the order of the vertices. The following theorem is an analogue of \cite[Theorem~2]{H} for bipartite graphs.
+\begin{theorem}\label{chords}
+Let $1\le p<m$ and $1\le q<n$. Every set $G$ of chords satisfies
+\[
+\crn(G)\ \ge\ \sum_{e\in G}\bigl(pq-\varphi(e)\bigr)-\tfrac12\bigl(pq\,\lambda-\Phi\bigr) .
+\]
+\end{theorem}
+For $p=q=1$ it says that a set of chords without crossings contains at most $\frac12(\lambda-\Phi)$ chords that join two non-neighbours. In a $k$-page drawing we apply the theorem to the set of edges on every page and add the $k$ inequalities. This gives the following bound.
+\begin{corollary}\label{anyorder}
+Let $1\le p<m$, $1\le q<n$ and $k\ge1$. Every $k$-page drawing of $K_{m,n}$ has at least
+\begin{equation}\label{kbound}
+pq\Bigl(mn-\frac k2\,\lambda\Bigr)+\Bigl(\frac k2-1\Bigr)\Phi
+\end{equation}
+crossings, where $\Phi$ belongs to the order of the vertices in this drawing.
+\end{corollary}
+For $k=2$ this is $pq(m-p-1)(n-q-1)$ for every order of the vertices. With $p=\lfloor\frac{m-1}2\rfloor$ and $q=\lfloor\frac{n-1}2\rfloor$ we get the Zarankiewicz number. So Theorem~\ref{chords} contains a short proof of the Zarankiewicz conjecture for 2-page drawings.
+
+\begin{proof}[Proof of Theorem~\ref{order8}(a) and~(b)]
+(a) Let $A_0,B_0,\dots,A_{k-1},B_{k-1}$ be the classes in~\cite{KPS} in their order. We put $p=\lfloor\frac mk\rfloor$ and $q=\lfloor\frac nk\rfloor$, so every $A_i$ has $p$ or $p+1$ vertices and every $B_j$ has $q$ or $q+1$ vertices. If $p$ or $q$ is $0$, then the drawing in~\cite{KPS} has no crossings. So let $p,q\ge1$. If the classes of $a$ and $b$ are not neighbours, then each side of the chord $ab$ contains a whole class, and hence $\varphi(ab)=0$. If they are neighbours, this is true for one of the two sides, and the side between $a$ and $b$ contains the $u$ vertices of the class of $a$ and the $v$ vertices of the class of $b$ that lie between them. For a fixed pair of neighbouring classes $u$ runs through $0,\dots,p-1$ and possibly~$p$, and $v$ runs through $0,\dots,q-1$ and possibly~$q$. So in all cases the pair contributes $\binom{p+1}2\binom{q+1}2$ to~$\Phi$. There are $2k$ such pairs, so $\Phi=\frac k2\,pq(p+1)(q+1)$, and \eqref{kbound} is equal to
+\begin{equation}\label{kpsk}
+p\Bigl(m-\frac k2(p+1)\Bigr)\cdot q\Bigl(n-\frac k2(q+1)\Bigr) .
+\end{equation}
+On the other hand, $m-kp$ of the classes $A_i$ have $p+1$ vertices, so
+\[
+\sum_i\tbinom{|A_i|}2\ =\ (m-kp)\tbinom{p+1}2+(k-m+kp)\tbinom p2\ =\ p\Bigl(m-\frac k2(p+1)\Bigr) ,
+\]
+and the same holds for $n$ and the classes~$B_j$. So \eqref{kpsk} is the number of crossings in~\cite{KPS}.
+
+Now let $k$ divide $m$ and~$n$, and suppose that the order of the vertices does not change under a rotation by $\frac{m+n}k$ positions. Again let $p=\frac mk\ge1$ and $q=\frac nk\ge1$. For an a-vertex $a$ and $1\le i\le p$ let $G_i(a)$ be the number of b-vertices that we pass if we walk from $a$ in the positive direction to the $i$-th a-vertex after~$a$. Because of the symmetry we have $G_i(a)\le G_p(a)=q$. For a b-vertex $b$ let $S$ be the side of the chord $ab$ that we pass on the way from $a$ to $b$ in the positive direction. Then $\max(0,p-|S|_A)$ is the number of all $i\le p$ for which $b$ is one of the vertices counted by~$G_i(a)$. So
+\[
+\sum_b\max(0,p-|S|_A)\cdot\max(0,q-|S|_B)\ =\ \sum_{i=1}^p\,\sum_{g=0}^{G_i(a)-1}(q-g)\ \ge\ \sum_{i=1}^p\tfrac{q+1}2\,G_i(a) ,
+\]
+because $G(q+1)-\binom{G+1}2\ge\frac{q+1}2G$ for $0\le G\le q$. The sum of $G_i(a)$ over all $a$ is $in$, since every b-vertex is counted for the $i$ a-vertices before it. The same holds for the negative direction, and therefore $\Phi\ge2\sum_{i=1}^p\frac{q+1}2\,in=\frac k2\,pq(p+1)(q+1)$. So \eqref{kbound} is at least~\eqref{kpsk}.
+
+(b) For odd $c$ let $M_c$ be the set of all chords $ij$ with $i+j\equiv c\pmod{2n}$, where the vertices have the numbers $0,\dots,2n-1$ in their order. No two chords in $M_c$ cross. If $s=0$, we can put $M_1,M_3,\dots,M_{2n-1}$ on different pages. Now let $s\ge1$ and take $p=q=s$. Every side of a chord contains as many a-vertices as b-vertices, and for each $t<n$ there are $2n$ pairs of a chord and a side with $t$ a-vertices. So $\Phi=2n\sum_{t<s}(s-t)^2=\frac13ns(s+1)(2s+1)$, and \eqref{kbound} is the number in the theorem. For the upper bound let $1\le d\le\frac n2$. Then there are $n(2d-1)-2d^2$ crossings between $M_c$ and $M_{c+2d}$: after a rotation the chords are $\{-i,i+1\}$ and $\{d-j,d+1+j\}$ with $0\le i,j<n$, and the chord with the number $j$ in the second set crosses $2j$, $2d-1$ or $2(n-1-j)$ chords in the first one, if $j<d$, $d\le j<n-d$ or $j\ge n-d$. So if $h\le s+1$ consecutive sets $M_c,M_{c+2},\dots$ are on the same page, this page has
+\[
+\sum_{d=1}^{h-1}(h-d)\bigl(n(2d-1)-2d^2\bigr)\ =\ \tfrac16\,h(h-1)\bigl(n(2h-1)-h(h+1)\bigr)
+\]
+crossings. We put the sets $M_1,M_3,\dots,M_{2n-1}$ in this order on the pages, $h=s+1$ sets on each of the first $n-ks$ pages and $h=s$ sets on each of the other pages. The sum of these numbers is the number in the theorem.
+\end{proof}
+
+For an arbitrary order of the vertices we can use~\eqref{kbound} with the same $p=\lfloor\frac mk\rfloor$ and $q=\lfloor\frac nk\rfloor$. The proof of~(a) shows that the bound is the number of crossings in~\cite{KPS} plus $\bigl(\frac k2-1\bigr)\bigl(\Phi-\frac k2\,pq(p+1)(q+1)\bigr)$. So for $k\ge3$ only orders with $\Phi<\frac k2\,pq(p+1)(q+1)$ can be better.
+
+Now we prove Theorem~\ref{chords}. As in the proofs of the Zarankiewicz conjecture~\cite{OAI} and of the Harary--Hill conjecture~\cite{OAIn}, we use polynomials that are evaluated at points which belong to the edges, and we show that a certain bilinear form vanishes on a large space.
+
+\paragraph{Signed crossings and polynomials.}
+We cut the circle at a point that is not a vertex. Now the vertices are linearly ordered. Let $\tau(u,u')=1$ if $u$ comes before~$u'$, $\tau(u,u')=-1$ if $u'$ comes before~$u$, and $\tau(u,u)=0$. For chords $e=ab$ and $g=a'b'$ (the a-vertex is always named first) let
+\[
+J(e,g)=\tfrac12\bigl(\tau(a,a')-\tau(a,b')-\tau(b,a')+\tau(b,b')\bigr).
+\]
+Then $J(g,e)=-J(e,g)$. If $e$ and $g$ have no common vertex, then $J(e,g)=\pm1$ if they cross and $J(e,g)=0$ if not. For $b\ne b'$ we have $J(ab,ab')=\frac12$ if $a,b,b'$ lie in this cyclic order on the circle, and $-\frac12$ otherwise.
+
+We choose distinct real numbers $y_a$, one for each a-vertex, and real numbers $x_b$, one for each b-vertex, such that $x_b$ increases along the linear order. For $e=ab$ let $t_e=(y_a,x_b)$. Let $V$ be the space of all polynomials $f(y,v)$ of degree less than $p$ in $y$ and less than $q$ in~$v$, so $\dim V=pq$. Let $E$ be the set of all $mn$ chords and $W=V^E$. For $w\in W$ we write $w_e$ or $w_{ab}$ for the entry at $e=ab$. Let $Z\subseteq W$ be the space of all $w$ with
+\begin{equation}\label{Zspace}
+\sum_bx_b^c\,w_{ab}=0\ \text{ for all $a$ and $0\le c\le q$},\qquad\sum_ay_a^c\,w_{ab}=0\ \text{ for all $b$ and $0\le c\le p$}.
+\end{equation}
+Since $p<m$ and $q<n$, we have $\dim Z=pq(m-p-1)(n-q-1)$ and $\dim W/Z=pq\,\lambda$.
+\begin{lemma}\label{cyc}
+Let $w\in Z$, let $g$ be a chord and let $F(y,v)$ be a polynomial of degree at most $p$ in $y$ and at most $q$ in~$v$. Then $\sum_{e\in E}J(e,g)\,w_e(t_g)\,F(t_e)=0$.
+\end{lemma}
+\begin{proof}
+For $e=ab$, $J(e,g)$ is the sum of a term that depends only on $a$ and a term that depends only on~$b$. By~\eqref{Zspace}, $\sum_bw_{ab}(t_g)F(y_a,x_b)=0$ for every~$a$ and $\sum_aw_{ab}(t_g)F(y_a,x_b)=0$ for every~$b$.
+\end{proof}
+
+\begin{lemma}\label{pos}
+Let $x_1<\dots<x_n$ be real numbers, and let $f_1,\dots,f_n$ be real polynomials of degree less than $q$ in one variable with $\sum_jx_j^c\,f_j=0$ for $0\le c\le q$. Then
+\[
+\sum_{j<l}(x_j-x_l)\,f_j(x_l)\,f_l(x_j)\ \ge\ 0 ,
+\]
+with equality only if all $f_j$ are~$0$.
+\end{lemma}
+\begin{proof}
+For $y>0$ let
+\[
+R(y)=\sum_{j,l}\frac{y\,f_j(x_j-iy)\,f_l(x_l+iy)}{y+i(x_j-x_l)}=y\int_0^\infty e^{-\xi y}\,\Bigl|\sum_jf_j(x_j-iy)\,e^{-i\xi x_j}\Bigr|^2\,d\xi\ \ge\ 0 .
+\]
+The denominator is $i(x_j-iy-x_l)$. So for fixed $l$ the quotient $\frac{f_j(x_j-iy)-f_j(x_l)}{y+i(x_j-x_l)}$ is a linear combination of products of a coefficient of $f_j$ and a power $x_j^c$ with $c\le q-2$, with factors that do not depend on~$j$. By assumption its sum over $j$ is~$0$, and we may replace $f_j(x_j-iy)$ by $f_j(x_l)$. In the same way we may then replace $f_l(x_l+iy)$ by $f_l(x_j)$, because for fixed $l$ the quotient of the difference and the denominator is a polynomial of degree at most $q-2$ in~$x_j$. Finally $\sum_jf_j(x_l)\,f_l(x_j)=0$ for every~$l$. With $\frac y{y+i\delta}=1-\frac{i\delta}{y+i\delta}$ for $\delta=x_j-x_l$ we obtain
+\[
+R(y)=-\sum_{j,l}\frac{i(x_j-x_l)}{y+i(x_j-x_l)}\,f_j(x_l)\,f_l(x_j)=-2\sum_{j<l}\frac{(x_j-x_l)^2}{y^2+(x_j-x_l)^2}\,f_j(x_l)\,f_l(x_j) ,
+\]
+and therefore $\int_0^\infty R(y)\,dy=-\pi\sum_{j<l}|x_j-x_l|\,f_j(x_l)\,f_l(x_j)$. This is $\pi$ times the sum in the lemma. If it is~$0$, then $R(y)=0$ for all $y>0$. Since the functions $e^{-i\xi x_j}$ of $\xi$ are linearly independent, it follows that $f_j(x_j-iy)=0$ for all $j$ and~$y$.
+\end{proof}
+
+\begin{lemma}\label{desc}
+Let $w\in Z$. If $w_e(t_g)\,w_g(t_e)=0$ for any two crossing chords $e$ and $g$, then $w=0$.
+\end{lemma}
+\begin{proof}
+We use induction on~$p$. For $p=0$ we have $V=0$. Let $p\ge1$ and $g=a'b'$. Lemma~\ref{cyc} with $F(y,v)=(v-x_{b'})\,w_g(y,v)$ gives
+\[
+\sum_{e=ab}J(e,g)\,(x_b-x_{b'})\,w_e(t_g)\,w_g(t_e)=0 .
+\]
+If $e$ and $g$ have no common vertex, then the term of $e$ is $0$, because $J(e,g)=0$ or $e$ and $g$ cross. It is also $0$ if $b=b'$. Only the chords $e=a'b$ remain. Let $f_b(v)=w_{a'b}(y_{a'},v)$, and let $b_1,\dots,b_n$ be the b-vertices in their cyclic order, starting from~$a'$. We add the remaining equations for all $b'$ and get
+\[
+\sum_{j<l}(x_{b_j}-x_{b_l})\,f_{b_j}(x_{b_l})\,f_{b_l}(x_{b_j})=0 .
+\]
+This sum does not change if we move the first vertex $b_1$ to the end of the order, because $\sum_l(x_{b_1}-x_{b_l})\,f_{b_1}(x_{b_l})\,f_{b_l}(x_{b_1})=0$ by~\eqref{Zspace}. So we may assume $x_{b_1}<\dots<x_{b_n}$. Lemma~\ref{pos} gives $f_b=0$ for all~$b$.
+
+Hence $w_{ab}=(y-y_a)\,w'_{ab}$ for all $a$ and $b$, where $w'_{ab}$ has degree less than $p-1$ in~$y$. We check that $w'$ satisfies the assumptions for $p-1$. For crossing $e=ab$ and $g=a'b'$ we have $w_e(t_g)\,w_g(t_e)=-(y_a-y_{a'})^2\,w'_e(t_g)\,w'_g(t_e)$, and the first part of~\eqref{Zspace} is clear. For the second part let $s_c=\sum_ay_a^c\,w'_{ab}$. Then $0=\sum_ay_a^c\,w_{ab}=y\,s_c-s_{c+1}$ for $0\le c\le p$, so $s_{p+1}=y^{p+1}s_0$. The degree of $s_{p+1}$ in $y$ is less than $p-1$, so $s_0=0$, and all $s_c$ are~$0$. By induction $w'=0$.
+\end{proof}
+
+\paragraph{Short chords.}
+For $w\in W$, $h\in V$ and a chord $g=a'b'$ let
+\[
+\Lambda_g(w,h)=\sum_{e=ab}J(e,g)\,(y_a-y_{a'})(x_b-x_{b'})\,w_e(t_g)\,h(t_e) .
+\]
+Only chords $e$ that cross $g$ contribute to this sum. For a chord $e$ and a side $S$ of $e$ let
+\[
+D_S(y,v)=\prod_{a'\in S}(y-y_{a'})\prod_{b'\in S}(v-x_{b'}) ,
+\]
+and let $R_{e,S}\subseteq W$ be the space of all $w$ with $w_g=0$ for $g\ne e$ and $w_e=D_S\,r\in V$ for a polynomial~$r$. Its dimension is $\max(0,p-|S|_A)\cdot\max(0,q-|S|_B)$. If $g$ crosses $e$, then an endpoint of $g$ lies in $S$, so $w_e(t_g)=0$ for all $w\in R_{e,S}$. Let $R$ be the sum of all spaces $R_{e,S}$. For the two sides $S,S'$ of a chord, $D_S$ and $D_{S'}$ have no common factor, and $D_SD_{S'}$ has degree $m-1\ge p$ in~$y$. So $R_{e,S}\cap R_{e,S'}=0$ and
+\[
+\dim R=\Phi .
+\]
+Lemma~\ref{desc} gives $Z\cap R=0$.
+\begin{lemma}\label{rad}
+Let $w\in W$. We have $\Lambda_g(w,h)=0$ for all $g\in E$ and $h\in V$ if and only if $w\in Z\oplus R$.
+\end{lemma}
+\begin{proof}
+For $w\in Z$ this is Lemma~\ref{cyc}, and for $w\in R$ all terms of $\Lambda_g(w,h)$ are~$0$. Let $W_0$ be the space of all $w$ with $\Lambda_g(w,h)=0$ for all $g$ and~$h$. We have to show $\dim W_0/Z\le\Phi$.
+
+Let $w\in W_0$ and $h\in V$. We define polynomials of degree at most $p$ in $y$ and at most $q$ in~$v$,
+\[
+\delta_a=(y-y_a)\sum_b(v-x_b)\,h(t_{ab})\,w_{ab},\qquad\delta_b=-(v-x_b)\sum_a(y-y_a)\,h(t_{ab})\,w_{ab} .
+\]
+The sum of all $\delta_u$ is~$0$. By the definition of $J$ we have $\Lambda_g(w,h)=\frac12\sum_u\bigl(\tau(u,a')-\tau(u,b')\bigr)\,\delta_u(t_g)$ for $g=a'b'$. Since $\delta_{a'}(t_g)=\delta_{b'}(t_g)=0$, this is up to the sign the sum of $\delta_u(t_g)$ over all $u$ between $a'$ and $b'$ in the linear order. So
+\begin{equation}\label{arcsum}
+\sum_{u\in S}\delta_u(t_g)=0\qquad\text{for every chord $g$ and every side $S$ of $g$.}
+\end{equation}
+
+A \emph{gap} is an open arc between two neighbouring vertices of the circle. We claim that there are polynomials $\rho_z$, one for each gap $z$, of degree at most $p$ in $y$ and at most $q$ in~$v$, such that
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(i)] $\rho_{z'}-\rho_z=\delta_u$ if the vertex $u$ lies between the gaps $z$ and $z'$, and $z'$ follows $z$ in the positive direction,
+\item[(ii)] $\rho_z$ is divisible by $y-y_a$ if $a$ is an end of $z$, and by $v-x_b$ if $b$ is an end of~$z$,
+\end{enumerate}
+and that they are unique. There are polynomials $\rho^\circ_z$ with~(i), since $\sum_u\delta_u=0$, and they are unique up to adding the same polynomial to all of them. Since $\delta_{a'}(y_{a'},v)=0$, the polynomial $\alpha_{a'}(v)=\rho^\circ_z(y_{a'},v)$ is the same for both gaps $z$ next to~$a'$. Define $\beta_{b'}(y)=\rho^\circ_z(y,x_{b'})$ in the same way. By~\eqref{arcsum} we have $\alpha_{a'}(x_{b'})=\beta_{b'}(y_{a'})$ for all $a'$ and~$b'$. Choose a polynomial $C$ of degree at most $p$ in $y$ and at most $q$ in $v$ with $C(y_{a'},v)=\alpha_{a'}(v)$ for $p+1$ of the vertices~$a'$. For every $b'$ the polynomials $C(y,x_{b'})$ and $\beta_{b'}(y)$ agree at $p+1$ points, so they are equal. Then for every $a'$ the polynomials $C(y_{a'},v)$ and $\alpha_{a'}(v)$ agree at $n>q$ points, so they are equal, too. Now $\rho_z=\rho_z^\circ-C$ satisfies (i) and~(ii). If $\rho_z-C'$ also satisfies (i) and~(ii), then $C'(y_{a'},v)=0$ for all $m>p$ vertices $a'$, so $C'=0$.
+
+So $\rho_z=\rho_z(w,h)$ is linear in $w\in W_0$ and in $h\in V$. If $\rho_z(w,h)=0$ for all $z$ and $h$, then all $\delta_u$ are $0$ for all~$h$. With $h=v^c$ we obtain $s_{c+1}=v\,s_c$ for $s_c=\sum_bx_b^c\,w_{ab}$ and $0\le c<q$, so $s_q=v^qs_0$. The degree of $s_q$ in $v$ is less than~$q$, so all $s_c$ are~$0$. With $h=y^c$ we obtain the second part of~\eqref{Zspace}, so $w\in Z$. It remains to show that all $\rho_z(w,h)$ are determined by $\Phi$ linear functions of~$w$.
+
+Let $e=ab$ be a chord and $S$ a side of $e$ with $i=|S|_A<p$ and $j=|S|_B<q$. Let
+\[
+h_{e,S}=\prod_c(y-y_c)\prod_d(v-x_d) ,
+\]
+where $c$ runs through the next $p-1$ a-vertices after $a$ if we walk from $a$ through $S$ to $b$ and further, and $d$ runs through the next $q-1$ b-vertices after $b$ if we walk from $b$ through $S$ to $a$ and further. All vertices of $S$ are among the $c$ and~$d$. For $h=h_{e,S}$ we therefore have $\delta_u=0$ for all $u\in S$, and $\rho_z(w,h_{e,S})$ is the same polynomial for all gaps $z$ on this side of~$e$. By~(ii) it is equal to $(y-y_a)(v-x_b)\,D_S\,r$ with a polynomial $r$ of degree less than $p-i$ in $y$ and less than $q-j$ in~$v$. The coefficients of all these polynomials $r$ are $\Phi$ linear functions of~$w$.
+
+Suppose that they are all~$0$, so that $\rho_z(w,h_{e,S})=0$ for all $e$, $S$ and all gaps $z$ on this side. Fix a gap~$z$. Let $a_1,a_2,\dots$ be the a-vertices in the order in which we meet them if we walk from $z$ in the positive direction, and $a_{-1},a_{-2},\dots$ in the negative direction, and in the same way $b_1,b_2,\dots$ and $b_{-1},b_{-2},\dots$. For $0\le r<p$ and $0\le s<q$ let $h_{r,s}$ be the product of the $y-y_c$ with $c\in\{a_{-(p-1-r)},\dots,a_{-1},a_1,\dots,a_r\}$ and the $v-x_d$ with $d\in\{b_{-(q-1-s)},\dots,b_{-1},b_1,\dots,b_s\}$. These $pq$ polynomials are a basis of~$V$, because $y_{a_{r+1}}$ is a zero of the product over $c$ for all larger values of $r$, but not for $r$ itself, and the same holds for~$b_{s+1}$. Let $S$ be the longest arc around $z$ such that all vertices in $S$ are among these $c$ and~$d$, and let $u$ and $u'$ be the vertices that follow at its two ends, $u$ in the positive direction. For $h=h_{r,s}$ we have $\delta_{u''}=0$ for all $u''\in S$, so by (i) and (ii) $\rho_z(w,h_{r,s})$ is divisible by the linear factors of all vertices in $S\cup\{u,u'\}$. The vertex $u$ is $a_{r+1}$ or $b_{s+1}$, and $u'$ is $a_{-(p-r)}$ or $b_{-(q-s)}$. If both are a-vertices, then $S\cup\{u,u'\}$ contains $p+1$ a-vertices, and if both are b-vertices, it contains $q+1$ b-vertices. In both cases $\rho_z(w,h_{r,s})=0$ because of its degree. Otherwise $uu'$ is a chord $e$, $S$ is a side of~$e$ with $|S|_A<p$ and $|S|_B<q$, and $h_{r,s}=h_{e,S}$. So again $\rho_z(w,h_{r,s})=0$. Hence $\rho_z(w,h)=0$ for all $h\in V$ and all gaps~$z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{chords}]
+For $w,w'\in W$ let $\Omega(w,w')=\sum_g\Lambda_g(w,w'_g)$. This is a skew-symmetric bilinear form, because $J(g,e)=-J(e,g)$. By Lemma~\ref{rad} it induces a nondegenerate form on $W/(Z\oplus R)$, a space of dimension $pq\,\lambda-\Phi$. So a subspace on which the form vanishes has dimension at most $\frac12(pq\,\lambda-\Phi)$.
+
+Let $e_1,e_2,\dots$ be the chords in $G$, in any order, and let $Q$ be the space of all $w\in W$ with $w_e=0$ for $e\notin G$ and $w_{e_k}(t_{e_l})=0$ for all $l<k$ such that $e_k$ and $e_l$ cross. Then $\dim Q\ge pq|G|-\crn(G)$, and
+\begin{equation}\label{isotropic}
+w_e(t_g)\,w'_g(t_e)=0\qquad\text{for all $w,w'\in Q$ and any two crossing chords $e$ and~$g$.}
+\end{equation}
+So $\Omega$ vanishes on~$Q$, and the image of $Q$ in $W/(Z\oplus R)$ has dimension at most $\frac12(pq\,\lambda-\Phi)$. Let $w\in Q\cap(Z\oplus R)$, $w=z+r$ with $z\in Z$ and $r\in R$. If $e$ and $g$ cross, then $r_e(t_g)=r_g(t_e)=0$, so $z_e(t_g)\,z_g(t_e)=0$ by~\eqref{isotropic}. Lemma~\ref{desc} gives $z=0$. Hence $w=r$ lies in the sum of the spaces $R_{e,S}$ with $e\in G$, which has dimension $\sum_{e\in G}\varphi(e)$. Together,
+\[
+pq|G|-\crn(G)-\sum_{e\in G}\varphi(e)\ \le\ \tfrac12\bigl(pq\,\lambda-\Phi\bigr) ,
+\]
+and this is the claim.
+\end{proof}
+
+\paragraph{All orders of the vertices.}
+It remains to prove Theorem~\ref{order8}(c). The two inequalities for one page are good for different orders. In \cite[Theorem~2]{H} the weight of an edge depends only on the distance of its ends, and in Theorem~\ref{chords} also on the kinds of the vertices between them.
+\begin{proof}[Proof of Theorem~\ref{order8}(c)]
+Let $D$ be a $k$-page drawing of $K_{m,n}$ with $c$ crossings, and let $L\ge1$ be an integer. We replace every a-vertex by $Ln$ and every b-vertex by $Lm$ neighbouring copies, and the copies of an edge stay on its page. This is a drawing of $K_{N,N}$ with $N=Lmn$. Every crossing of $D$ gives $(Ln)^2(Lm)^2$ crossings. The other crossings come from pairs of edges of $D$ with a common a-vertex, pairs with a common b-vertex, and single edges. They give at most $\binom{Ln}2(Lm)^2$, $\binom{Lm}2(Ln)^2$ and $\binom{Ln}2\binom{Lm}2$ crossings each. So the new drawing has at most
+\begin{equation}\label{copies}
+L^4m^2n^2\Bigl(c+\tfrac12\tbinom n2m+\tfrac12\tbinom m2n+\tfrac14mn\Bigr)=\frac{N^4}{m^2n^2}\Bigl(c+\tfrac14mn(m+n-1)\Bigr)
+\end{equation}
+crossings. Hence it suffices to show that every $k$-page drawing of $K_{N,N}$ has at least $\bigl(\frac1{6k^2}+\frac1{16k^3}\bigr)N^4-O(N^3)$ crossings if $N$ is divisible by~$4k$, where the constant in $O(N^3)$ depends only on~$k$.
+
+Let $N=4kt$, $r=4t$ and $p=3t$, and consider such a drawing with $c'$ crossings. The vertices lie on a circle, and we measure distances along the circle. So neighbours have distance~$1$. Let $D(d)$ be the number of pairs of an a-vertex and a b-vertex at distance~$d$, and $S=\sum_{d<r}\binom{r+1-d}2D(d)$. We use \cite[Theorem~2]{H} with $r$ instead of~$m$ and $2N$ vertices on every page. An edge between vertices at distance $d$ has the weight $\binom r2-\binom{r+1-d}2$ if $d\le r$ and $\binom r2$ otherwise. So the sum over all pages is
+\begin{equation}\label{sumone}
+c'\ \ge\ \tbinom r2N^2-S-2kN\tbinom{r+1}3+3k\tbinom{r+2}4\ =\ \Bigl(\frac{k^2}6+\frac k8\Bigr)r^4-S-O(r^3) .
+\end{equation}
+Corollary~\ref{anyorder} with $q=p$ gives
+\begin{equation}\label{sumtwo}
+c'\ \ge\ \Bigl(\frac{9k^2}{64}+\frac{81k}{512}\Bigr)r^4+\Bigl(\frac k2-1\Bigr)\Phi-O(r^3) .
+\end{equation}
+We will show that
+\begin{equation}\label{PhiS}
+6\,\Phi\ \ge\ 5\,S .
+\end{equation}
+Then we add $5(k-2)$ times~\eqref{sumone} and $12$ times~\eqref{sumtwo}. The terms with $S$ and $\Phi$ together are not negative, and
+\[
+(5k+2)\,c'\ \ge\ \Bigl(\frac{5k^3}6+\frac{31k^2}{48}+\frac{83k}{128}\Bigr)r^4-O(r^3)\ \ge\ (5k+2)\Bigl(\frac{k^2}6+\frac k{16}\Bigr)r^4-O(r^3) .
+\]
+Since $r=\frac Nk$, this is the bound we need.
+
+For~\eqref{PhiS} let $S'$ be a side of a chord whose ends have distance $d$ along this side, with $i$ a-vertices and $j$ b-vertices. Then $i+j=d-1$, and $\max(0,p-i)\cdot\max(0,p-j)\ge p\cdot\max(0,p+1-d)$. So
+\[
+12\,\Phi-10\,S\ \ge\ \sum_{d=1}^rK(d)\,D(d)\qquad\text{with}\quad K(d)=12p\cdot\max(0,p+1-d)-5(r+1-d)(r-d) .
+\]
+If two vertices at distance $d+d'$ are of different kinds, then the vertex at distance $d$ from the first and $d'$ from the second one differs from one of them. Hence $D(d+d')\le D(d)+D(d')$, and in particular
+\begin{equation}\label{half}
+D(2u)\le2D(u),\qquad D(2u+1)\le D(u)+D(u+1) .
+\end{equation}
+For $x\le3t+1$ we have $K(x)=28t^2+16t+(4t+5)x-5x^2$. This function of a real variable $x$ is concave, and it is positive for $x=0$ and for $x=2t+\frac12$, so it is positive between these two numbers. We claim that
+\begin{equation}\label{quarter}
+K(u)+4K(e)\ \ge\ 0\qquad\text{for }2t\le e\le4t\text{ and }|e-2u|\le1 .
+\end{equation}
+Here we fix $e-2u$. Then the left-hand side is a concave function of $e$ on each of the intervals $[2t,3t+1]$ and $[3t+1,4t]$, because $K(e)=-5(4t+1-e)(4t-e)$ on the second one. So we only have to check the three ends. For $e=2t$ and $e=4t$ both terms are nonnegative, since $K(4t)=0$. For $e=3t+1$ we have $4K(e)=-20t(t-1)$, and $K(u)\ge22t^2$ because $\frac32t\le u\le\frac32t+1$ and $K$ is concave with $K(\frac32t)=\frac{91}4t^2+\frac{47}2t$ and $K(\frac32t+1)=\frac{91}4t^2+\frac{25}2t$.
+
+Now consider all distances $e\le r$ with $K(e)<0$. They satisfy $e>2t$. By~\eqref{half} and~\eqref{quarter} we have $K(e)D(e)\ge-\frac12K(u)D(u)$ if $e=2u$, and $K(e)D(e)\ge-\frac14K(u)D(u)-\frac14K(u+1)D(u+1)$ if $e=2u+1$. Here $u$ and $u+1$ are at most $2t$. For each $u$ the coefficients $\frac12$, $\frac14$ and $\frac14$ of $K(u)D(u)$ for $e=2u$, $2u+1$ and $2u-1$ have the sum~$1$. So the negative terms are compensated by the terms with $u\le2t$, and \eqref{PhiS} follows.
+
+For the last statement of the theorem let $m,n\ge8k^3$. Then $\frac14mn(m+n-1)<\frac14m^2n^2\bigl(\frac1n+\frac1m\bigr)\le\frac1{16k^3}m^2n^2$, so $\nu_k(K_{m,n})>\frac1{6k^2}m^2n^2$, and the drawing in~\cite{KPS} has at most $\frac1{4k^2}m^2n^2$ crossings.
+\end{proof}
+
 \section{Verification}\label{sec:ver}
 \subsection{The formal proof}
-A complete proof of Theorems~\ref{all} to~\ref{one}, Corollary~\ref{cor} and Theorem~\ref{pages} in Lean~4 (version 4.37.1, no further libraries) accompanies this note, together with all certificates, scripts and drawings. It is also available at \url{https://github.com/philipphungerlaender-coder/three-page-crossing-numbers}. The main statements are listed in the appendix. In these statements, \file{/} is the division of integers, rounded down, and \file{\%} is the remainder. So \file{K5.formula n}, \file{K7.formula n} and \file{gain m n} are $f_5(n)$, $f_7(n)$ and $g(m,n)$. The binary digits of the number \file{K7.excess} are the values of $\varepsilon_7$. The theorems \file{K5.limit\_K5n}, \file{K6.limit\_K6n}, \file{K7.limit\_K7n}, \file{K8.limit\_K8n} and \file{K9.limit\_K9n} state the limits. The theorem \file{limit\_Kmn} states that $\nu_3(K_{m,n})/(m^2n^2)$ lies between $\frac1{36}-\varepsilon$ and $\frac1{36}$ for all sufficiently large $m$ and $n$. The theorem \file{almost\_optimal\_Kmn} is Theorem~\ref{all}(e) with $\varepsilon=\frac1T$ and $\delta=\frac1{36N}$. There six positions on the spine determine the six arcs, and \file{arc c r x} is the number of the arc that contains the position~\file{x}. The file \file{Challenge.lean} contains only the definitions (about 70 lines) and the statements, and the tool \file{lake comparator} confirms that the library proves exactly these statements. The proofs use no axioms except \file{propext}, \file{Classical.choice} and \file{Quot.sound}, which are the standard axioms of Lean.
+A complete proof of Theorems~\ref{all} to~\ref{one}, Corollary~\ref{cor} and Theorems~\ref{pages} and~\ref{order8} in Lean~4 (version 4.37.1, no further libraries) accompanies this note, together with all certificates, scripts and drawings. It is also available at \url{https://github.com/philipphungerlaender-coder/three-page-crossing-numbers}. The main statements are listed in the appendix. In these statements, \file{/} is the division of integers, rounded down, and \file{\%} is the remainder. So \file{K5.formula n}, \file{K7.formula n} and \file{gain m n} are $f_5(n)$, $f_7(n)$ and $g(m,n)$. The binary digits of the number \file{K7.excess} are the values of $\varepsilon_7$. The theorems \file{K5.limit\_K5n}, \file{K6.limit\_K6n}, \file{K7.limit\_K7n}, \file{K8.limit\_K8n} and \file{K9.limit\_K9n} state the limits. The theorem \file{limit\_Kmn} states that $\nu_3(K_{m,n})/(m^2n^2)$ lies between $\frac1{36}-\varepsilon$ and $\frac1{36}$ for all sufficiently large $m$ and $n$. The theorem \file{almost\_optimal\_Kmn} is Theorem~\ref{all}(e) with $\varepsilon=\frac1T$ and $\delta=\frac1{36N}$. There six positions on the spine determine the six arcs, and \file{arc c r x} is the number of the arc that contains the position~\file{x}. The file \file{Challenge.lean} contains only the definitions (about 90 lines) and the statements, and the tool \file{lake comparator} confirms that the library proves exactly these statements. The proofs use no axioms except \file{propext}, \file{Classical.choice} and \file{Quot.sound}, which are the standard axioms of Lean.
 
 The Lean kernel itself evaluates \eqref{small}, \eqref{cert}, \eqref{diag}, \eqref{diag2}, \eqref{forms}, \eqref{quad1}, \eqref{cluster}, \eqref{clusterd}, \eqref{forms8}, \eqref{norms8}, \eqref{near8} and~\eqref{loc} for all types and pairs of types and~\eqref{point} for all pages, up to symmetry. To make this fast, the values for a fixed $s$ and all $t$ in one gap are packed into the digits of one large integer. The matrix~\eqref{Peight} is treated in the same way. For every gap and every $k$ there is one integer whose $6561$ digits are the values of $U_k$. If it is multiplied by the number $U_k(hs)$, we get the products with all types $t$ in this gap at once, and a permutation of the pages only moves the digits to other places. So the kernel needs about $0.1$ seconds for one type $s$ and all types $t$ in one gap, and about $20$ minutes for both certificates in Proposition~\ref{eight}. In the same way, one integer contains the values of~\eqref{point} for all $3^8$ choices of eight pages. The sums of products in~\eqref{point} are computed once. After that the kernel only moves their digits to other places by bit operations on whole integers, so one evaluation for $3^8$ cases takes about one second. Formal proofs of flag algebra bounds for graphs were given before in~\cite{JPH}. For $m=5$ and $m=7$ the formal proof replaces the minimizer $x\in\Delta$ by a list of $n$ types with the least possible sum $\sum_{i,j}C_{t_it_j}$. Exchanging one element of such a list shows that its elements are pairwise compatible and that the sums $\sum_jC_{t_it_j}$ differ by at most $\binom m2$. The resulting bounds for this sum become exact by repeating a given list many times. The proof of Proposition~\ref{sixtypes} works with lists from the beginning. For the upper bounds in Theorem~\ref{main} the kernel runs through all vectors $x$, up to multiples of $w$, for which $R(x)\le-16$ if $m=5$ and $R(x)<1964$ if $m=7$. It uses that $R$ is, up to a constant, a sum of five squares of affine forms in triangular shape. The upper bounds in Theorem~\ref{values} and Theorem~\ref{one} are proved by a symbolic computation with blocks of arbitrary sizes.
 
-For Theorems~\ref{all}(c) to~(e) and~\ref{values} the kernel also checks that the left-hand side of~\eqref{point} is positive outside a list of $3032$ patterns. Here a pattern consists of the cyclic order of the seven vertices and the pages. For $2802$ of these patterns it checks that doubling one or two vertices leads to a pattern that is already known to be rare, and for the other $230$ it evaluates the second certificate. The formal proof does not move the edges in $P$ as in Section~\ref{sec:div}. Instead it uses one inequality for two vertices of each part, which contains $\Delta(Q)$, $\varphi(Q)$, the terms of~\eqref{Ve} and similar terms for inverted pairs. The kernel checks it for all $804$ positions of the four vertices and all $81$ choices of the pages, that is, in $65\,124$ cases. All other parts of Sections~\ref{sec:div} and~\ref{sec:values} are proved in general. The formal proofs of Theorem~\ref{values}(b) and~(c) follow Section~\ref{sec:values}. They give no explicit numbers $N$ and~$C$. The theorem \file{crossing\_number\_Kmn\_threshold} belongs to the remark on $\delta_n$ after Theorem~\ref{values}. In this statement a quotient $\frac pq$ of two integers takes the place of a number that is smaller or larger than~$\delta_n$. For $p<q$ the condition $\frac pq<4-\frac83\sqrt2$ is equivalent to $72pq<16q^2+9p^2$.
+For Theorems~\ref{all}(c) to~(e) and~\ref{values} the kernel also checks that the left-hand side of~\eqref{point} is positive outside a list of $3032$ patterns. Here a pattern consists of the cyclic order of the seven vertices and the pages. For $2802$ of these patterns it checks that doubling one or two vertices leads to a pattern that is already known to be rare, and for the other $230$ it evaluates the second certificate. The formal proof does not move the edges in $P$ as in Section~\ref{sec:div}. Instead it uses one inequality for two vertices of each part, which contains $\Delta(Q)$, $\varphi(Q)$, the terms of~\eqref{Ve} and similar terms for inverted pairs. The kernel checks it for all $804$ positions of the four vertices and all $81$ choices of the pages, that is, in $65\,124$ cases. All other parts of Sections~\ref{sec:div} and~\ref{sec:values} are proved in general. The formal proofs of Theorem~\ref{values}(b) and~(c) follow Section~\ref{sec:values}. They give no explicit numbers $N$ and~$C$. The theorem \file{crossing\_number\_Kmn\_threshold} belongs to the remark on $\delta_n$ after Theorem~\ref{values}. In this statement a quotient $\frac pq$ of two integers takes the place of a number that is smaller or larger than~$\delta_n$. For $p<q$ the condition $\frac pq<4-\frac83\sqrt2$ is equivalent to $72pq<16q^2+9p^2$. In the same way the theorems \file{crossing\_number\_Kmn\_exact} and \file{crossing\_number\_Kmn\_beyond} are the two statements in Theorem~\ref{values}(b), with $\frac pq$ instead of $\omega_n-\varepsilon$ and $\omega_n+\varepsilon$.
 
-For Theorem~\ref{pages} the kernel checks~\eqref{page} for all $2^{16}$ sets $G$ and one cyclic order at the same time: one large integer contains the values for all $G$ as its digits, exchanging two edges only moves these digits to other places, and one subtraction compares all digits. This takes a few seconds for every cyclic order. The upper bound in Theorem~\ref{pages} is proved for all~$k$.
+For Theorem~\ref{pages} the kernel checks~\eqref{page} for all $2^{16}$ sets $G$ and one cyclic order at the same time: one large integer contains the values for all $G$ as its digits, exchanging two edges only moves these digits to other places, and one subtraction compares all digits. This takes a few seconds for every cyclic order. The upper bound in Theorem~\ref{pages} is proved for all~$k$. In the statement of part~(c) the number of crossings of the drawing in~\cite{KPS} is written as $\frac14\lfloor\frac mk\rfloor\bigl(m+(m\bmod k)-k\bigr)\cdot\lfloor\frac nk\rfloor\bigl(n+(n\bmod k)-k\bigr)$.
 
 The kernel also carries out the searches for Theorem~\ref{exact} itself. For part~(a), the costs of one type with all $4374$ types are stored as one integer with $4374$ digits of nine bits, and so are the total costs of all types with the current multiset. When an element is added, one addition of integers updates all total costs. A second addition and a bitwise conjunction then mark all types that can be added next. The test whether three types form a good triple is of the same kind. The formal proof shows that these operations are correct and that the searches are complete. So the files contain, apart from small tables, only the list $\mathcal L$ and the ranges into which the searches are divided. The searches in the proofs of Propositions~\ref{short} and~\ref{shorteight} work in the same way with $65$ and $145$ types. The kernel needs less than five minutes for the two searches with $m=6$, about two minutes for the one with $m=9$ and five minutes for the ones with $m=8$.
 
-\subsection{Independent integer checks}
-Eight scripts check certificates of the formal proof a second time without Lean. They read the integer functions from the Lean files, recompute all numbers of crossings from the definition and test the inequalities in exact integer arithmetic. The script \file{pruefe\_k9.py} does this for all parts of Section~\ref{sec:exact}, that is, for the clusters, \eqref{cert}, \eqref{diag} and~\eqref{diag2}, for Proposition~\ref{nogood} and the sets $F_0$, $F_1$ and $F_2$, for~\eqref{forms}, \eqref{quad1} and the search with $65$ types, and for the bounds in the proof of Theorem~\ref{exact}(b), \file{pruefe\_k7.py} for~\eqref{small} and~\eqref{loc} with $m=7$, \file{pruefe\_werte.py} for~\eqref{loc} with $m=5$, for the least values of $c(x)$ in Section~\ref{sec:upper} and for Lemma~\ref{equality}, \file{pruefe\_k8.py} for~\eqref{cluster}, \eqref{clusterd}, \eqref{near8}, the good triples, Proposition~\ref{shorteight}(a), the bounds in Lemma~\ref{notriple} and the end of the proof of Theorem~\ref{exact}(c), \file{pruefe\_genau.py} for the proof of Proposition~\ref{shorteight}(b), including the searches, \file{pruefe\_mn.py} for~\eqref{point}, \file{pruefe\_eine\_seite.py} for~\eqref{budget} and~\eqref{page} in all $655\,360$ cases for each~$k$, and \file{pruefe\_stable.py} for the list of $3032$ patterns, the doublings and the second certificate in Section~\ref{sec:div}. In addition, \file{pruefe\_lokal.py} checks the inequality for two vertices of each part that the formal proof uses in all $65\,124$ cases, \file{pruefe\_identitaet.py} tests~\eqref{quad} for $1500$ random drawings with all remainders of $m$ and $n$, and \file{pruefe\_zaehlformel.py} tests~\eqref{exactc}, \eqref{word} and~\eqref{Ve} for $3000$ and~\eqref{corners} for $4000$ random drawings and checks the values of $\Delta(Q)$ in Section~\ref{sec:div}, Lemma~\ref{cells} for up to five wrong edges of each kind, \eqref{free} and~\eqref{weak} for up to eleven wrong edges and $|\beta_j|\le8$, \eqref{pairs} and~\eqref{rows} for up to six vertices of~$Z$, and Lemma~\ref{classes} for $|\beta_0|,|\beta_1|\le40$. The scripts \file{pruefe\_stern.py} and \file{pruefe\_kante.py} compare~\eqref{star} and the number of crossings on a single wrong edge with a direct count.
+The formal proof of Theorem~\ref{order8} follows Section~\ref{sec:order} with three changes. The numbers $y_a=0,1,\dots,m-1$ and $x_b=0,q,\dots,(n-1)q$ are integers, Lemma~\ref{pos} is proved with an explicit sum of squares instead of the integral, and the dimensions are replaced by the numbers of unknowns and equations of homogeneous systems of linear equations. For part~(c) it uses $L=4k$, so that $r=4mn$ and $p=3mn$, and exact numbers instead of $O(r^3)$. It contains a proof of~\cite[Theorem~2]{H}.
 
-For $m=6$ and $n\le24$, all multisets of $n$ types with energy at most $1$ were also listed up to symmetry with three separate programs in C++, Python and Rust, which extend and compare the multisets in different ways. They found the same numbers of multisets for every $n$, and the least energies are the numbers $e(n)$ in Proposition~\ref{energy}. The values for $K_{6,6}$ and $K_{6,7}$ were also confirmed with a SAT solver. The numbers of crossings of the drawings in Section~\ref{sec:upper} were counted from the definition, for $m=5$ and $m=7$ with $n\le40$ (script \file{pruefe\_werte.py}) and for $m\equiv1\pmod3$ with $m\le19$ and $n\le30$ (script \file{pruefe\_familie.py}). This was also done for the drawings in the proof of Theorem~\ref{values}(a) for $m\equiv1\pmod3$, for $3000$ random choices of $m\le16$, $n\le40$, $i$, $k$, $l$ and~$z$, and for all $i$, $k$ and $l$ if $m\le13$ and $n\le40$ (script \file{pruefe\_klassen.py}). The drawing of $K_{8,23}$ mentioned after Theorem~\ref{exact} was counted in the same way (script \file{zeichnung8.py}).
+\subsection{Independent integer checks}
+Eight scripts check certificates of the formal proof a second time without Lean. They read the integer functions from the Lean files, recompute all numbers of crossings from the definition and test the inequalities in exact integer arithmetic. The script \file{pruefe\_k9.py} does this for all parts of Section~\ref{sec:exact}, that is, for the clusters, \eqref{cert}, \eqref{diag} and~\eqref{diag2}, for Proposition~\ref{nogood} and the sets $F_0$, $F_1$ and $F_2$, for~\eqref{forms}, \eqref{quad1} and the search with $65$ types, and for the bounds in the proof of Theorem~\ref{exact}(b), \file{pruefe\_k7.py} for~\eqref{small} and~\eqref{loc} with $m=7$, \file{pruefe\_werte.py} for~\eqref{loc} with $m=5$, for the least values of $c(x)$ in Section~\ref{sec:upper} and for Lemma~\ref{equality}, \file{pruefe\_k8.py} for~\eqref{cluster}, \eqref{clusterd}, \eqref{near8}, the good triples, Proposition~\ref{shorteight}(a), the bounds in Lemma~\ref{notriple} and the end of the proof of Theorem~\ref{exact}(c), \file{pruefe\_genau.py} for the proof of Proposition~\ref{shorteight}(b), including the searches, \file{pruefe\_mn.py} for~\eqref{point}, \file{pruefe\_eine\_seite.py} for~\eqref{ABE}, \eqref{budget} and~\eqref{page} in all $655\,360$ cases for each~$k$, and \file{pruefe\_stable.py} for the list of $3032$ patterns, the doublings and the second certificate in Section~\ref{sec:div}. In addition, \file{pruefe\_lokal.py} checks the inequality for two vertices of each part that the formal proof uses in all $65\,124$ cases, \file{pruefe\_identitaet.py} tests~\eqref{quad} for $1500$ random drawings with all remainders of $m$ and $n$, and \file{pruefe\_zaehlformel.py} tests~\eqref{exactc}, \eqref{word} and~\eqref{Ve} for $3000$ and~\eqref{corners} for $4000$ random drawings and checks the values of $\Delta(Q)$ in Section~\ref{sec:div}, Lemma~\ref{cells} for up to five wrong edges of each kind, \eqref{free} and~\eqref{weak} for up to eleven wrong edges and $|\beta_j|\le8$, \eqref{pairs} and~\eqref{rows} for up to six vertices of~$Z$, \eqref{pairsA} for up to six vertices of~$B_1$, the numbers in the proof of Lemma~\ref{third} for up to eleven wrong edges of each kind, and Lemma~\ref{classes} for $|\beta_0|,|\beta_1|\le40$. The scripts \file{pruefe\_stern.py} and \file{pruefe\_kante.py} compare~\eqref{star} and the number of crossings on a single wrong edge with a direct count.
+
+For $m=6$ and $n\le24$, all multisets of $n$ types with energy at most $1$ were also listed up to symmetry with three separate programs in C++, Python and Rust, which extend and compare the multisets in different ways. They found the same numbers of multisets for every $n$, and the least energies are the numbers $e(n)$ in Proposition~\ref{energy}. The values for $K_{6,6}$ and $K_{6,7}$ were also confirmed with a SAT solver. The numbers of crossings of the drawings in Section~\ref{sec:upper} were counted from the definition, for $m=5$ and $m=7$ with $n\le40$ (script \file{pruefe\_werte.py}) and for $m\equiv1\pmod3$ with $m\le19$ and $n\le30$ (script \file{pruefe\_familie.py}). This was also done for the drawings in the proof of Theorem~\ref{values}(a) for $m\equiv1\pmod3$, for $3000$ random choices of $m\le16$, $n\le40$, $i$, $k$, $l$ and~$z$, and for all $i$, $k$ and $l$ if $m\le13$ and $n\le40$ (script \file{pruefe\_klassen.py}), and for the drawings in the proof of the last statement in Theorem~\ref{values}(b), for $200$ random choices of the sizes, $k$, $l$, $u$ and~$v$ (script \file{stairs.py}). The drawing of $K_{8,23}$ mentioned after Theorem~\ref{exact} was counted in the same way (script \file{zeichnung8.py}).
 
 Our first proofs for $m=5$ and $m=6$ were based on other certificates. They are still included and give a second proof of $q_5=\frac{71}{114}$ and $q_6=1$ that does not use Lean. The scripts \file{beweis\_pruefen.py} ($m=5$) and \file{beweis\_K6n\_pruefen.py} ($m=6$) recompute $C$ from the definition of a crossing and check dense matrices $P$ in exact integer arithmetic. A matrix $A$ is shown to be positive semidefinite by an identity $A=LL^{\mathsf T}+R$ over the integers (after scaling), where $R$ is diagonally dominant with positive diagonal. For $m=5$ these certificates use compatibility in a stricter sense ($s=s'$ or $2C_{ss'}<C_{ss}+C_{s's'}$, which leaves $761$ types). This is sufficient, because a minimizer with the smallest possible support has this stronger property.
 
@@ -1682,21 +2056,23 @@ With $n=8a+r$, $0\le r\le7$, and $(e_0,\dots,e_7)=(0,0,0,0,1,3,5,8)$, the formul
 
 \section{Open questions}\label{sec:open}
 \begin{enumerate}\setlength{\itemsep}{2pt}
-\item What is the exact value of $\nu_3(K_{m,n})$ for large $m\equiv1\pmod3$ if $n>\frac78m^2$? In this range Theorem~\ref{values}(c) gives $U(m,n)-\nu_3(K_{m,n})$ only up to $O(n^2/m^2)$. Our proof of Theorem~\ref{values}(b) also works for $n\le(\frac89-\varepsilon)\,m^2$ with any $\varepsilon>0$. For larger~$n$ it can be better if one class of the larger part has at most $\lfloor\frac n3\rfloor-3$ vertices. Then it is no longer sufficient to move the edges between $A_1$ and two vertices.
-\item What is the least possible value of $N$ in Theorem~\ref{all}(c) and in Theorem~\ref{values}(b)? A local search found drawings with fewer than $U(m,n)-g(m,n)$ crossings for $m,n\in\{11,14\}$ and for $K_{11,17}$, $K_{11,20}$, $K_{14,17}$ and $K_{14,20}$ (script \file{pruefe\_rest.py}), but none for $K_{17,17}$ and $K_{17,20}$. For $m\equiv1\pmod3$ the formula could be exact even for small~$m$. We tested $207$ pairs with $m\equiv1\pmod3$, $10\le m\le22$ and $m\le n\le1.01\,m^2$. In all of them the best drawing that the search found has exactly $U(m,n)-g(m,n)$ crossings (script \file{compare.py}). For $m=7$ and $7\le n\le65$ we have $U(m,n)-g(m,n)=f_7(n)$, and this remains true for all $n\le120$ if we allow all numbers $i\ge0$ in the definition of~$g$.
-\item For which fixed $m\not\equiv1\pmod3$ is the drawing in~\cite{KPS} asymptotically optimal for $n\to\infty$? By Theorem~\ref{values}(b) this is true with finitely many exceptions. It is true for $m=6$, $8$ and~$9$ and false for $m=5$. For $m=11$, $12$ and $14$ and $n=45$ a local search did not find a drawing with fewer than $U(m,n)$ crossings.
+\item What is the exact value of $\nu_3(K_{m,n})$ for large $m\equiv1\pmod3$ if $n>\omega_nm^2$? In this range Theorem~\ref{values}(c) gives $U(m,n)-\nu_3(K_{m,n})$ only up to $O(n^2/m^2)$. By Theorem~\ref{values}(b) the value is smaller than $U(m,n)-g(m,n)$ from about $n=\omega_nm^2$ on. A small example is a drawing of $K_{13,183}$ with $120\,270$ crossings, one less than $U(m,n)-g(m,n)$ (script \file{stairs.py}). In these drawings one class of the larger part has $\lfloor\frac n3\rfloor-3$ vertices, and edges between $A_1$ and four vertices are changed. We expect that for still larger~$n$ this class has to be even smaller and that edges between $A_1$ and more vertices have to be changed.
+\item What is the least possible value of $N$ in Theorem~\ref{all}(c) and in Theorem~\ref{values}(b)? A local search found drawings with fewer than $U(m,n)-g(m,n)$ crossings for $m,n\in\{11,14\}$ and for $K_{11,17}$, $K_{11,20}$, $K_{14,17}$ and $K_{14,20}$ (script \file{pruefe\_rest.py}), but none for $K_{17,17}$ and $K_{17,20}$. For $m\equiv1\pmod3$ the formula could be exact even for small~$m$. We tested $207$ pairs with $m\equiv1\pmod3$, $10\le m\le22$ and $m\le n\le1.01\,m^2$. In all of them the best drawing that the search found has exactly $U(m,n)-g(m,n)$ crossings (script \file{compare.py}). For $m=7$ and $7\le n\le65$ we have $U(m,n)-g(m,n)=f_7(n)$, and this remains true for all $n\le1039$ if we allow all numbers $i\ge0$ in the definition of~$g$, but not for $n=1040$.
+\item For which fixed $m\not\equiv1\pmod3$ is the drawing in~\cite{KPS} asymptotically optimal for $n\to\infty$? By Theorem~\ref{values}(b) this is true with finitely many exceptions. It is true for $m=6$, $8$ and~$9$ and false for $m=5$. For $m=11$, $12$ and $14$ and $n=45$ a local search did not find a drawing with fewer than $U(m,n)$ crossings (file \file{results.txt}).
 \item What is the limit of $\nu_3(K_{m,n})/n^2$ for $n\to\infty$ and fixed $m\equiv1\pmod3$ with $m\ge10$? By~\eqref{fixedm} we know it up to $O(1/m^2)$. The constant in Theorem~\ref{one} is not optimal for $m\ge7$. For $m=3a+1$ the six types for $m=7$ in Section~\ref{sec:upper} can be extended to $2a+2$ types, which for $m=10$ give the slightly smaller constant $\frac{22151}{11188}\approx1.97989$ (script \file{feste\_m.py}). For $m\le28$ these types satisfy the optimality condition $(Cx)_t\ge x^{\mathsf T}Cx$ for all $t\in\mathcal T_m$, but for $m=31$ a further type is better. So we do not expect a simple formula for all~$m$.
-\item Is the drawing in~\cite{KPS} asymptotically optimal for every number $k\ge4$ of pages, that is, does $\nu_k(K_{m,n})/(m^2n^2)$ converge to $\frac1{4k^2}$ for $m,n\to\infty$? This question is also asked in~\cite{H}. For fixed $m$ and $n\to\infty$ the situation is similar to that for three pages. For $k=4$ a local search found drawings that are better by a constant factor for $m=9$, $10$ and $13$, but none for $m=8$, $11$ and~$12$.
+\item Is the drawing in~\cite{KPS} asymptotically optimal for every number $k\ge4$ of pages, that is, does $\nu_k(K_{m,n})/(m^2n^2)$ converge to $\frac1{4k^2}$ for $m,n\to\infty$? This question is also asked in~\cite{H}. By Theorem~\ref{order8}(c) this quotient is at least $\frac23$ of $\frac1{4k^2}$ in the limit, and by Theorem~\ref{order8}(a) a drawing with fewer crossings needs another order of the vertices. For fixed $m$ and $n\to\infty$ the situation is similar to that for three pages. For $k=4$ a local search found drawings that are better by a constant factor for $m=9$, $10$ and $13$, but none for $m=8$, $11$ and~$12$ (directory \file{four\_pages}).
 \end{enumerate}
 
 \section*{Tool and computational resource disclosure}
 This section follows the recommendation of the Leiden Declaration on Artificial Intelligence and Mathematics~\cite{LD}.
 
-\paragraph{Use of AI.} This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus~5.6 at the effort level Max as the main model. It was carried out in several interactive sessions with code execution, including a separate session in which Claude Fable~5.2 checked version~4. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs and certificates, the formal proof, the literature search and the text.
+\paragraph{Use of AI.} This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus~5.6 at the effort level Max as the main model. Smaller parts were done with Claude Opus~5.5. The work was carried out in several interactive sessions with code execution, including separate sessions in which Claude Fable~5.2 checked versions~4 and~12. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs and certificates, the formal proof, the literature search and the text.
 
-\paragraph{Status of verification.} Theorems~\ref{all} to~\ref{one}, Corollary~\ref{cor} and Theorem~\ref{pages} are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. He has compiled version~4 of the project from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. The results in Section~\ref{sec:small} rely on the enumeration programs. The author has read the whole of version~5, including all written proofs. He has not yet checked the proofs that are new in versions~6 to~12 (Sections~\ref{sec:div}, \ref{sec:values}, \ref{sec:six}, \ref{sec:exact}, \ref{sec:eight} and~\ref{sec:pages}, the ends of Sections~\ref{sec:cases} and~\ref{sec:flag} and in Section~\ref{sec:upper} the proofs of the upper bounds in Theorem~\ref{exact}(c) and in Theorems~\ref{values}, \ref{main} and~\ref{one}). He assumes responsibility for all content.
+\paragraph{Status of verification.} Theorems~\ref{all} to~\ref{one}, Corollary~\ref{cor} and Theorems~\ref{pages} and~\ref{order8} are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. He has compiled version~4 of the project from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. The results in Section~\ref{sec:small} rely on the enumeration programs. The author has read the whole of version~5, including all written proofs. He has not yet checked the proofs that are new in versions~6 to~13 (Sections~\ref{sec:div}, \ref{sec:values}, \ref{sec:six}, \ref{sec:exact}, \ref{sec:eight}, \ref{sec:pages} and~\ref{sec:order}, the ends of Sections~\ref{sec:cases} and~\ref{sec:flag} and in Section~\ref{sec:upper} the proofs of the upper bounds in Theorem~\ref{exact}(c) and in Theorems~\ref{values}, \ref{main} and~\ref{one}). He assumes responsibility for all content.
 
-\paragraph{Software and resources.} Lean~4.37.1, Python with NumPy, SciPy, python-flint, mpmath, PySAT and OR-Tools, C++ programs for the enumeration, for the list $\mathcal L$, for the semidefinite programs with $m\ge7$ and for Theorem~\ref{all}, and a Rust program for one of the checks with $m=6$, on virtual machines with two processor cores and 8~GB of memory each. Compiling the Lean proofs takes about 45 minutes. Computing the certificates of the formal proof takes about one hour for each of $m=5$ and $m=7$, and a few hours for each of $m=8$, $m=9$, Theorem~\ref{all} and Theorem~\ref{pages}.
+\paragraph{Software and resources.} Lean~4.37.1, Python with NumPy, SciPy, python-flint, mpmath, PySAT and OR-Tools, C++ programs for the enumeration, for the list $\mathcal L$, for the semidefinite programs with $m\ge7$ and for Theorem~\ref{all}, and a Rust program for one of the checks with $m=6$, on virtual machines with two processor cores and 8~GB of memory each. Compiling the Lean proofs takes about 50 minutes. Computing the certificates of the formal proof takes about one hour for each of $m=5$ and $m=7$, and a few hours for each of $m=8$, $m=9$, Theorem~\ref{all} and Theorem~\ref{pages}.
+
+\paragraph{Changes since version 12.} Theorem~\ref{values}(b) now gives the exact range in which the formula holds for $m\equiv1\pmod3$. In version~12 the condition was $n\le\frac78m^2$. New are the last statement of this part, the drawings for it in Section~\ref{sec:upper} and Lemma~\ref{third}, and Lemma~\ref{classes} covers a larger range. Theorem~\ref{pages}(b) and~(c) are new: for four to eight pages the lower bound has a smaller error term, and the factors hold for all $m,n\ge200$. Theorem~\ref{order8} and Section~\ref{sec:order} are new. Several explanations and proofs are more precise after a check of version~12. In the proof of Proposition~\ref{normal34} one constant was wrong, but the argument is the same. No theorem was affected.
 
 \paragraph{Changes since version 11.} Theorem~\ref{values}(c) now gives $U(m,n)-\nu_3(K_{m,n})=\frac{n^2}{6m}$ up to $O(n+\frac{n^2}{m^2})$ for all $m\le n$ with $m\equiv1\pmod3$. In version~11 it only said that this difference lies between $(\frac16-\varepsilon)\frac{n^2}m$ and $(\frac16+\varepsilon)\frac{n^2}m$ if $m$ and $\frac nm$ are large enough. Formula~\eqref{fixedm} for fixed $m$ is new. The proof is now in Section~\ref{sec:values} (Lemma~\ref{rough} and~\eqref{roughc}), and the old proof at the end of Section~\ref{sec:div} is omitted. Theorem~\ref{all}(e) is new. For its proof, Proposition~\ref{normal34} and Lemma~\ref{frame} are now stated for all drawings with at most $(\frac1{36}+\delta)m^2n^2$ crossings. Theorem~\ref{exact}(c) holds for all $n\ge39$ instead of $n\ge198$, with a new proof in Section~\ref{sec:eight}, and its bound for all $n$ is stronger. All theorems have the same numbers as before.
 
@@ -1745,10 +2121,19 @@ The file \file{Challenge.lean} contains the definitions and, among others, the f
 \file{\mbox{\ \ }(h : IsBookCrossingNumber m n 3 c) :}\\*
 \file{\mbox{\ \ }c + gain m n $\le$ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)}
 
-\file{theorem crossing\_number\_Kmn\_exact : $\exists$ N : Nat, $\forall$ m n c : Nat,}\\*
-\file{\mbox{\ \ }N $\le$ m $\to$ m $\le$ n $\to$ m \% 3 $\ne$ 1 $\lor$ 8 * n $\le$ 7 * (m * m) $\to$}\\*
-\file{\mbox{\ \ \ \ }IsBookCrossingNumber m n 3 c $\to$}\\*
+\file{theorem crossing\_number\_Kmn\_exact (p q : Nat) : $\exists$ N : Nat, $\forall$ m n c : Nat,}\\*
+\file{\mbox{\ \ }N $\le$ m $\to$ m $\le$ n $\to$ m \% 3 $\ne$ 1 $\lor$ (q * n $\le$ p * (m * m) $\land$}\\*
+\file{\mbox{\ \ \ \ }(n \% 3 = 0 $\land$ 27 * p < 26 * q $\lor$ n \% 3 = 1 $\land$ 18 * p < 17 * q}\\*
+\file{\mbox{\ \ \ \ \ \ }$\lor$ n \% 3 = 2 $\land$ 33 * p < 40 * q)) $\to$}\\*
+\file{\mbox{\ \ }IsBookCrossingNumber m n 3 c $\to$}\\*
 \file{\mbox{\ \ \ \ }c + gain m n = (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)}
+
+\file{theorem crossing\_number\_Kmn\_beyond (p q : Nat) : $\exists$ N : Nat, $\forall$ m n c : Nat,}\\*
+\file{\mbox{\ \ }N $\le$ m $\to$ m $\le$ n $\to$ m \% 3 = 1 $\to$ p * (m * m) $\le$ q * n $\to$}\\*
+\file{\mbox{\ \ \ \ }n \% 3 = 0 $\land$ 26 * q < 27 * p $\lor$ n \% 3 = 1 $\land$ 17 * q < 18 * p}\\*
+\file{\mbox{\ \ \ \ \ \ }$\lor$ n \% 3 = 2 $\land$ 40 * q < 33 * p $\to$}\\*
+\file{\mbox{\ \ }IsBookCrossingNumber m n 3 c $\to$}\\*
+\file{\mbox{\ \ \ \ }c + gain m n < (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)}
 
 \file{theorem crossing\_number\_Kmn\_threshold (p q : Nat) : $\exists$ N : Nat, $\forall$ m n c : Nat,}\\*
 \file{\mbox{\ \ }N $\le$ m $\to$ m $\le$ n $\to$ m \% 3 = 1 $\to$ IsBookCrossingNumber m n 3 c $\to$}\\*
@@ -1869,6 +2254,80 @@ The file \file{Challenge.lean} contains the definitions and, among others, the f
 \file{\mbox{\ \ \ \ }$\le$ 100000 * c + 25000 * (m * n * (m + n))}\\*
 \file{\mbox{\ \ \ \ }$\land$ 256 * c $\le$ m * (m - 1) * (n * (n - 1))}
 
+\file{theorem crossing\_number\_pages\_large (m n k p q c : Nat)}\\*
+\file{\mbox{\ \ }(hk : (k, p, q) $\in$ [(4, 153, 10000), (5, 467, 50000), (6, 61, 10000),}\\*
+\file{\mbox{\ \ \ \ }(7, 211, 50000), (8, 307, 100000)])}\\*
+\file{\mbox{\ \ }(hm : 200 $\le$ m) (hn : 200 $\le$ n) (h : IsBookCrossingNumber m n k c) :}\\*
+\file{\mbox{\ \ }4 * k * p * (m * m * (n * n)) + k * q * (m * n)}\\*
+\file{\mbox{\ \ \ \ }$\le$ q * (4 * k * c + m * n * (m + n))}
+
+\file{theorem crossing\_number\_pages\_upper\_classes (m n k c : Nat) (hk : 0 < k)}\\*
+\file{\mbox{\ \ }(h : IsBookCrossingNumber m n k c) :}\\*
+\file{\mbox{\ \ }4 * c $\le$ m / k * (m + m \% k - k) * (n / k * (n + n \% k - k))}
+
+\file{theorem crossing\_number\_pages\_ratio (m n k r c : Nat)}\\*
+\file{\mbox{\ \ }(hk : (k, r) $\in$ [(4, 103), (5, 108), (6, 115), (7, 123), (8, 131)])}\\*
+\file{\mbox{\ \ }(hm : 200 $\le$ m) (hn : 200 $\le$ n) (h : IsBookCrossingNumber m n k c) :}\\*
+\file{\mbox{\ \ }100 * (m / k * (m + m \% k - k) * (n / k * (n + n \% k - k))) $\le$ r * (4 * c)}
+
+\hspace*{-1.2em}\textrm{Theorem~\ref{order8}.}\nopagebreak
+
+\file{def Before (t x y : Nat) : Prop :=}\\*
+\file{\mbox{\ \ }(t $\le$ x $\land$ x < y) $\lor$ (x < y $\land$ y < t) $\lor$ (y < t $\land$ t $\le$ x)}
+
+\file{def classSize \{m k : Nat\} ($\alpha$ : Fin m $\to$ Fin k) (c : Fin k) : Nat :=}\\*
+\file{\mbox{\ \ }sumFin m fun i => if $\alpha$ i = c then 1 else 0}
+
+\file{def ClassOrder \{m n k : Nat\} (D : BookDrawing m n k)}\\*
+\file{\mbox{\ \ \ \ }($\alpha$ : Fin m $\to$ Fin k) ($\beta$ : Fin n $\to$ Fin k) : Prop :=}\\*
+\file{\mbox{\ \ }$\exists$ t, $\forall$ i p, Before t (D.a i) (D.b p) $\leftrightarrow$ $\alpha$ i $\le$ $\beta$ p}
+
+\file{def Periodic \{m n k : Nat\} (D : BookDrawing m n k) : Prop :=}\\*
+\file{\mbox{\ \ }$\forall$ i j, (sumFin m fun l =>}\\*
+\file{\mbox{\ \ \ \ \ \ }if Before (D.a i) (D.a l) (D.a j) then 1 else 0) = m / k $\to$}\\*
+\file{\mbox{\ \ \ \ }(sumFin n fun p => if Before (D.a i) (D.b p) (D.a j) then 1 else 0) = n / k}
+
+\file{def Alternating \{m n k : Nat\} (D : BookDrawing m n k) : Prop :=}\\*
+\file{\mbox{\ \ }($\forall$ i j, D.a i < D.a j $\to$ $\exists$ p, D.a i < D.b p $\land$ D.b p < D.a j) $\land$}\\*
+\file{\mbox{\ \ \ \ }$\forall$ p q, D.b p < D.b q $\to$ $\exists$ i, D.b p < D.a i $\land$ D.a i < D.b q}
+
+\file{def alternatingNumber (n k s : Nat) : Int :=}\\*
+\file{\mbox{\ \ }6 * s \textasciicircum{} 2 * n \textasciicircum{} 2 - 6 * k * s \textasciicircum{} 2 * (s + 1) * n + 3 * k * s \textasciicircum{} 2 * (s + 1) \textasciicircum{} 2}\\*
+\file{\mbox{\ \ \ \ }+ (k - 2) * n * s * (s + 1) * (2 * s + 1)}
+
+\file{theorem crossing\_number\_class\_order (m n k : Nat) (hk : 2 $\le$ k)}\\*
+\file{\mbox{\ \ \ \ }($\alpha$ : Fin m $\to$ Fin k) ($\beta$ : Fin n $\to$ Fin k)}\\*
+\file{\mbox{\ \ \ \ }(h$\alpha$ : $\forall$ c, classSize $\alpha$ c = m / k $\lor$ classSize $\alpha$ c = m / k + 1)}\\*
+\file{\mbox{\ \ \ \ }(h$\beta$ : $\forall$ c, classSize $\beta$ c = n / k $\lor$ classSize $\beta$ c = n / k + 1) :}\\*
+\file{\mbox{\ \ }($\exists$ D : BookDrawing m n k, ClassOrder D $\alpha$ $\beta$ $\land$}\\*
+\file{\mbox{\ \ \ \ }($\forall$ i p, (D.page i p).val = (($\alpha$ i).val + ($\beta$ p).val) \% k) $\land$}\\*
+\file{\mbox{\ \ \ \ }4 * crossings D = m / k * (m + m \% k - k) * (n / k * (n + n \% k - k))) $\land$}\\*
+\file{\mbox{\ \ \ \ }$\forall$ D : BookDrawing m n k, ClassOrder D $\alpha$ $\beta$ $\to$}\\*
+\file{\mbox{\ \ \ \ \ \ }m / k * (m + m \% k - k) * (n / k * (n + n \% k - k)) $\le$ 4 * crossings D}
+
+\file{theorem crossing\_number\_periodic (m n k : Nat) (hk : 2 $\le$ k)}\\*
+\file{\mbox{\ \ \ \ }(hm : k $\mid$ m) (hn : k $\mid$ n) (D : BookDrawing m n k) (h : Periodic D) :}\\*
+\file{\mbox{\ \ }m / k * (m - k) * (n / k * (n - k)) $\le$ 4 * crossings D}
+
+\file{theorem crossing\_number\_alternating (n k : Nat) (hk : 2 $\le$ k) :}\\*
+\file{\mbox{\ \ }($\exists$ D : BookDrawing n n k, Alternating D $\land$}\\*
+\file{\mbox{\ \ \ \ }6 * (crossings D : Int) = alternatingNumber n k (n / k)) $\land$}\\*
+\file{\mbox{\ \ \ \ }$\forall$ D : BookDrawing n n k, Alternating D $\to$}\\*
+\file{\mbox{\ \ \ \ \ \ }alternatingNumber n k (n / k) $\le$ 6 * crossings D}
+
+\file{theorem crossing\_number\_two\_pages (m n c : Nat)}\\*
+\file{\mbox{\ \ }(h : IsBookCrossingNumber m n 2 c) :}\\*
+\file{\mbox{\ \ }c = m / 2 * ((m - 1) / 2) * (n / 2 * ((n - 1) / 2))}
+
+\file{theorem crossing\_number\_pages\_lower (m n k c : Nat) (hk : 2 $\le$ k)}\\*
+\file{\mbox{\ \ }(h : IsBookCrossingNumber m n k c) :}\\*
+\file{\mbox{\ \ }(8 * k + 3) * (m * m * (n * n)) + 12 * (k * k * k) * (m * n)}\\*
+\file{\mbox{\ \ \ \ }$\le$ 12 * (k * k * k) * (4 * c + m * n * (m + n))}
+
+\file{theorem crossing\_number\_pages\_three\_halves (m n k c : Nat) (hk : 2 $\le$ k)}\\*
+\file{\mbox{\ \ }(hm : 8 * (k * k * k) $\le$ m) (hn : 8 * (k * k * k) $\le$ n)}\\*
+\file{\mbox{\ \ }(h : IsBookCrossingNumber m n k c) :}\\*
+\file{\mbox{\ \ }2 * (m / k * (m + m \% k - k) * (n / k * (n + n \% k - k))) < 3 * (4 * c)}
 }\smallskip
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{1pt plus 1pt}
@@ -1880,9 +2339,11 @@ The file \file{Challenge.lean} contains the definitions and, among others, the f
 \bibitem{KP} E.~de~Klerk, D.~V.~Pasechnik, \emph{Improved lower bounds for the 2-page crossing numbers of $K_{m,n}$ and $K_n$ via semidefinite programming}, SIAM Journal on Optimization 22 (2012), 581--595, arXiv:1110.4824.
 \bibitem{KPS} E.~de~Klerk, D.~V.~Pasechnik, G.~Salazar, \emph{Book drawings of complete bipartite graphs}, Discrete Applied Mathematics 167 (2014), 80--93, arXiv:1210.2918.
 \bibitem{H} P.~Hungerländer, \emph{The $k$-page crossing number of the complete graph}, version~10, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25677296}.
+\bibitem{HC} P.~Hungerländer, \emph{A crossing lemma with constant $\frac2{27}$}, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25688183}.
 \bibitem{JPH} G.~Jeong, S.~Park, J.~Hyun, S.~Oum, H.~Yang, \emph{Formalizing flag algebras in Lean}, arXiv:2607.23500, 2026.
 \bibitem{LD} J.~Alper et al., \emph{Leiden Declaration on Artificial Intelligence and Mathematics}, June 2026, arXiv:2609.35334.
 \bibitem{OAI} OpenAI, \emph{The crossing number of complete bipartite graphs}, preprint, 23 September 2026, \url{https://github.com/openai/math}.
+\bibitem{OAIn} OpenAI, \emph{The crossing number of complete graphs}, preprint, 23 September 2026, \url{https://github.com/openai/math}.
 \bibitem{Raz} A.~A.~Razborov, \emph{Flag algebras}, Journal of Symbolic Logic 72 (2007), 1239--1282.
 \bibitem{Sch} M.~Schaefer, \emph{The graph crossing number and its variants: a survey}, Electronic Journal of Combinatorics, Dynamic Survey DS21, ninth edition (2026).
 \bibitem{SS} M.~Schaefer, D.~\v{S}tefankovi\v{c}, \emph{Crossing numbers of complete graphs: the independent odd crossing number}, arXiv:2611.21516, 2026.

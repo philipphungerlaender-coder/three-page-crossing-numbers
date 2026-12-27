@@ -2,9 +2,10 @@
 """Checks a one-page certificate without Lean. The numbers are read from the Lean file (OnePage/Data<k>.lean).
 
 For every cyclic order of four a-vertices and four b-vertices and every set g of edges between them (10 * 2^16 cases) it computes, in integers,
-    A * X(g) + D - sum of the weights of the edges in g - S(g),
-where X(g) is eight times the number of crossings of g and S(g) is the sum of the products over all 576 ways to name the vertices, and checks that no value is negative.
-It then checks that the weights of the sixteen edges have the sum >= 576 B + k D. This gives the constant B / (2 A).
+    A * X(g) + D - sum of the weights of the edges in g - E * Y(g) - S(g),
+where X(g) is eight times the number of crossings of g, Y(g) is 24 times the number of pairs of edges of g with a common vertex and S(g) is the sum of the products over all 576 ways
+to name the vertices, and checks that no value is negative. It then checks that the weights of the sixteen edges have the sum >= 576 B + k D.
+This gives the constant (k B + 2 E) / (2 k A) for all m and n, and the smaller error term for m, n >= A / (2 E).
 
 The geometry is written from scratch here, this file does not use the programs that produced the certificate.
 Usage: python3 pruefe_eine_seite.py Data4.lean [Data5.lean ...]"""
@@ -21,13 +22,13 @@ def read(path):
     for name,body in re.findall(r"def (\w+) : List Nat := \[(.*?)\]",s,re.S):
         t,r=re.fullmatch(r"\w+?_([ab])_(\d+)",name).groups(); rows["ab".index(t),int(r)]=[int(x,16) for x in re.sub(r"\s","",body).split(",") if x]
     assert len(rows)==32
-    A,B=(int(re.search(rf"\n  {c} := (\d+)",s).group(1)) for c in "AB"); tail=s[s.index("\n  dd :="):]
+    A,B,E=(int(re.search(rf"\n  {c} := (\d+)",s).group(1)) for c in "ABE"); tail=s[s.index("\n  dd :="):]
     dd=[int(x) for x in re.search(r"dd := \[([\d, ]+)\]",tail).group(1).split(",")]
     lists=lambda t:[[int(x) for x in y.split(",")] for y in re.findall(r"\[([\d, ]+)\]",t)]
     wp=lists(tail[tail.index("wp :="):tail.index("wn :=")]); wn=lists(tail[tail.index("wn :="):]); assert len(dd)==len(wp)==len(wn)==10 and all(len(x)==16 for x in wp+wn)
     for t in "ab":  # the tree in the file lists the tables in the order of their numbers
         body=re.search(rf"def \w+_{t} : T \(List Nat\) 4 :=\n(.*?)\n(?=def)",s,re.S).group(1); assert [int(x) for x in re.findall(rf"_{t}_(\d+)",body)]==list(range(16))
-    return k,A,B,dd,np.array(wp)-np.array(wn),rows
+    return k,A,B,E,dd,np.array(wp)-np.array(wn),rows
 
 def products(rows):
     """Q[t][r][x][y] = sum over all rows of (entry x) * (entry y)"""
@@ -40,10 +41,11 @@ def products(rows):
     return Q
 
 def check(path):
-    k,A,B,dd,weights,rows=read(path); Q=products(rows); g=np.arange(1<<16); good=True
+    k,A,B,E,dd,weights,rows=read(path); Q=products(rows); g=np.arange(1<<16); good=True
     for order,D,w in zip(ORDERS,dd,weights):
         a=list(order); b=[x for x in range(8) if x not in order]; e=[[(g>>(4*i+j))&1 for j in range(4)] for i in range(4)]
         inside=lambda p,q,x:min(p,q)<x<max(p,q)
+        Y=24*(sum(e[i][j]*e[i][j2] for i in range(4) for j,j2 in itertools.combinations(range(4),2))+sum(e[i][j]*e[i2][j] for j in range(4) for i,i2 in itertools.combinations(range(4),2)))
         X=np.zeros(1<<16,np.int64); S=np.zeros(1<<16,np.int64)
         for i,i2 in itertools.combinations(range(4),2):
             for j,j2 in itertools.permutations(range(4),2):
@@ -62,10 +64,10 @@ def check(path):
                     return 32*arc+e[i][j0]+2*e[i][j1]+4*e[i0][j]+8*e[i1][j]+16*e[i][j]
                 for i2,i3 in itertools.permutations([x for x in range(4) if x not in (i0,i1)]):
                     for j2,j3 in itertools.permutations([x for x in range(4) if x not in (j0,j1)]): S+=Q[t][r,flag(i2,j2),flag(i3,j3)]
-        value=A*X+D-sum(int(w[4*i+j])*e[i][j] for i in range(4) for j in range(4))-S; rest=int(w.sum())-576*B-k*D
+        value=A*X+D-sum(int(w[4*i+j])*e[i][j] for i in range(4) for j in range(4))-E*Y-S; rest=int(w.sum())-576*B-k*D
         good&=bool(value.min()>=0) and rest>=0
         print("  order "+"".join("a" if x in order else "b" for x in range(8))+f": smallest value {value.min()}, sum of the weights - (576 B + k D) = {rest}",flush=True)
-    print(f"{path}: {k} pages, constant B/(2A) = {B/(2*A):.8f} = {200*k*k*B/A:.2f} percent of 1/(4k^2), "+("OK" if good else "NOT OK"),flush=True)
+    c=(k*B+2*E)/(2*k*A); print(f"{path}: {k} pages, constant {c:.8f} = {400*k*k*c:.2f} percent of 1/(4k^2), smaller error term for m, n >= {-(-A//(2*E)) if E else 'infinity'}, "+("OK" if good else "NOT OK"),flush=True)
     return good
 
 if __name__=="__main__": sys.exit(0 if all([check(p) for p in sys.argv[1:]]) else 1)

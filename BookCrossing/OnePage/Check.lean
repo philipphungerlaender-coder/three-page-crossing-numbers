@@ -13,8 +13,11 @@ noncomputable def linR (l : List Nat) : Nat := nsumR (fun e => Nat.mul (ent l e)
 noncomputable def lhsR (C : Cert) (w : Nat) : Nat :=
   Nat.add (Nat.mul C.A (nsumR (fun p => maskR 1 48 p.1 p.2 true true 16) (litX w)))
     (Nat.add (Nat.mul (Nat.add (ent C.dd w) (Nat.mul CC (litT w).length)) (repR 48 16)) (linR (gl [] C.wn w)))
+/-- the pairs of edges with a common vertex in packed form -/
+noncomputable def adjR : Nat := nsumR (fun p => maskR 1 48 p.1 p.2 true true 16) adj
 /-- the right side -/
-noncomputable def rhsR (C : Cert) (w : Nat) : Nat := Nat.add (sortR (fun s => permSR s (famR C s.fam s.g s.h)) (litT w)) (linR (gl [] C.wp w))
+noncomputable def rhsR (C : Cert) (w : Nat) : Nat :=
+  Nat.add (sortR (fun s => permSR s (famR C s.fam s.g s.h)) (litT w)) (Nat.add (linR (gl [] C.wp w)) (Nat.mul (Nat.mul 24 C.E) adjR))
 theorem linR_eq (l : List Nat) : linR l = linN l := by
   unfold linR linN
   rw [nsumR_eq]
@@ -26,7 +29,7 @@ noncomputable def okW (C : Cert) (w : Nat) : Bool := geR 47 16 (lhsR C w) (rhsR 
 /-- all numbers are small enough for the digits -/
 def okB (C : Cert) (w : Nat) : Bool :=
   Nat.blt (Nat.add (Nat.mul C.A (litX w).length) (Nat.add (Nat.add (ent C.dd w) (Nat.mul CC (litT w).length)) (nsum (ent (gl [] C.wn w)) sixteen))) (Nat.pow 2 47) &&
-    Nat.blt (Nat.add (Nat.mul (litT w).length 549755813888) (nsum (ent (gl [] C.wp w)) sixteen)) (Nat.pow 2 47)
+    Nat.blt (Nat.add (Nat.mul (litT w).length 549755813888) (Nat.add (nsum (ent (gl [] C.wp w)) sixteen) (Nat.mul (Nat.mul 24 C.E) 48))) (Nat.pow 2 47)
 /-- the weights of the edges are large enough for `k` pages -/
 def okK (C : Cert) (k w : Nat) : Bool :=
   Nat.ble (Nat.add (Nat.add (Nat.mul 576 C.B) (Nat.mul k (ent C.dd w))) (nsum (ent (gl [] C.wn w)) sixteen)) (nsum (ent (gl [] C.wp w)) sixteen)
@@ -69,9 +72,34 @@ theorem xN_eq {w : Nat} (hw : w ∈ ten) : pack 48 16 (xF w) = nsum (fun p => ma
   rw [ble_false h2, ble_false h3]
   cases f p.1 <;> cases f p.2 <;> rfl
 
+def yF (f : Nat → Bool) : Nat := nsum (fun p : Nat × Nat => bif f p.1 && f p.2 then 1 else 0) adj
+theorem yF_le (f : Nat → Bool) : yF f ≤ 48 := by
+  have h := nsum_le (F := fun p : Nat × Nat => bif f p.1 && f p.2 then 1 else 0) (G := fun _ => 1) (L := adj) fun p _ => by cases f p.1 && f p.2 <;> simp
+  rw [nsum_const, Nat.mul_one] at h; exact h
+theorem yN_eq : pack 48 16 yF = adjR := by
+  unfold adjR
+  rw [nsumR_eq]
+  show pack 48 16 (fun f => nsum (fun p : Nat × Nat => bif f p.1 && f p.2 then 1 else 0) adj) = _
+  rw [pack_nsum 48 16 fun (p : Nat × Nat) f => bif f p.1 && f p.2 then 1 else 0]
+  apply nsum_congr
+  intro p hp
+  obtain ⟨h1, h2, h3⟩ := adj_ok p hp
+  rw [maskR_eq, mask_eq 1 48 h1]
+  apply pack_congr
+  intro f _
+  unfold cond
+  rw [ble_false h2, ble_false h3]
+  cases f p.1 <;> cases f p.2 <;> rfl
+theorem yF_int (f : Nat → Bool) : ((yF f : Nat) : Int) = lsum (valX f) adj := by
+  unfold yF
+  rw [nsum_int]
+  refine lsum_ext (fun p => ?_) _
+  unfold valX
+  cases f p.1 && f p.2 <;> rfl
+
 /-- left and right side as functions of the graph -/
 def lhsF (C : Cert) (w : Nat) (f : Nat → Bool) : Nat := C.A * xF w f + ((ent C.dd w + CC * (litT w).length) + linF (gl [] C.wn w) f)
-def rhsF (C : Cert) (w : Nat) (f : Nat → Bool) : Nat := nsum (fun s => ((CC : Int) + valS C f s).toNat) (litT w) + linF (gl [] C.wp w) f
+def rhsF (C : Cert) (w : Nat) (f : Nat → Bool) : Nat := nsum (fun s => ((CC : Int) + valS C f s).toNat) (litT w) + (linF (gl [] C.wp w) f + 24 * C.E * yF f)
 theorem lhs_pack (C : Cert) {w : Nat} (hw : w ∈ ten) : pack 48 16 (lhsF C w) = lhsN C w := by
   show pack 48 16 (fun f => C.A * xF w f + ((ent C.dd w + CC * (litT w).length) + linF (gl [] C.wn w) f)) = _
   rw [pack_add 48 16 (fun f => C.A * xF w f) (fun f => (ent C.dd w + CC * (litT w).length) + linF (gl [] C.wn w) f), pack_smul, xN_eq hw,
@@ -157,10 +185,12 @@ theorem rhs_pack (C : Cert) (hC : shortC C = true) {w : Nat} (hw : w ∈ ten) : 
       (fun s f => by have h := fam_bound C hC s.fam s.g s.h f; generalize (CC : Int) + famF C s.fam s.g s.h f = z at *; have e : (2 : Nat) ^ 39 = 549755813888 := by decide
                      rw [e]; omega)
       (fun s f n x hn => by rw [famF_local C s.fam s.g s.h f n x hn]) (fun s => famR C s.fam s.g s.h) (fun s hs => by rw [famR_eq]; exact fam_pack C hC s.fam s.g (goodS_h (hg s hs)).1)
-  show pack 48 16 (fun f => nsum (fun s => ((CC : Int) + valS C f s).toNat) (litT w) + linF (gl [] C.wp w) f) = _
-  rw [pack_add 48 16 (fun f => nsum (fun s => ((CC : Int) + valS C f s).toNat) (litT w)) (linF (gl [] C.wp w)), linN_eq, e0]
+  show pack 48 16 (fun f => nsum (fun s => ((CC : Int) + valS C f s).toNat) (litT w) + (linF (gl [] C.wp w) f + 24 * C.E * yF f)) = _
+  rw [pack_add 48 16 (fun f => nsum (fun s => ((CC : Int) + valS C f s).toNat) (litT w)) (fun f => linF (gl [] C.wp w) f + 24 * C.E * yF f),
+    pack_add 48 16 (linF (gl [] C.wp w)) (fun f => 24 * C.E * yF f), pack_smul, linN_eq, yN_eq, e0]
   unfold rhsR
-  rw [Nat.add_eq, linR_eq]
+  rw [Nat.add_eq, Nat.add_eq, linR_eq]
+  rfl
 theorem xF_int (w : Nat) (f : Nat → Bool) : ((xF w f : Nat) : Int) = lsum (valX f) (litX w) := by
   unfold xF
   rw [nsum_int]
@@ -169,11 +199,11 @@ theorem xF_int (w : Nat) (f : Nat → Bool) : ((xF w f : Nat) : Int) = lsum (val
   cases f p.1 && f p.2 <;> rfl
 /-- the inequality for one page and one of the ten cyclic orders -/
 theorem word_ineq (C : Cert) (hC : shortC C = true) {w : Nat} (hw : w ∈ ten) (h1 : okW C w = true) (h2 : okB C w = true) {f : Nat → Bool} (hf : Low 16 f) :
-    lsum (valS C f) (litT w) + linF (gl [] C.wp w) f ≤ C.A * lsum (valX f) (litX w) + ent C.dd w + linF (gl [] C.wn w) f := by
+    lsum (valS C f) (litT w) + linF (gl [] C.wp w) f + 24 * C.E * lsum (valX f) adj ≤ C.A * lsum (valX f) (litX w) + ent C.dd w + linF (gl [] C.wn w) f := by
   unfold okB at h2
   rw [Bool.and_eq_true] at h2
   have b1 : C.A * (litX w).length + (ent C.dd w + CC * (litT w).length + nsum (ent (gl [] C.wn w)) sixteen) < 2 ^ 47 := lt_of_blt h2.1
-  have b2 : (litT w).length * 549755813888 + nsum (ent (gl [] C.wp w)) sixteen < 2 ^ 47 := lt_of_blt h2.2
+  have b2 : (litT w).length * 549755813888 + (nsum (ent (gl [] C.wp w)) sixteen + 24 * C.E * 48) < 2 ^ 47 := lt_of_blt h2.2
   have k1 : ∀ f, lhsF C w f < 2 ^ 47 := by
     intro f
     refine Nat.lt_of_le_of_lt ?_ b1
@@ -181,7 +211,7 @@ theorem word_ineq (C : Cert) (hC : shortC C = true) {w : Nat} (hw : w ∈ ten) (
   have k2 : ∀ f, rhsF C w f < 2 ^ 47 := by
     intro f
     refine Nat.lt_of_le_of_lt ?_ b2
-    refine Nat.add_le_add ?_ (linF_le _ f)
+    refine Nat.add_le_add ?_ (Nat.add_le_add (linF_le _ f) (Nat.mul_le_mul_left _ (yF_le f)))
     rw [← nsum_const]
     apply nsum_le
     intro s _
@@ -191,7 +221,7 @@ theorem word_ineq (C : Cert) (hC : shortC C = true) {w : Nat} (hw : w ∈ ten) (
   have h := geR_pack 47 16 (lhsF C w) (rhsF C w) k1 k2 h1' f hf
   have h' : ((rhsF C w f : Nat) : Int) ≤ ((lhsF C w f : Nat) : Int) := by exact_mod_cast h
   unfold rhsF lhsF at h'
-  rw [Int.natCast_add, Int.natCast_add, Int.natCast_add, Int.natCast_add, Int.natCast_mul, Int.natCast_mul, xF_int, nsum_int] at h'
+  rw [Int.natCast_add, Int.natCast_add, Int.natCast_add, Int.natCast_add, Int.natCast_add, Int.natCast_mul (24 * C.E), Int.natCast_mul 24, Int.natCast_mul, Int.natCast_mul, xF_int, yF_int, nsum_int, show ((24 : Nat) : Int) = 24 from rfl] at h'
   have e : lsum (fun s => ((((CC : Int) + valS C f s).toNat : Nat) : Int)) (litT w) = CC * (litT w).length + lsum (valS C f) (litT w) := by
     rw [← lsum_const, ← lsum_add]
     refine lsum_ext (fun s => ?_) _

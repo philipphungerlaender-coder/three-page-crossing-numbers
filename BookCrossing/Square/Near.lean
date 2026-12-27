@@ -3,13 +3,66 @@ import BookCrossing.Square.Dirty
 # What the vertices of `A_{c+2}` with a wrong edge to `B_c` cost
 
 Almost all vertices of `B_c` have a wrong edge to the last vertex of `A_{c+2}` and no other wrong edge to `A_{c+2}`. Therefore every other vertex of `A_{c+2}` with a wrong edge to `B_c` is in conflict with it, or it is responsible for an additional cost of the words of `B_c`.
-`Cor3.dirty_pay`: each of these vertices costs at least `P`, where `P` is a small multiple of `b`, and it costs `2 b + P` if it is not among the last `a / q` vertices of `A_{c+2}`.
+`Cor3.dirty_pay`: each of these vertices costs at least `P`, where `P` is at most `0.6 b`, and it costs `2 b + P` if it is not among the last `a / q` vertices of `A_{c+2}`.
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Ratio
 
 /-- `10 ^ 24` -/
 local notation "𝓔" => (1000000000000000000000000 : Int)
+
+/-- the last vertex of a part of a group -/
+theorem Ord.last_in {n : Nat} {J : Fin n → Nat} {R : Fin n → Fin n → Bool} (h : Ord J R) {S : Fin n → Bool} {c : Nat} (hS : ∀ v, S v = true → J v = c) {v : Fin n} (hv : S v = true) :
+    ∃ u, S u = true ∧ ∀ w, S w = true → w = u ∨ R w u = true := by
+  have key : ∀ (k : Nat) (v : Fin n), rg R v ≤ k → S v = true → ∃ u, S u = true ∧ ∀ w, S w = true → w = u ∨ R w u = true := by
+    intro k
+    induction k with
+    | zero =>
+      refine fun v hk hv => ⟨v, hv, fun w hw => ?_⟩
+      rcases h.tot w v ((hS w hw).trans (hS v hv).symm) with e | e | e
+      · exact Or.inl e
+      · exact Or.inr e
+      · have := ex_su (P := fun u => R v u) e
+        unfold rg at hk; omega
+    | succ k ih =>
+      intro v hk hv
+      by_cases g : ∃ w, S w = true ∧ R v w = true
+      · obtain ⟨w, h1, h2⟩ := g
+        exact ih w (by have := h.rev.lf_lt h2; have e1 : lf (fun v w => R w v) w = rg R w := rfl; have e2 : lf (fun v w => R w v) v = rg R v := rfl; omega) h1
+      · refine ⟨v, hv, fun w hw => ?_⟩
+        rcases h.tot w v ((hS w hw).trans (hS v hv).symm) with e | e | e
+        · exact Or.inl e
+        · exact Or.inr e
+        · exact absurd ⟨w, hw, e⟩ g
+  exact key (rg R v).toNat v (by have := rg_nonneg (R := R) v; omega) hv
+/-- the number of the first vertices of a group -/
+theorem Ord.few_first {n : Nat} {J : Fin n → Nat} {R : Fin n → Fin n → Bool} (h : Ord J R) {S : Fin n → Bool} {c : Nat} (hS : ∀ v, S v = true → J v = c) {k K : Int} (hk : 0 ≤ k) (hK : 0 ≤ K) (hv : ∀ v, S v = true → k * lf R v ≤ K) :
+    k * (su fun v => bi (S v)) ≤ K + k := by
+  by_cases g : ∃ v, S v = true
+  · obtain ⟨v, g⟩ := g
+    obtain ⟨u, u1, u2⟩ := h.last_in hS g
+    have k1 : (su fun v => bi (S v)) ≤ (su fun w => bi (R w u)) + su fun w => bi (decide (u = w)) := by
+      rw [← su_add]
+      refine su_le fun w => ?_
+      cases e : S w
+      · exact Int.add_nonneg (bi_nonneg _) (bi_nonneg _)
+      · rcases u2 w e with f | f
+        · rw [f, decide_eq_true rfl]; have := bi_nonneg (R u u); rw [bi_true (p := true) rfl]; omega
+        · rw [f]; have := bi_nonneg (decide (u = w)); rw [bi_true (p := true) rfl]; omega
+    rw [su_eq1] at k1
+    have k2 := Int.mul_le_mul_of_nonneg_left k1 hk
+    have k3 := hv u u1
+    rw [Int.mul_add, Int.mul_one] at k2
+    unfold lf at k3; omega
+  · rw [su_zero fun v => bi_false (Bool.eq_false_iff.2 fun e => g ⟨v, e⟩), Int.mul_zero]; omega
+/-- a part of a group whose pairs cost little is small -/
+theorem few_pairs2 {u b P T : Int} (hb : 1000 ≤ b) (e : u * u = u + 2 * P) (h1 : 4 * P ≤ T) (h2 : 100000 * T ≤ b * b) : 100 * u ≤ b := by
+  rcases (by omega : 100 * u ≤ b ∨ b + 1 ≤ 100 * u) with g | g
+  · exact g
+  · exfalso
+    have p := Int.mul_le_mul g (by omega : b - 99 ≤ 100 * u - 100) (by omega) (by omega)
+    have q := Int.mul_le_mul_of_nonneg_right hb (by omega : 0 ≤ b)
+    grind
 
 section
 variable {m n L a b : Nat} {R : Int} {D : BookDrawing m n 3} {sb : Fin n → Nat} {sa : Fin m → Nat} {c : Nat} {μ τ β : Int} {p s : Fin m}
@@ -121,7 +174,7 @@ theorem Cor3.xz_few (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : 
   omega
 
 /-- few vertices of `B_c` have no wrong edge to `A_{c+2}` -/
-theorem Cor3.xl_free (h : Cor3 R L a b D sb sa c μ τ β p s) : 10 * (su fun w => bi (Nat.beq (gb sb w) c && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) ≤ b := by
+theorem Cor3.xl_free (h : Cor3 R L a b D sb sa c μ τ β p s) : 100 * (su fun w => bi (Nat.beq (gb sb w) c && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) ≤ b := by
   have hN := h.near
   have ob := ord_b (D := D) hN.rb
   have z := h.drw.reg.sizes
@@ -149,7 +202,7 @@ theorem Cor3.xl_free (h : Cor3 R L a b D sb sa c μ τ β p s) : 10 * (su fun w 
   have z2 := Int.mul_le_mul_of_nonneg_left (by omega : 𝓔 * R ≤ b) (by omega : 0 ≤ (b : Int))
   have z4 := mul_self_nonneg (b : Int)
   rw [Int.mul_left_comm] at z2
-  exact few_pairs (by omega) k u (by omega : 100 * SXB D sb sa a c ≤ b * b)
+  exact few_pairs2 (by omega) k u (by omega : 100000 * SXB D sb sa a c ≤ b * b)
 /-- the part `SQL` is small -/
 theorem Cor3.sql_small (h : Cor3 R L a b D sb sa c μ τ β p s) : 4 * SQL D sb sa (pl c 2) ≤ 9 * (b * R) := by
   refine Int.le_trans ?_ h.drw.surplus_le
@@ -181,9 +234,9 @@ theorem Cor3.xz_num (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : 
 
 /-- the vertices of `B_c` that are not among the first ones and have a wrong edge to `z` -/
 def TZ (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (b c : Nat) (z : Fin m) (w : Fin n) : Bool :=
-  Nat.beq (gb sb w) c && (decide ((b : Int) ≤ 8 * lf (LB D sb) w) && !Nat.beq (off D sb sa w z) 0)
+  Nat.beq (gb sb w) c && (decide ((b : Int) ≤ 4 * lf (LB D sb) w) && !Nat.beq (off D sb sa w z) 0)
 /-- **Most vertices of `B_c` have a wrong edge to the last vertex `z` of `A_{c+2}`.** -/
-theorem Cor3.tz_many (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga sa z = pl c 2) (lz : rg (LA D sa) z = 0) : 62 * (b : Int) ≤ 100 * su fun w => bi (TZ D sb sa b c z w) := by
+theorem Cor3.tz_many (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga sa z = pl c 2) (lz : rg (LA D sa) z = 0) : 73 * (b : Int) ≤ 100 * su fun w => bi (TZ D sb sa b c z w) := by
   have ob := ord_b (D := D) h.near.rb
   have oa := ord_a (D := D) h.near.ra
   have pp := pl_12 h.hc
@@ -193,21 +246,22 @@ theorem Cor3.tz_many (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz :
   rw [h.u0] at u
   have g1 := h.xl_free
   have g2 := h.xz_num iz
-  have g3 := few_ends ob c (B := b) (by omega)
+  have g3 : 4 * (su fun v => bi (Nat.beq (gb sb v) c && decide (4 * lf (LB D sb) v < (b : Int)))) ≤ (b : Int) + 4 := ob.few_first (fun v r => beq_iff.1 (Bool.and_eq_true_iff.1 r).1) (by decide) (by omega) fun v r => by
+    have := of_decide_eq_true (Bool.and_eq_true_iff.1 r).2; omega
   have sz := h.sizes.2.2.2.1
   have k : gs (gb sb) c ≤ (su fun w => bi (TZ D sb sa b c z w)) + (su fun w => bi (Nat.beq (gb sb w) c && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) + (su fun x => bi (XZ D sb sa b c z x))
-      + su fun v => bi (Nat.beq (gb sb v) c && decide (8 * lf (LB D sb) v < (b : Int))) := by
+      + su fun v => bi (Nat.beq (gb sb v) c && decide (4 * lf (LB D sb) v < (b : Int))) := by
     unfold gs
     rw [← su_add, ← su_add, ← su_add]
     refine su_le fun w => ?_
     have n1 := bi_nonneg (TZ D sb sa b c z w)
     have n2 := bi_nonneg (Nat.beq (gb sb w) c && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))
     have n3 := bi_nonneg (XZ D sb sa b c z w)
-    have n4 := bi_nonneg (Nat.beq (gb sb w) c && decide (8 * lf (LB D sb) w < (b : Int)))
+    have n4 := bi_nonneg (Nat.beq (gb sb w) c && decide (4 * lf (LB D sb) w < (b : Int)))
     cases jw : Nat.beq (gb sb w) c
     · rw [jw] at n2 n4; rw [bi_false (p := false) rfl]; omega
     · rw [jw] at n2 n4
-      by_cases e1 : 8 * lf (LB D sb) w < (b : Int)
+      by_cases e1 : 4 * lf (LB D sb) w < (b : Int)
       · rw [decide_eq_true e1, show bi (true && true) = 1 from rfl, bi_true (p := true) rfl]; omega
       · by_cases e2 : xl (gb sb) (ga sa) (off D sb sa) w = 0
         · rw [decide_eq_true e2, show bi (true && true) = 1 from rfl, bi_true (p := true) rfl]; omega
@@ -232,7 +286,7 @@ theorem Cor3.tz_many (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz :
             rw [e4] at n3 ⊢; rw [bi_true (p := true) rfl]; omega
           · have e4 : TZ D sb sa b c z w = true := by
               unfold TZ
-              rw [jw, beq_ne e3, decide_eq_true (by omega : (b : Int) ≤ 8 * lf (LB D sb) w)]; rfl
+              rw [jw, beq_ne e3, decide_eq_true (by omega : (b : Int) ≤ 4 * lf (LB D sb) w)]; rfl
             rw [e4, bi_true (p := true) rfl]; omega
   omega
 
@@ -391,8 +445,8 @@ theorem mir_XT (h : Close L a b D sb sa) (hc : c < 3) : XT (Stable.mir D) (fun v
     rw [beq_iff, beq_iff]; omega)
   rw [e]
 /-- many vertices of `B_c` before `x` have normal edges to `A_c` and to `s` -/
-theorem Cor3.good_many (h : Cor3 R L a b D sb sa c μ τ β p s) {x : Fin n} (jx : gb sb x = c) (gx : (b : Int) ≤ 8 * lf (LB D sb) x) :
-    (b : Int) ≤ 15 * su fun w => bi (LB D sb w x && (!OR (gb sb) (ga sa) (off D sb sa) w s && decide (xr (gb sb) (ga sa) (off D sb sa) w = 0))) := by
+theorem Cor3.good_many (h : Cor3 R L a b D sb sa c μ τ β p s) {x : Fin n} (jx : gb sb x = c) (gx : (b : Int) ≤ 4 * lf (LB D sb) x) :
+    (b : Int) ≤ 6 * su fun w => bi (LB D sb w x && (!OR (gb sb) (ga sa) (off D sb sa) w s && decide (xr (gb sb) (ga sa) (off D sb sa) w = 0))) := by
   have ob := ord_b (D := D) h.near.rb
   have bz := h.drw.reg.sizes
   have r2 := h.drw.reg.few
@@ -430,7 +484,7 @@ theorem many_num {y y' : Int} (_hy : 0 ≤ y) (_hy' : 0 ≤ y') : 4 * (y' + y - 
   unfold wt3
   omega
 /-- **Every vertex of `A_{c+2}` with a wrong edge to `B_c`, except for the last one, costs something.** -/
-theorem Cor3.dirty_pay (h : Cor3 R L a b D sb sa c μ τ β p s) {q P : Int} (hq : 8 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) (P0 : 0 ≤ P) (hP : 100 * P ≤ b) (U : Fin m → Bool)
+theorem Cor3.dirty_pay (h : Cor3 R L a b D sb sa c μ τ β p s) {q P : Int} (hq : 8 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) (P0 : 0 ≤ P) (hP : 100 * P ≤ 60 * b) (U : Fin m → Bool)
     (hU : ∀ v, U v = true → ga sa v = pl c 2 ∧ cln D sb sa v = false ∧ (a : Int) ≤ q * rg (LA D sa) v) :
     2 * (b * su fun v => bi (U v)) + P * DN D sb sa c ≤ 4 * SQL D sb sa (pl c 2) + XT (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a (2 - c) s := by
   have hN := h.near
@@ -479,18 +533,18 @@ theorem Cor3.dirty_pay (h : Cor3 R L a b D sb sa c μ τ β p s) {q P : Int} (hq
       rw [iv, pp.2.2.1] at jx
       have f1 := not_beq_iff.1 hx.2
       have ub := bi_01 (U v)
-      by_cases g : (b : Int) ≤ 8 * lf (LB D sb) x
+      by_cases g : (b : Int) ≤ 4 * lf (LB D sb) x
       · have nu : U v = false := Bool.eq_false_iff.2 fun f => by
           obtain ⟨u1, u2, u3⟩ := hU v f
           have col : 2 * (q * wc (ga sa) (fun s v => off D sb sa v s) (pl c 2) x) ≤ a := by
             have x0 : 0 ≤ xl (gb sb) (ga sa) (off D sb sa) x := su_nonneg fun _ => bi_nonneg _
-            have := Int.le_trans (Int.mul_le_mul_of_nonneg_right hL x0) (hN.left_b x g)
+            have := Int.le_trans (Int.mul_le_mul_of_nonneg_right hL x0) (hN.left_b x (by omega))
             rw [Int.mul_assoc] at this
             unfold xl at this; rw [jx] at this; exact this
           have row : 100 * wr (gb sb) (fun s v => off D sb sa v s) c v ≤ b := by
             have := ky
             unfold yr at this; rw [iv, pp.2.2.1] at this; exact this
-          have cl := conflict_one_q (f := fun s v => off D sb sa v s) oa ob (j := pl c 2) (i := c) (a := b) (b := a) (q := q) (by omega) (by omega) (by omega) iv jx f1 u3 g row col
+          have cl := conflict_one_q (f := fun s v => off D sb sa v s) oa ob (j := pl c 2) (i := c) (a := b) (b := a) (q := q) (by omega) (by omega) (by omega) iv jx f1 u3 (by omega) row col
           have le : (Q4 fun s t v w => bi (SK (ga sa) (gb sb) (LA D sa) (LB D sb) (fun s v => off D sb sa v s) (pl c 2) c s t v w)) ≤ SQL D sb sa (pl c 2) := h.skr_sum
           have x1 : 4 * SQL D sb sa (pl c 2) ≤ SP D sb sa a b c := by
             have n0 := SXB_nonneg (D := D) (sb := sb) (sa := sa) a (pl c 2)

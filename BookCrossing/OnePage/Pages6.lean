@@ -1,6 +1,6 @@
 import BookCrossing.OnePage.Main
 import BookCrossing.OnePage.Data6
-/-! The lower bound for six pages. The kernel checks the certificate for each of the ten cyclic orders. -/
+/-! The lower bounds for six pages. The kernel checks the certificate for each of the ten cyclic orders. -/
 set_option Elab.async false
 namespace BookCrossing.OnePage
 open BookCrossing
@@ -20,4 +20,8 @@ theorem c6_ok : certOK C6 6 := certOK_of C6 6 c6_short (fun w hw => by have h :=
 /-- Every six-page drawing of `K_{m,n}` has at least `(61 / 10000) m² n² - m n (m + n - 1) / 4` crossings. -/
 theorem six_pages {m n : Nat} (D : BookDrawing m n 6) : 244 * (m * m * (n * n)) + 10000 * (m * n) ≤ 10000 * (4 * crossings D + m * n * (m + n)) :=
   lower_bound_const C6 c6_ok 61 10000 (by decide) (by decide) D
+/-- For `m, n ≥ 200` every six-page drawing of `K_{m,n}` has at least `(61 / 10000) m² n² - m n (m + n - 6) / 24` crossings. -/
+theorem six_pages_large {m n : Nat} (hm : 200 ≤ m) (hn : 200 ≤ n) (D : BookDrawing m n 6) :
+    4 * 6 * 61 * (m * m * (n * n)) + 6 * 10000 * (m * n) ≤ 10000 * (4 * 6 * crossings D + m * n * (m + n)) :=
+  lower_bound_large_const C6 c6_ok 61 10000 200 (by decide) (by decide) (by decide) hm hn D
 end BookCrossing.OnePage

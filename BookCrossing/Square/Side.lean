@@ -4,7 +4,7 @@ import BookCrossing.Ratio.Kappa
 /-!
 # The cells at one corner
 
-From now on we have `b ≤ 3 a²`, and there are no pairs of vertices in the wrong order (`Cor3`). A vertex `t` of `A_{c+2}` after `p` is late if at least `k` vertices without a wrong edge to `B_c` are before it. The words of late vertices pay for all their cells.
+From now on we have `b ≤ 3.7 a²`, and there are no pairs of vertices in the wrong order (`Cor3`). A vertex `t` of `A_{c+2}` after `p` is late if at least `k` vertices without a wrong edge to `B_c` are before it. The words of late vertices pay for all their cells.
 The other vertices without a wrong edge to `B_c` are kept (`kept`), there are at most `k` of them, and `Cor3.kept_sum` is an exact bound for what their cells in `zone` save.
 -/
 namespace BookCrossing.Stable
@@ -52,8 +52,8 @@ end
 
 section
 variable {m n L a b : Nat} {R : Int} {D : BookDrawing m n 3} {sb : Fin n → Nat} {sa : Fin m → Nat} {c : Nat} {μ τ β : Int} {p s : Fin m}
-/-- the same for `b ≤ 3 a²` -/
-theorem Drw.dev_b3 (h : Drw R L a b D sb sa) (r5 : (b : Int) ≤ 3 * (a * a)) : ∃ H : Int, 0 ≤ H ∧ 10000000000 * (H * H) ≤ b ∧ H = excess (gb sb) b + 2 ∧ ∀ j, j < 3 → -H ≤ dev (gb sb) b j ∧ dev (gb sb) b j ≤ H := by
+/-- the same for `b ≤ 3.7 a²` -/
+theorem Drw.dev_b3 (h : Drw R L a b D sb sa) (r5 : 10 * (b : Int) ≤ 37 * (a * a)) : ∃ H : Int, 0 ≤ H ∧ 10000000000 * (H * H) ≤ b ∧ H = excess (gb sb) b + 2 ∧ ∀ j, j < 3 → -H ≤ dev (gb sb) b j ∧ dev (gb sb) b j ≤ H := by
   have z := h.reg.sizes
   have y0 := excess_nonneg (gb sb) b
   have hY := h.hY
@@ -63,11 +63,12 @@ theorem Drw.dev_b3 (h : Drw R L a b D sb sa) (r5 : (b : Int) ≤ 3 * (a * a)) : 
     have p := Int.mul_le_mul hY hY (Int.mul_nonneg (by decide) (Int.mul_nonneg (by omega) y0)) (by omega)
     have q := Int.mul_le_mul_of_nonneg_right r5 (by omega : 0 ≤ (b : Int))
     generalize excess (gb sb) b = y at *
-    have k : 300000000000 * (y * y) ≤ b := by
+    have k : 250000000000 * (y * y) ≤ b := by
       refine Int.le_of_mul_le_mul_left (a := (a : Int) * a) ?_ a0
       have e2 : 1000000 * ((a : Int) * y) * (1000000 * (a * y)) = 1000000000000 * (a * a * (y * y)) := by grind
-      have e4 : (a : Int) * a * (300000000000 * (y * y)) = 300000000000 * (a * a * (y * y)) := Int.mul_left_comm _ _ _
-      have e6 : 3 * ((a : Int) * a) * b = 3 * (a * a * b) := Int.mul_assoc _ _ _
+      have e4 : (a : Int) * a * (250000000000 * (y * y)) = 250000000000 * (a * a * (y * y)) := Int.mul_left_comm _ _ _
+      have e6 : 37 * ((a : Int) * a) * b = 37 * (a * a * b) := Int.mul_assoc _ _ _
+      have e8 : 10 * (b : Int) * b = 10 * (b * b) := Int.mul_assoc _ _ _
       have e7 := Int.mul_nonneg (Int.le_of_lt a0) (mul_self_nonneg y)
       omega
     have sq := mul_self_nonneg (y - 2)
@@ -77,10 +78,10 @@ theorem Drw.dev_b3 (h : Drw R L a b D sb sa) (r5 : (b : Int) ≤ 3 * (a * a)) : 
   · have := dev_le (gb_lt sb) h.hn hj
     have := h.hn2
     omega
-/-- **The range `b ≤ 3 a²`.** There are no pairs of vertices in the wrong order. -/
+/-- **The range `b ≤ 3.7 a²`.** There are no pairs of vertices in the wrong order. -/
 structure Cor3 {m n : Nat} (R : Int) (L a b : Nat) (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) (μ τ β : Int) (p s : Fin m) : Prop extends Cor R L a b D sb sa c μ τ β p s where
   hI : ∀ q p, IV D sb sa q p = false
-  r5 : (b : Int) ≤ 3 * (a * a)
+  r5 : 10 * (b : Int) ≤ 37 * (a * a)
 /-- the mirror image exchanges the two corners -/
 theorem Cor3.mir (h : Cor3 R L a b D sb sa c μ τ β p s) : Cor3 R L a b (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c) τ μ β s p :=
   ⟨h.toCor.mir, fun q p => by rw [mir_IV h.near]; exact h.hI q p, h.r5⟩
@@ -138,16 +139,16 @@ theorem clean_num {θ ω V nK P Q2 P2 N E E1 E2 k i S B T1 T2 Z3 A : Int} (hθ :
   rw [Int.mul_add V]
   rcases hθ with rfl | rfl <;> omega
 /-- the numbers if `p` has a wrong edge to `B_c` -/
-theorem dirty_num {θ V nK P Q2 P2 N E E2 k i S T1 T2 Z3 A h b : Int} (hθ : θ = 0 ∨ θ = 1) (hk : 0 ≤ k) (hP : 0 ≤ P2) (kb : 100 * (k * k) ≤ 67 * b) (hb : 1000 * (h * h) ≤ b) (a1 : T1 + T2 ≤ A) (a2 : 2 * (V * P) + 4 * ((1 + θ) * P2) + 4 * E2 ≤ T2 + Z3)
+theorem dirty_num {θ V nK P Q2 P2 N E E2 k i S T1 T2 Z3 A h b : Int} (hθ : θ = 0 ∨ θ = 1) (hk : 0 ≤ k) (hP : 0 ≤ P2) (kb : 100 * (k * k) ≤ 92 * b) (hb : 1000000 * (h * h) ≤ b) (a1 : T1 + T2 ≤ A) (a2 : 2 * (V * P) + 4 * ((1 + θ) * P2) + 4 * E2 ≤ T2 + Z3)
     (a4 : N * N = Q2 + 2 * P2) (a5 : 2 * Q2 - 4 * (h * N) ≤ T1) (a6 : S ≤ N + E + i * nK) :
     4 * (k * S) + 2 * (V * P) + 4 * E2 ≤ A + Z3 + 4 * (k * i * nK) + 4 * (k * E) + 2 * b := by
   have m1 := Int.mul_le_mul_of_nonneg_left a6 hk
   rw [Int.mul_add, Int.mul_add, ← Int.mul_assoc] at m1
   have q1 := mul_self_nonneg (N - (k + h))
-  have q2 := mul_self_nonneg (k - 10 * h)
+  have q2 := mul_self_nonneg (k - 100 * h)
   have q3 := mul_self_nonneg h
   have e1 : (N - (k + h)) * (N - (k + h)) = N * N - 2 * (k * N) - 2 * (h * N) + (k * k + 2 * (k * h) + h * h) := by grind
-  have e2 : (k - 10 * h) * (k - 10 * h) = k * k - 20 * (k * h) + 100 * (h * h) := by grind
+  have e2 : (k - 100 * h) * (k - 100 * h) = k * k - 200 * (k * h) + 10000 * (h * h) := by grind
   rcases hθ with rfl | rfl <;> omega
 /-- the first word if `p` has a wrong edge -/
 theorem dirty_row {ν X h : Int} (h0 : 0 ≤ ν) (hX : 0 ≤ X) (hh : 0 ≤ h) (e : ν ≤ X + h) : 2 * (ν * ν) - 4 * (h * ν) ≤ 2 * (X * (X + 1)) := by
@@ -166,7 +167,7 @@ theorem dirty_row {ν X h : Int} (h0 : 0 ≤ ν) (hX : 0 ≤ X) (hh : 0 ≤ h) (
 def oth (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) (p : Fin m) (k i : Int) (t : Fin m) : Int :=
   pos (sig (gb sb) (ga sa) (off D sb sa) t - i) - pos (rowc (zc D sb sa c p k) (off D sb sa) 2 t - i)
 /-- **What all cells save** in the first rows without a wrong edge to `B_c`. The sum over `oth` belongs to the cells that are not in `zone`. -/
-theorem Cor3.kept_sum (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * b) (hτ : 1000 * (pos τ * pos τ) ≤ b) {K e : Nat} (hK : (K : Int) = k) (he : (e : Int) = pos (β - τ)) {S : Int}
+theorem Cor3.kept_sum (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 92 * b) (hτ : 1000000 * (pos τ * pos τ) ≤ b) {K e : Nat} (hK : (K : Int) = k) (he : (e : Int) = pos (β - τ)) {S : Int}
     (hS : S = su fun t => bi (kept D sb sa p k t) * rowc (zc D sb sa c p k) (off D sb sa) 2 t) :
     4 * (k * su fun t => bi (kept D sb sa p k t) * sig (gb sb) (ga sa) (off D sb sa) t) + 2 * (vq μ τ β * su fun t => bi (kept D sb sa p k t) * cb D sb sa t) ≤
       (su fun t => bi (kept D sb sa p k t) * AA b D sb sa t) + PZ a D sb sa (zc D sb sa c p k) + 4 * (k * pos (τ - β) * su fun t => bi (kept D sb sa p k t))

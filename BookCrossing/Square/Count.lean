@@ -57,16 +57,16 @@ theorem Cor3.before (h : Cor3 R L a b D sb sa c μ τ β p s) {t : Fin m} (it : 
   · rw [beq_iff.2 ((oa.grp s t r).trans it)]
     cases cln D sb sa s <;> cases decide (q * rg (LA D sa) s < (a : Int)) <;> decide
 /-- the vertices with a wrong edge to `B_c` for which only few vertices are before them are not near the end -/
-theorem Cor3.uc_far (h : Cor3 R L a b D sb sa c μ τ β p s) {q k : Int} (hq : 100 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * b) {t : Fin m} (r1 : ga sa t = pl c 2) (r3 : 2 * cb D sb sa t ≤ k) :
+theorem Cor3.uc_far (h : Cor3 R L a b D sb sa c μ τ β p s) {q k : Int} (hq : 100 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 92 * b) {t : Fin m} (r1 : ga sa t = pl c 2) (r3 : 2 * cb D sb sa t ≤ k) :
     (a : Int) ≤ q * rg (LA D sa) t := by
   have oa := ord_a (D := D) h.near.ra
   have z := h.drw.reg.sizes
   have r5 := h.r5
-  have k2 : 10 * k ≤ 15 * a := by
+  have k2 : 100 * k ≤ 185 * a := by
     refine Int.not_lt.1 fun g => ?_
     have := Int.mul_le_mul (Int.le_of_lt g) (Int.le_of_lt g) (by omega) (by omega)
-    have e : 10 * k * (10 * k) = 100 * (k * k) := by grind
-    have e2 : 15 * (a : Int) * (15 * a) = 225 * (a * a) := by grind
+    have e : 100 * k * (100 * k) = 10000 * (k * k) := by grind
+    have e2 : 185 * (a : Int) * (185 * a) = 34225 * (a * a) := by grind
     have := Int.mul_pos (by omega : 0 < (a : Int)) (by omega : 0 < (a : Int))
     omega
   have t1 := h.tq_small (by omega) hL hS

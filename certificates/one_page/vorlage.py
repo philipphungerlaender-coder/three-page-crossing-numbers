@@ -1,11 +1,10 @@
-"""Lean-Datei, in der der Kern das Zertifikat prueft.  Aufruf: python3 vorlage.py k p q Ausgabe.lean   (Konstante p/q)"""
+"""Writes the Lean file in which the kernel checks the certificate.  Call: python3 vorlage.py k p q N0 Pages.lean   (constant p/q, smaller error term for m, n >= N0)"""
 import sys
-from math import gcd
 W={4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven',12:'twelve'}
-k,p,q=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]); a,b=4*p,q
+k,p,q,N=map(int,sys.argv[1:5]); a,b=4*p,q
 s=f"""import BookCrossing.OnePage.Main
 import BookCrossing.OnePage.Data{k}
-/-! The lower bound for {W[k]} pages. The kernel checks the certificate for each of the ten cyclic orders. -/
+/-! The lower bounds for {W[k]} pages. The kernel checks the certificate for each of the ten cyclic orders. -/
 set_option Elab.async false
 namespace BookCrossing.OnePage
 open BookCrossing
@@ -15,6 +14,10 @@ theorem c{k}_small : (ten.all fun w => okB C{k} w && okK C{k} {k} w) = true := b
 /-- Every {W[k]}-page drawing of `K_{{m,n}}` has at least `({p} / {q}) m² n² - m n (m + n - 1) / 4` crossings. -/
 theorem {W[k]}_pages {{m n : Nat}} (D : BookDrawing m n {k}) : {a} * (m * m * (n * n)) + {b} * (m * n) ≤ {b} * (4 * crossings D + m * n * (m + n)) :=
   lower_bound_const C{k} c{k}_ok {p} {q} (by decide) (by decide) D
+/-- For `m, n ≥ {N}` every {W[k]}-page drawing of `K_{{m,n}}` has at least `({p} / {q}) m² n² - m n (m + n - {k}) / {4*k}` crossings. -/
+theorem {W[k]}_pages_large {{m n : Nat}} (hm : {N} ≤ m) (hn : {N} ≤ n) (D : BookDrawing m n {k}) :
+    4 * {k} * {p} * (m * m * (n * n)) + {k} * {q} * (m * n) ≤ {q} * (4 * {k} * crossings D + m * n * (m + n)) :=
+  lower_bound_large_const C{k} c{k}_ok {p} {q} {N} (by decide) (by decide) (by decide) hm hn D
 end BookCrossing.OnePage
 """
-open(sys.argv[4],'w').write(s)
+open(sys.argv[5],'w').write(s)

@@ -65,20 +65,20 @@ theorem Cor3.late_half (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk :
   rw [Int.mul_add] at k3
   omega
 /-- the numbers for a vertex that is not late -/
-theorem early_num {k h y b A : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * b) (hb : 1000 * (h * h) ≤ b) (hy : y ≤ pos (y - h) + h) (k1 : 2 * (pos (y - h) * (pos (y - h) + 1)) ≤ A) : 4 * (k * y) ≤ A + 2 * b := by
+theorem early_num {k h y b A : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 92 * b) (hb : 1000000 * (h * h) ≤ b) (hy : y ≤ pos (y - h) + h) (k1 : 2 * (pos (y - h) * (pos (y - h) + 1)) ≤ A) : 4 * (k * y) ≤ A + 2 * b := by
   have p0 := pos_nonneg (y - h)
   generalize pos (y - h) = X at *
   have m1 := Int.mul_le_mul_of_nonneg_left hy hk
   have q1 := mul_self_nonneg (X - k)
-  have q2 := mul_self_nonneg (k - 10 * h)
+  have q2 := mul_self_nonneg (k - 100 * h)
   have q3 := mul_self_nonneg h
   have e1 : (X - k) * (X - k) = X * X - 2 * (k * X) + k * k := by grind
-  have e2 : (k - 10 * h) * (k - 10 * h) = k * k - 20 * (k * h) + 100 * (h * h) := by grind
+  have e2 : (k - 100 * h) * (k - 100 * h) = k * k - 200 * (k * h) + 10000 * (h * h) := by grind
   have e3 : X * (X + 1) = X * X + X := by grind
   rw [Int.mul_add] at m1
   omega
 /-- **One corner.** The terms on the right side belong to the words of `A_{c+2}`, the pairs in `zone`, the sizes of the groups, the bonus, the vertices with a wrong edge to `B_c`, and the other vertices of `B_{c+2}` with cells. -/
-theorem Cor3.corner_low (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * b) (hτ : 1000 * (pos τ * pos τ) ≤ b) {K e : Nat} (hK : (K : Int) = k) (he : (e : Int) = pos (β - τ)) :
+theorem Cor3.corner_low (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 92 * b) (hτ : 1000000 * (pos τ * pos τ) ≤ b) {K e : Nat} (hK : (K : Int) = k) (he : (e : Int) = pos (β - τ)) :
     ∃ x : Int, (x = 0 ∨ (x = 4 * (bonus e K : Nat) ∧ ∃ v, zc D sb sa c p k v = true)) ∧
       4 * (k * NL D sb sa p) + 2 * (vq μ τ β * PC D sb sa p k) ≤ SXA D sb sa b (pl c 2) + PZ a D sb sa (zc D sb sa c p k) + 4 * (k * pos (τ - β) * (a - 1)) + x + 2 * (b * UC D sb sa c k) + 4 * BC D sb sa c p k
         + 4 * (bi (decide (τ = β)) * LE D sb sa p k) := by

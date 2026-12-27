@@ -1,4 +1,4 @@
-import BookCrossing.OnePage.Upper
+import BookCrossing.OnePage.Compare
 import BookCrossing.OnePage.Pages4
 import BookCrossing.OnePage.Pages5
 import BookCrossing.OnePage.Pages6
@@ -80,6 +80,63 @@ theorem crossing_number_eight_pages (m n c : Nat) (h : IsBookCrossingNumber m n 
   generalize m * n * (m + n) = B at *
   generalize m * n = E at *
   constructor <;> omega
+
+/-- For `m, n ≥ 200` and 4, 5, 6, 7 and 8 pages the crossing number is at least `(p / q) m² n² - m n (m + n - k) / (4 k)`, with the same constants `p / q` as above. -/
+theorem crossing_number_pages_large (m n k p q c : Nat)
+    (hk : (k, p, q) ∈ [(4, 153, 10000), (5, 467, 50000), (6, 61, 10000), (7, 211, 50000), (8, 307, 100000)])
+    (hm : 200 ≤ m) (hn : 200 ≤ n) (h : IsBookCrossingNumber m n k c) :
+    4 * k * p * (m * m * (n * n)) + k * q * (m * n) ≤ q * (4 * k * c + m * n * (m + n)) := by
+  obtain ⟨⟨D, hD⟩, _⟩ := h
+  subst hD
+  simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hk
+  rcases hk with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+  · exact OnePage.four_pages_large hm hn D
+  · exact OnePage.five_pages_large hm hn D
+  · exact OnePage.six_pages_large hm hn D
+  · exact OnePage.seven_pages_large hm hn D
+  · exact OnePage.eight_pages_large hm hn D
+
+/-- The drawing of de Klerk, Pasechnik and Salazar divides both parts into `k` classes of almost equal size. It has at most `s t` crossings, where `s` and `t` are the numbers of pairs of vertices in the same class. For the part with `m` vertices we have `2 s = ⌊m / k⌋ (m + (m mod k) - k)`. If `k` divides `m` and `n`, then `s t = m n (m - k) (n - k) / (4 k²)`. -/
+theorem crossing_number_pages_upper_classes (m n k c : Nat) (hk : 0 < k) (h : IsBookCrossingNumber m n k c) :
+    4 * c ≤ m / k * (m + m % k - k) * (n / k * (n + n % k - k)) := by
+  exact Nat.le_trans (Nat.mul_le_mul_left _ (h.2 (OnePage.classDrawing m n k hk))) (OnePage.upper_bound_classes m n k hk)
+
+/-- For `m, n ≥ 200` and 4, 5, 6, 7 and 8 pages this number `s t` is at most `1.03`, `1.08`, `1.15`, `1.23` and `1.31` times the crossing number. -/
+theorem crossing_number_pages_ratio (m n k r c : Nat) (hk : (k, r) ∈ [(4, 103), (5, 108), (6, 115), (7, 123), (8, 131)])
+    (hm : 200 ≤ m) (hn : 200 ≤ n) (h : IsBookCrossingNumber m n k c) :
+    100 * (m / k * (m + m % k - k) * (n / k * (n + n % k - k))) ≤ r * (4 * c) := by
+  simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hk
+  rcases hk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · refine OnePage.ratio_four hm hn ?_
+    have h1 := crossing_number_pages_large m n 4 153 10000 c (by decide) hm hn h
+    generalize m * m * (n * n) = A at *
+    generalize m * n * (m + n) = B at *
+    generalize m * n = E at *
+    omega
+  · refine OnePage.ratio_five hm hn ?_
+    have h1 := crossing_number_pages_large m n 5 467 50000 c (by decide) hm hn h
+    generalize m * m * (n * n) = A at *
+    generalize m * n * (m + n) = B at *
+    generalize m * n = E at *
+    omega
+  · refine OnePage.ratio_six hm hn ?_
+    have h1 := crossing_number_pages_large m n 6 61 10000 c (by decide) hm hn h
+    generalize m * m * (n * n) = A at *
+    generalize m * n * (m + n) = B at *
+    generalize m * n = E at *
+    omega
+  · refine OnePage.ratio_seven hm hn ?_
+    have h1 := crossing_number_pages_large m n 7 211 50000 c (by decide) hm hn h
+    generalize m * m * (n * n) = A at *
+    generalize m * n * (m + n) = B at *
+    generalize m * n = E at *
+    omega
+  · refine OnePage.ratio_eight hm hn ?_
+    have h1 := crossing_number_pages_large m n 8 307 100000 c (by decide) hm hn h
+    generalize m * m * (n * n) = A at *
+    generalize m * n * (m + n) = B at *
+    generalize m * n = E at *
+    omega
 
 /-- The crossing numbers in these statements exist. -/
 theorem exists_crossing_number_pages (m n k : Nat) (hk : 0 < k) : ∃ c, IsBookCrossingNumber m n k c :=
