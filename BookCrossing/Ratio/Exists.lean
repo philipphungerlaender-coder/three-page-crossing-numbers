@@ -116,8 +116,4 @@ theorem upper_corners (m n k l : Nat) (hm : m % 3 = 1) (h4 : 4 ≤ m) (hk : k �
       rw [Nat.max_eq_right g, hD, y3]
       push_cast
       grind
-/-- the same for large `m` -/
-theorem upper_ratio (m n k l : Nat) (hm : m % 3 = 1) (h : 3 * (k + l) + 10 ≤ m) (hmn : m ≤ n) :
-    ∃ D : BookDrawing m n 3, (crossings D : Int) + w m n k l ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) :=
-  upper_corners m n k l hm (by omega) (by omega) (by omega) hmn
 end BookCrossing.Ratio

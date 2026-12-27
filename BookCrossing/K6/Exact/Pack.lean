@@ -92,10 +92,8 @@ theorem n_add (a b : Nat) : Nat.add a b = a + b := rfl
 theorem n_mul (a b : Nat) : Nat.mul a b = a * b := rfl
 theorem n_sub (a b : Nat) : Nat.sub a b = a - b := rfl
 theorem n_div (a b : Nat) : Nat.div a b = a / b := rfl
-theorem n_mod (a b : Nat) : Nat.mod a b = a % b := rfl
 theorem n_pow (a b : Nat) : Nat.pow a b = a ^ b := rfl
 theorem n_land (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem n_lor (a b : Nat) : Nat.lor a b = a ||| b := rfl
 theorem n_xor (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
 theorem n_shr (a b : Nat) : Nat.shiftRight a b = a / 2 ^ b := Nat.shiftRight_eq_div_pow a b
 theorem n_shl (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b

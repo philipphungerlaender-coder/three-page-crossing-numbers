@@ -141,11 +141,4 @@ theorem hit_sound {x : Ty 7} (h : hit x = true) : ∃ σ, Inv σ ∧ σ x = τ :
 
 /-- all types, by their values -/
 def mk (g : Fin 7) (a b c d e f h : Fin 3) : Ty 7 := ⟨g, fun i => match i with | 0 => a | 1 => b | 2 => c | 3 => d | 4 => e | 5 => f | 6 => h⟩
-theorem eq_mk (x : Ty 7) : x = mk x.g (x.f 0) (x.f 1) (x.f 2) (x.f 3) (x.f 4) (x.f 5) (x.f 6) := by
-  obtain ⟨g, f⟩ := x
-  show (⟨g, f⟩ : Ty 7) = ⟨g, _⟩
-  congr 1
-  funext i
-  match i with
-  | 0 | 1 | 2 | 3 | 4 | 5 | 6 => rfl
 end BookCrossing.K7

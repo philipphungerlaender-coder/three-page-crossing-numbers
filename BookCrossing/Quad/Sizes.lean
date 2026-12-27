@@ -22,6 +22,7 @@ theorem mul_succ_nonneg (z : Int) : 0 ≤ z * (z + 1) := by
 def pos (x : Int) : Int := if 0 ≤ x then x else 0
 theorem pos_nonneg (x : Int) : 0 ≤ pos x := by unfold pos; split <;> omega
 theorem le_pos (x : Int) : x ≤ pos x := by unfold pos; split <;> omega
+theorem pos_cases (x : Int) : (pos x = 0 ∧ x ≤ 0) ∨ (pos x = x ∧ 1 ≤ x) := by unfold pos; omega
 theorem pos_of_nonneg {x : Int} (h : 0 ≤ x) : pos x = x := ite_eq_left h
 theorem pos_of_neg {x : Int} (h : x ≤ 0) : pos x = 0 := by unfold pos; split <;> omega
 theorem pos_neg (x : Int) : pos (-x) = pos x - x := by unfold pos; split <;> split <;> omega
@@ -181,30 +182,6 @@ theorem sqd_le {n b : Nat} {J : Fin n → Nat} (hJ : ∀ w, J w < 3) (hn : n ≤
   have g2 := g (dev J b 2)
   have s := dev_sum hJ b
   unfold sqd; omega
-/-- If the sizes of the groups are not as equal as possible, one group is too large. -/
-theorem sqd_small {n b : Nat} {J : Fin n → Nat} (hJ : ∀ w, J w < 3) (hd : (3 * b - n : Int) = 0 ∨ (3 * b - n : Int) = 1) :
-    0 ≤ sqd J b - (3 * b - n) ∧ sqd J b - (3 * b - n) ≤ 12 * (excess J b * excess J b) := by
-  have e := sqd_le hJ (b := b) (by omega)
-  refine ⟨e.1, ?_⟩
-  have X0 := excess_nonneg J b
-  rcases hd with d | d
-  · rw [d, Int.add_zero] at e; rw [d]
-    have := mul_self_nonneg (excess J b)
-    omega
-  · rw [d] at e ⊢
-    rcases (by omega : excess J b = 0 ∨ 1 ≤ excess J b) with g | g
-    · have e0 := (dev_le hJ (b := b) (by omega) (by decide : 0 < 3))
-      have e1 := (dev_le hJ (b := b) (by omega) (by decide : 1 < 3))
-      have e2 := (dev_le hJ (b := b) (by omega) (by decide : 2 < 3))
-      have s := dev_sum hJ b
-      rw [g, d] at e0 e1 e2
-      rw [g]
-      unfold sqd
-      rcases (by omega : dev J b 0 = 0 ∨ dev J b 0 = -1) with r0 | r0 <;> rcases (by omega : dev J b 1 = 0 ∨ dev J b 1 = -1) with r1 | r1 <;> rcases (by omega : dev J b 2 = 0 ∨ dev J b 2 = -1) with r2 | r2 <;>
-        rw [r0, r1, r2] <;> first | (exfalso; omega) | decide
-    · have h1 : (excess J b + 1) * (excess J b + 1) ≤ 2 * excess J b * (2 * excess J b) := Int.mul_le_mul (by omega) (by omega) (by omega) (by omega)
-      have h2 : 2 * excess J b * (2 * excess J b) = 4 * (excess J b * excess J b) := by grind
-      omega
 theorem sqd_two {n : Nat} {J : Fin n → Nat} (hJ : ∀ w, J w < 3) {b : Nat} (h : excess J b = 0) (hn : 3 * b ≤ n + 2) : 0 ≤ sqd J b - (3 * b - n) ∧ sqd J b - (3 * b - n) ≤ 2 := by
   have s := dev_sum hJ b
   have h0 := dev_neg h (by decide : 0 < 3)

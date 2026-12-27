@@ -219,23 +219,5 @@ theorem D_local (d : Nat) (f : Nat → Nat) : Local C.m (C.D d f) := by
 
 /-- the inequality for a pair of page functions -/
 def Ineq (C : CC) (d : Nat) (f f' : Nat → Nat) : Prop := (C.lam : Int) + C.P0 d f f' ≤ C.M * (crel C.m d f f' : Int)
-/-- soundness of the check -/
-theorem check_sound (ho : C.Ok) {d x y z : Nat} (hc : C.cap d = true) (hk : C.check d x y z = true) (f f' : Nat → Nat)
-    (hf : ∀ i, i < C.m → f i < 3) (hf' : ∀ i, i < C.m → f' i < 3) (hx : f (C.k + 2) = x) (hy : f (C.k + 1) = y) (hz : f C.k = z) : C.Ineq d f f' := by
-  have h0 := all3_sound _ C.k _ _ _ hk f fun i hi => hf i (by show i < C.k + 3; omega)
-  have e0 : look C.k (sub3 0 x y z (C.leaf d 0 1 2)) (part f 0) = look C.m (C.leaf d 0 1 2) (part f 0) := look_sub3 (α := Nat) (k := C.k) (C.leaf d 0 1 2) f hx hy hz
-  have e1 : look C.k (sub3 1 x y z (C.leaf d 1 0 2)) (part f 1) = look C.m (C.leaf d 1 0 2) (part f 1) := look_sub3 (α := Nat) (k := C.k) (C.leaf d 1 0 2) f hx hy hz
-  have e2 : look C.k (sub3 2 x y z (C.leaf d 2 0 1)) (part f 2) = look C.m (C.leaf d 2 0 1) (part f 2) := look_sub3 (α := Nat) (k := C.k) (C.leaf d 2 0 1) f hx hy hz
-  have h1 : okN C.top (Nat.add (look C.k (sub3 0 x y z (C.leaf d 0 1 2)) (part f 0)) (Nat.add (look C.k (sub3 1 x y z (C.leaf d 1 0 2)) (part f 1)) (Nat.add (look C.k (sub3 2 x y z (C.leaf d 2 0 1)) (part f 2)) (C.stat d)))) = true := h0
-  rw [e0, e1, e2] at h1
-  rw [leaf_eq ho hc _ (by decide) (by decide) (by decide), leaf_eq ho hc _ (by decide) (by decide) (by decide), leaf_eq ho hc _ (by decide) (by decide) (by decide), stat_eq ho hc] at h1
-  have e : Nat.add (pack C.b C.m fun f' => C.dL d f f' 0 1 2) (Nat.add (pack C.b C.m fun f' => C.dL d f f' 1 0 2) (Nat.add (pack C.b C.m fun f' => C.dL d f f' 2 0 1) (pack C.b C.m (C.dN d)))) = pack C.b C.m (C.D d f) := by
-    unfold D; rw [pack_add, pack_add, pack_add]; rfl
-  have h2 : okN C.top (pack C.b C.m (C.D d f)) = true := by rw [← e]; exact h1
-  have h3 : 2 ^ C.c ≤ C.D d f f' := okN_one (c := C.c) (D_local d f) (fun f' => D_lt ho hc f f' hf) h2 f' hf'
-  have h4 := D_int ho hc f f' hf
-  have h5 : ((2 ^ C.c : Nat) : Int) = 2 ^ C.c := by simp
-  rw [← h5] at h4
-  unfold Ineq; omega
 end CC
 end BookCrossing.Cyclic

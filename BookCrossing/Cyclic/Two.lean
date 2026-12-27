@@ -1,5 +1,5 @@
 import BookCrossing.Cyclic.Cluster
-import BookCrossing.Cyclic.Exact
+import BookCrossing.Cyclic.Fast
 /-!
 Two extensions of the certificates with clusters: two cluster terms, for clusters and for smaller clusters inside of them, and a lower bound in which the diagonal terms are taken into account exactly.
 -/

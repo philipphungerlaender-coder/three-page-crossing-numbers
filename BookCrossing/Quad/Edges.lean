@@ -48,20 +48,6 @@ theorem eb_ct {n m : Nat} (O : Fin n → Fin m → Bool) (q : Fin n) : eb O q �
 theorem ea_ct {n m : Nat} (O : Fin n → Fin m → Bool) (p : Fin m) : ea O p ≤ ct O := by
   have := su_ge (F := fun p => su fun q => bi (O q p)) (fun _ => su_nonneg fun _ => bi_nonneg _) p
   rw [← su_comm fun q p => bi (O q p)] at this; exact this
-theorem ct_zero {O : Fin n → Fin m → Bool} (h : ct O = 0) (q : Fin n) (p : Fin m) : O q p = false := by
-  cases r : O q p
-  · rfl
-  · exfalso
-    have := su_ge2 (F := fun q p => bi (O q p)) (fun _ _ => bi_nonneg _) q p
-    rw [r] at this
-    unfold ct at h
-    rw [h] at this
-    exact absurd this (by decide)
-theorem ct_exists {n m : Nat} {O : Fin n → Fin m → Bool} (h : 1 ≤ ct O) : ∃ q p, O q p = true := by
-  by_cases g : ∃ q p, O q p = true
-  · exact g
-  · have : ct O = 0 := su_zero fun q => su_zero fun p => bi_false (Bool.eq_false_iff.2 fun e => g ⟨q, p, e⟩)
-    omega
 /-- the weight of the edges -/
 theorem weight_ge (O : Fin n → Fin m → Bool) (A : Fin n → Fin m → Int) (s k : Int) (h : ∀ q p, s ≤ k * A q p) : s * ct O ≤ k * su fun q => su fun p => bi (O q p) * A q p := by
   unfold ct

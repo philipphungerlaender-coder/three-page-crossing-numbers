@@ -161,76 +161,7 @@ theorem wcl_sgn {L : List Opt} (hL : ∀ e, e ∈ L → e.g < m ∧ e.k < 6) (x 
 
 namespace CC
 variable (C : CC)
-/-- check of the row of an optimal type: the slack is at least `mu` times the cluster term -/
-noncomputable def rowW (mu : Nat) (L : List Opt) (d a : Nat) : Bool :=
-  allC C.b (fun c x => or (Nat.ble (Nat.add (Nat.pow 2 C.c) mu) x) (Nat.ble (Nat.add (Nat.pow 2 C.c) (Nat.mul mu (sgn L C.m d a c))) (Nat.add x mu))) C.m 0 (C.row d (uncode a))
 variable {C}
-theorem rowW_sound (ho : C.Ok) {mu d a : Nat} {L : List Opt} (hc : C.cap d = true) (h : C.rowW mu L d a = true) (f' : Nat → Nat) (hf' : ∀ i, i < C.m → f' i < 3) :
-    2 ^ C.c + mu * sgn L C.m d a (code C.m f') ≤ C.D d (uncode a) f' + mu := by
-  have h1 := allC_sound C.b _ C.m 0 _ h f' hf'
-  rw [Nat.zero_add, dig_row ho hc _ f' (fun i _ => uncode_lt a i) hf'] at h1
-  have h2 : (Nat.ble (2 ^ C.c + mu) (C.D d (uncode a) f') || Nat.ble (2 ^ C.c + mu * sgn L C.m d a (code C.m f')) (C.D d (uncode a) f' + mu)) = true := h1
-  rw [Bool.or_eq_true] at h2
-  rcases h2 with h2 | h2
-  · have h3 := Nat.le_of_ble_eq_true h2
-    have h4 := Nat.mul_le_mul_left mu (sgn_le L C.m d a (code C.m f'))
-    omega
-  · exact Nat.le_of_ble_eq_true h2
 
-/-- the inequality with the cluster term for page functions -/
-theorem ineqW (ho : C.Ok) {mu d : Nat} {L : List Opt} (hc : C.cap d = true) (hL : C.closed (L.map Opt.c) = true) (hk : C.ChecksX (L.map Opt.c) d) (hr : ∀ e, e ∈ L → C.rowW mu L d e.c = true)
-    (f f' : Nat → Nat) (hf : ∀ i, i < C.m → f i < 3) (hf' : ∀ i, i < C.m → f' i < 3) :
-    (C.lam : Int) + (C.P0 d f f' + mu * ((sgn L C.m d (code C.m f) (code C.m f') : Int) - 1)) ≤ C.M * (crel C.m d f f' : Int) := by
-  by_cases hm : code C.m f ∈ L.map Opt.c
-  · obtain ⟨e, h1⟩ := get_of_mem hm
-    obtain ⟨h2, h3⟩ := get_some h1
-    have h4 := rowW_sound ho hc (hr e h2) f' hf'
-    rw [h3] at h4
-    have hu : ∀ i, i < C.m → uncode (code C.m f) i = f i := uncode_code hf
-    have h5 := D_int ho hc (uncode (code C.m f)) f' fun i _ => uncode_lt _ i
-    rw [crel_congr d hu fun _ _ => rfl, P0_congr d hu fun _ _ => rfl] at h5
-    have h6 : ((2 ^ C.c : Nat) : Int) = 2 ^ C.c := by simp
-    rw [← h6] at h5
-    have h7 : ((2 ^ C.c + mu * sgn L C.m d (code C.m f) (code C.m f') : Nat) : Int) ≤ ((C.D d (uncode (code C.m f)) f' + mu : Nat) : Int) := Int.ofNat_le.mpr h4
-    rw [Int.natCast_add, Int.natCast_add, Int.natCast_mul] at h7
-    rw [Int.mul_sub, Int.mul_one]; omega
-  · have h1 := (ineqX_all ho hc hL hk f hf).resolve_left hm f' hf'
-    have h2 : get L (code C.m f) = none := by
-      cases h3 : get L (code C.m f) with
-      | none => rfl
-      | some e => exact absurd (List.mem_map.mpr ⟨e, (get_some h3).1, (get_some h3).2⟩) hm
-    have h3 : sgn L C.m d (code C.m f) (code C.m f') = 1 := by unfold sgn; rw [h2]
-    rw [h3]
-    unfold Ineq at h1
-    show (C.lam : Int) + (C.P0 d f f' + mu * 0) ≤ _
-    omega
-
-/-- the inequality with the cluster term for all pairs of types -/
-theorem all_pairsW (ho : C.Ok) (hG : Geo C.m) (mu : Nat) (L : List Opt) (hL : C.closed (L.map Opt.c) = true) (hg : ∀ e, e ∈ L → e.g < C.m ∧ e.k < 6)
-    (H : ∀ d, 2 * d ≤ C.m → C.cap d = true ∧ C.ChecksX (L.map Opt.c) d ∧ ∀ e, e ∈ L → C.rowW mu L d e.c = true) (x y : Ty C.m) :
-    (C.lam : Int) + (C.P x y + mu * wcl (6 * C.m) (cno L) (par L) x y) ≤ C.M * (Ty.co x y : Int) := by
-  refine ext_dist hG C.lam C.M (fun x y => C.P x y + mu * wcl (6 * C.m) (cno L) (par L) x y) (fun x y => ?_) (fun x y h => ?_) x y
-  · show C.P x y + _ = C.P y x + _
-    rw [P_symm, wcl_symm]
-  · obtain ⟨hc, hk, hr⟩ := H _ h
-    show (C.lam : Int) + (C.P x y + _) ≤ _
-    rw [P_eq, wcl_sgn hg]
-    exact ineqW ho hc hL hk hr (rel x) (rel y) (rel_lt x) (rel_lt y)
-
-/-- The quadratic lower bound for a list for which the cluster term is not negative. The first function without dependence on the gap is kept. -/
-theorem quad_W (φ : CFn) (K : List CFn) (hK : C.kT = φ :: K) (mu : Nat) (W : Ty C.m → Ty C.m → Int)
-    (H : ∀ x y : Ty C.m, (C.lam : Int) + (C.P x y + mu * W x y) ≤ C.M * (Ty.co x y : Int)) (T : List (Ty C.m)) (hW : 0 ≤ dsum W T) :
-    (C.lam : Int) * (T.length * T.length) + (φ.e : Int) * (lsum (fun x => C.val φ (rel x)) T * lsum (fun x => C.val φ (rel x)) T)
-      ≤ C.M * (2 * pairs (fun x y => (Ty.co x y : Int)) T + lsum (fun x => (Ty.co x x : Int)) T) := by
-  have h1 := dsum_mono (L := T) fun x _ y _ => H x y
-  rw [dsum_add (fun _ _ => (C.lam : Int)) fun x y => C.P x y + mu * W x y, dsum_add C.P fun x y => mu * W x y, dsum_const, dsum_smul, dsum_smul, dsum_eq_pairs (fun x y : Ty C.m => (Ty.co x y : Int)) fun x y => by rw [Ty.co_symm]] at h1
-  have h2 := dsum_P_ge (C := C) T
-  rw [hK] at h2
-  simp only [lsum] at h2
-  rw [dsum_add (fun x y : Ty C.m => formT C.b C.m (rel x) (rel y) (φ.it 0 0)) fun x y => lsum (fun φ => formT C.b C.m (rel x) (rel y) (φ.it 0 0)) K, dsum_val] at h2
-  have h3 : 0 ≤ dsum (fun x y : Ty C.m => lsum (fun φ => formT C.b C.m (rel x) (rel y) (φ.it 0 0)) K) T :=
-    dsum_lsum _ T K fun φ _ => dsum_sq φ.e (fun x : Ty C.m => vT C.b C.m φ.o (φ.lit 0) (rel x)) T
-  have h4 : 0 ≤ (mu : Int) * dsum W T := Int.mul_nonneg (Int.natCast_nonneg mu) hW
-  omega
 end CC
 end BookCrossing.Cyclic

@@ -19,17 +19,6 @@ theorem le_lsum {ι : Type} {F : ι → Int} : ∀ {L : List ι}, (∀ a, a ∈ 
     rcases List.mem_cons.mp hx with e | e
     · subst e; omega
     · have := le_lsum (fun b hb => h b (by simp [hb])) e; omega
-theorem le_lsum2 {ι : Type} {F : ι → Int} : ∀ {L : List ι}, (∀ a, a ∈ L → 0 ≤ F a) → ∀ {x y : ι}, x ∈ L → y ∈ L → x ≠ y → F x + F y ≤ lsum F L
-  | [], _, _, _, hx, _, _ => by simp at hx
-  | a :: L, h, x, y, hx, hy, hne => by
-    have h1 := h a (by simp)
-    have h' : ∀ b, b ∈ L → 0 ≤ F b := fun b hb => h b (by simp [hb])
-    simp only [lsum]
-    rcases List.mem_cons.mp hx with e | e <;> rcases List.mem_cons.mp hy with e' | e'
-    · exact absurd (e.trans e'.symm) hne
-    · have := le_lsum h' e'; subst e; omega
-    · have := le_lsum h' e; subst e'; omega
-    · have := le_lsum2 h' e e' hne; omega
 theorem lsum_sub {ι : Type} (F G : ι → Int) (L : List ι) : lsum (fun a => F a - G a) L = lsum F L - lsum G L := by
   have h := lsum_add (fun a => F a - G a) G L
   rw [lsum_ext fun a => Int.sub_add_cancel (F a) (G a)] at h; omega
@@ -97,42 +86,5 @@ theorem dsum_P_ge (T : List (Ty C.m)) : dsum (fun x y : Ty C.m => lsum (fun φ =
       (Int.add_nonneg (dsum_sq φ.e (fun x : Ty C.m => vS C.b C.m (φ.lit (r x.g)) (rel x) 0 2) T) (dsum_sq φ.e (fun x : Ty C.m => vS C.b C.m (φ.lit (r x.g)) (rel x) 1 2) T))
   omega
 
-/-- `M` times the crossings of two types minus the lower bound -/
-def gapF (C : CC) (x y : Ty C.m) : Int := C.M * (Ty.co x y : Int) - C.lam - C.P x y
-
-/-- The lower bound with a constant error term. `w x` is a part of the slack in the row of `x` outside the diagonal. -/
-theorem border (φ : CFn) (K : List CFn) (al : List Int) (hK : C.kT = φ :: K) (s : Nat)
-    (Hd : ∀ x : Ty C.m, C.P x x + 2 * C.lin (rel x) K al ≤ C.M * s - C.lam)
-    (T : List (Ty C.m)) (w : Ty C.m → Int) (Hw : ∀ x, x ∈ T → C.gapF x x + w x ≤ lsum (fun y => C.gapF x y) T) :
-    (C.lam : Int) * (T.length * T.length) + (φ.e : Int) * (lsum (fun x => C.val φ (rel x)) T * lsum (fun x => C.val φ (rel x)) T) + lsum w T
-      ≤ C.M * (2 * pairs (fun x y => (Ty.co x y : Int)) T + s * T.length) + off K al := by
-  have h1 := lsum_mono Hw
-  rw [lsum_add] at h1
-  have h2 : dsum C.gapF T = C.M * dsum (fun x y => (Ty.co x y : Int)) T - C.lam * (T.length * T.length) - dsum C.P T := by
-    have e : dsum (fun x y => C.gapF x y + (C.lam + C.P x y)) T = dsum (fun x y : Ty C.m => (C.M : Int) * (Ty.co x y : Int)) T := by
-      have : (fun x y => C.gapF x y + (C.lam + C.P x y)) = fun x y : Ty C.m => (C.M : Int) * (Ty.co x y : Int) := by funext x y; unfold gapF; omega
-      rw [this]
-    rw [dsum_add, dsum_add (fun _ _ => (C.lam : Int)) C.P, dsum_const, dsum_smul] at e; omega
-  have h3 : lsum (fun x => lsum (fun y => C.gapF x y) T) T = dsum C.gapF T := rfl
-  rw [h3, h2, dsum_eq_pairs _ fun x y => by rw [Ty.co_symm]] at h1
-  -- the diagonal
-  have h4 : lsum (fun x => C.gapF x x) T = C.M * lsum (fun x => (Ty.co x x : Int)) T - C.lam * T.length - lsum (fun x => C.P x x) T := by
-    have e : lsum (fun x => C.gapF x x + (C.lam + C.P x x)) T = lsum (fun x : Ty C.m => (C.M : Int) * (Ty.co x x : Int)) T := lsum_ext (fun x => by unfold gapF; omega) T
-    rw [lsum_add, lsum_add (fun _ => (C.lam : Int)) fun x => C.P x x, lsum_const, lsum_smul] at e; omega
-  have h5 := lsum_mono (L := T) fun x _ => Hd x
-  rw [lsum_add, lsum_smul, lsum_const] at h5
-  have h6 := squares T K al
-  have h7 := dsum_P_ge (C := C) T
-  rw [hK] at h7
-  simp only [lsum] at h7
-  rw [dsum_add (fun x y : Ty C.m => formT C.b C.m (rel x) (rel y) (φ.it 0 0)) fun x y => lsum (fun φ => formT C.b C.m (rel x) (rel y) (φ.it 0 0)) K, dsum_val] at h7
-  rw [h4] at h1
-  have e1 : (C.M : Int) * (2 * pairs (fun x y => (Ty.co x y : Int)) T + lsum (fun x => (Ty.co x x : Int)) T) = C.M * (2 * pairs (fun x y => (Ty.co x y : Int)) T) + C.M * lsum (fun x => (Ty.co x x : Int)) T := Int.mul_add _ _ _
-  have e2 : (C.M : Int) * (2 * pairs (fun x y => (Ty.co x y : Int)) T + s * T.length) = C.M * (2 * pairs (fun x y => (Ty.co x y : Int)) T) + C.M * s * T.length := by rw [Int.mul_add, Int.mul_assoc]
-  have e3 : ((C.M : Int) * s - C.lam) * T.length = C.M * s * T.length - C.lam * T.length := Int.sub_mul _ _ _
-  rw [e1] at h1
-  rw [e2]
-  rw [e3] at h5
-  omega
 end CC
 end BookCrossing.Cyclic

@@ -1,9 +1,8 @@
 import BookCrossing.Square.Side
-import BookCrossing.Square.Star
 /-!
 # All vertices of `A_{c+2}` at one corner
 
-`Cor.corner_low` adds what the late vertices pay, and what the vertices with a wrong edge to `B_c` and the vertices of `B_{c+2}` outside `zone` save at most.
+`Cor3.corner_low` adds what the late vertices pay, and what the vertices with a wrong edge to `B_c` and the vertices of `B_{c+2}` outside `zone` save at most.
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Ratio
@@ -22,7 +21,7 @@ def BC (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Na
 def LE (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (p : Fin m) (k : Int) : Int := su fun t => bi (LA D sa p t && (!cln D sb sa t && (decide (cb D sb sa t < k) && decide (k < 2 * cb D sb sa t)))) * cb D sb sa t
 
 /-- the late vertices pay for their cells -/
-theorem Cor.late (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) {t : Fin m} (it : ga sa t = pl c 2) (l : k ≤ cb D sb sa t) :
+theorem Cor3.late (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) {t : Fin m} (it : ga sa t = pl c 2) (l : k ≤ cb D sb sa t) :
     4 * (k * sig (gb sb) (ga sa) (off D sb sa) t) + 2 * (vq μ τ β * cb D sb sa t) ≤ AA b D sb sa t + 4 * (k * pos (τ - β)) := by
   have oa := ord_a (D := D) h.near.ra
   have ey := edges_a (J := gb sb) (I := ga sa) (f := off D sb sa) t
@@ -43,7 +42,7 @@ theorem Cor.late (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ 
   rw [Int.mul_add] at k3
   omega
 /-- the same if there are more than `k / 2` vertices before; if the two groups at this corner have the same size, this costs one crossing for each of them -/
-theorem Cor.late_half (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) {t : Fin m} (it : ga sa t = pl c 2) (l : k ≤ 2 * cb D sb sa t) :
+theorem Cor3.late_half (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) {t : Fin m} (it : ga sa t = pl c 2) (l : k ≤ 2 * cb D sb sa t) :
     4 * (k * sig (gb sb) (ga sa) (off D sb sa) t) + 2 * (vq μ τ β * cb D sb sa t) ≤ AA b D sb sa t + 4 * (k * pos (τ - β)) + 4 * (bi (decide (τ = β)) * cb D sb sa t) := by
   have oa := ord_a (D := D) h.near.ra
   have ey := edges_a (J := gb sb) (I := ga sa) (f := off D sb sa) t
@@ -79,8 +78,8 @@ theorem early_num {k h y b A : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * 
   rw [Int.mul_add] at m1
   omega
 /-- **One corner.** The terms on the right side belong to the words of `A_{c+2}`, the pairs in `zone`, the sizes of the groups, the bonus, the vertices with a wrong edge to `B_c`, and the other vertices of `B_{c+2}` with cells. -/
-theorem Cor.corner_low (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * b) (hτ : 1000 * (pos τ * pos τ) ≤ b) {K e : Nat} (hK : (K : Int) = k) (he : (e : Int) = pos (β - τ)) :
-    ∃ x : Int, (x = 0 ∨ (x = 4 * (kappa e K : Nat) ∧ ∃ v, zc D sb sa c p k v = true)) ∧
+theorem Cor3.corner_low (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * b) (hτ : 1000 * (pos τ * pos τ) ≤ b) {K e : Nat} (hK : (K : Int) = k) (he : (e : Int) = pos (β - τ)) :
+    ∃ x : Int, (x = 0 ∨ (x = 4 * (bonus e K : Nat) ∧ ∃ v, zc D sb sa c p k v = true)) ∧
       4 * (k * NL D sb sa p) + 2 * (vq μ τ β * PC D sb sa p k) ≤ SXA D sb sa b (pl c 2) + PZ a D sb sa (zc D sb sa c p k) + 4 * (k * pos (τ - β) * (a - 1)) + x + 2 * (b * UC D sb sa c k) + 4 * BC D sb sa c p k
         + 4 * (bi (decide (τ = β)) * LE D sb sa p k) := by
   have hN := h.near
@@ -212,7 +211,7 @@ theorem Cor.corner_low (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 
   rw [eL] at k1
   rw [e6] at k0
   by_cases g : cln D sb sa p = true ∧ 1 ≤ S
-  · refine ⟨4 * (kappa e K : Nat), Or.inr ⟨rfl, ?_⟩, ?_⟩
+  · refine ⟨4 * (bonus e K : Nat), Or.inr ⟨rfl, ?_⟩, ?_⟩
     · -- there is a cell in `zone`
       by_cases H : ∃ v, zc D sb sa c p k v = true
       · exact H
@@ -227,7 +226,7 @@ theorem Cor.corner_low (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 
       simp only [bi_true (p := true) rfl, Bool.not_true, bi_false (p := false) rfl, Int.one_mul, Int.zero_mul, Int.mul_zero, Int.add_zero] at k0 u2 e5
       omega
   · refine ⟨0, Or.inl rfl, ?_⟩
-    have z : bi (cln D sb sa p) * (bi (decide (1 ≤ S)) * (4 * (kappa e K : Nat))) = 0 := by
+    have z : bi (cln D sb sa p) * (bi (decide (1 ≤ S)) * (4 * (bonus e K : Nat))) = 0 := by
       cases q : cln D sb sa p
       · exact Int.zero_mul _
       · rw [decide_eq_false fun e => g ⟨q, e⟩, bi_false (p := false) rfl, Int.zero_mul, Int.mul_zero]

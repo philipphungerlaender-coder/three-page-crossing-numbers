@@ -59,12 +59,6 @@ theorem dec_elt : ∀ (L : List Nat) {d j : Nat}, dec d L = true → d ≤ j →
     have h1 := blt_true.1 h.1
     simp only [elt, beq_ne (by omega : j ≠ i), Bool.false_or]
     exact dec_elt L h.2 (by omega)
-theorem dec_mono {L : List Nat} {d d' : Nat} (h : dec d L = true) (hd : d ≤ d') : dec d' L = true := by
-  cases L with
-  | nil => rfl
-  | cons i L =>
-    simp only [dec, Bool.and_eq_true] at h ⊢
-    exact ⟨blt_true.2 (by have := blt_true.1 h.1; omega), h.2⟩
 theorem mk_eq (f : Nat → Nat) : ∀ (d : Nat) (L : List Nat), dec d L = true → mk L = N (fun j => elt j L) d (fun _ => msk) f
   | 0, [], _ => rfl
   | 0, i :: L, h => by

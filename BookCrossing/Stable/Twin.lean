@@ -123,7 +123,7 @@ theorem Rare.twinA {P Q : Cf → Prop} (hQ : Rare Q)
   intro K
   obtain ⟨N, hN⟩ := hQ (4 * (K * K))
   refine ⟨N + 2 * (K * K), fun m n hm hn D hD => ?_⟩
-  have h1 := hN m n (by omega) (by omega) D hD
+  have h1 := hN m n (by omega) (by omega) D (hD.mono (Nat.le_add_right _ _))
   have h2 := cnt_twinA D P Q (h m n D) K (Int.natCast_nonneg K)
   have h3 : 2 * ((K : Int) * K * (m * (m * ((n : Int) * n * n * n)))) ≤ tot m n := by
     have h4 : 2 * ((K : Int) * K) ≤ m := by exact_mod_cast (by omega : 2 * (K * K) ≤ m)
@@ -143,7 +143,7 @@ theorem Rare.twinB {P Q : Cf → Prop} (hQ : Rare Q)
   intro K
   obtain ⟨N, hN⟩ := hQ (4 * (K * K))
   refine ⟨N + 2 * (K * K), fun m n hm hn D hD => ?_⟩
-  have h1 := hN m n (by omega) (by omega) D hD
+  have h1 := hN m n (by omega) (by omega) D (hD.mono (Nat.le_add_right _ _))
   have h2 := cnt_twinB D P Q (h m n D) K (Int.natCast_nonneg K)
   have h3 : 2 * ((K : Int) * K * (n * (n * n) * ((m : Int) * m * m))) ≤ tot m n := by
     have h4 : 2 * ((K : Int) * K) ≤ n := by exact_mod_cast (by omega : 2 * (K * K) ≤ n)

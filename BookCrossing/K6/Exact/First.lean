@@ -31,7 +31,6 @@ theorem St.lo {S : List Nat} {g j e s : Nat} (h : St S g j e) (hs : s < 4374) : 
   · intro h4; exact ⟨hs, by omega⟩
 
 /-! ### Adding the elements in another order -/
-theorem rer_nil (n g k e : Nat) : rer (n + 1) g k e [] [] = true := rfl
 theorem rer_nil' (n g k e t : Nat) (sk : List Nat) : rer (n + 1) g k e [] (t :: sk) = false := rfl
 theorem rer_cons (n g k e r : Nat) (rs sk : List Nat) : rer (n + 1) g k e (r :: rs) sk =
     bif Nat.ble (e + 1 + dig g r) (k + 2) then Nat.ble k (e + 1 + dig g r) && rer n (Nat.add g (row r)) (k + 1) (e + 1 + dig g r - k) (sk ++ rs) [] else rer (n + 1) g k e rs (r :: sk) := by

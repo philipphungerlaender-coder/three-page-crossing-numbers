@@ -2,7 +2,7 @@ import BookCrossing.Square.SideAll
 /-!
 # Few vertices of `A_{c+2}` have a wrong edge to `B_c`
 
-Every vertex of `A_{c+2}` that has a wrong edge to `B_c` and is not among the last `a / q` vertices costs at least `b`, unless the surplus is at least `a b / (5 q)` (`Cor.clean_q`).
+Every vertex of `A_{c+2}` that has a wrong edge to `B_c` and is not among the last `a / q` vertices costs at least `b`, unless the surplus is at least `a b / (5 q)` (`Cor3.clean_q`).
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Ratio
@@ -133,7 +133,7 @@ end
 section
 variable {m n L a b : Nat} {R : Int} {D : BookDrawing m n 3} {sb : Fin n → Nat} {sa : Fin m → Nat} {c : Nat} {μ τ β : Int} {p s : Fin m}
 /-- **The vertices of `A_{c+2}`, except for the last one, have few wrong edges to the right neighbour.** -/
-theorem Cor.few_right (h : Cor R L a b D sb sa c μ τ β p s) {s : Fin m} (js : ga sa s = pl c 2) (r : 1 ≤ rg (LA D sa) s) : 100 * yr (gb sb) (ga sa) (off D sb sa) s ≤ b := by
+theorem Cor3.few_right (h : Cor3 R L a b D sb sa c μ τ β p s) {s : Fin m} (js : ga sa s = pl c 2) (r : 1 ≤ rg (LA D sa) s) : 100 * yr (gb sb) (ga sa) (off D sb sa) s ≤ b := by
   have z := h.drw.reg.sizes
   have r2 := h.drw.reg.few
   have oa := ord_a (D := D) h.near.ra
@@ -141,7 +141,6 @@ theorem Cor.few_right (h : Cor R L a b D sb sa c μ τ β p s) {s : Fin m} (js :
   have u := (H2 _ h.hc).2
   have u' := (H2 _ h.hc).1
   rw [h.u0] at u u'
-  have aH : (𝓔) * H ≤ a * H := Int.mul_le_mul_of_nonneg_right z.1 H0
   obtain ⟨t, ht⟩ := su_exists r
   have it := (oa.grp s t ht).symm.trans js
   have pt : LA D sa p t = true := oa.first h.lp (it.trans h.hp.symm) (ex_su (P := fun u => LA D sa u t) ht)
@@ -174,7 +173,7 @@ def TQ (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (a c : 
 theorem TQ_nonneg (q : Int) : 0 ≤ TQ D sb sa a c q := su_nonneg fun _ => bi_nonneg _
 
 /-- **Each of these vertices costs at least `b`.** -/
-theorem Cor.clean_q (h : Cor R L a b D sb sa c μ τ β p s) {q : Int} (hq : 8 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) : b * TQ D sb sa a c q ≤ 4 * SQL D sb sa (pl c 2) := by
+theorem Cor3.clean_q (h : Cor3 R L a b D sb sa c μ τ β p s) {q : Int} (hq : 8 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) : b * TQ D sb sa a c q ≤ 4 * SQL D sb sa (pl c 2) := by
   have hN := h.near
   have hc := h.hc
   have ob := ord_b (D := D) hN.rb
@@ -188,7 +187,6 @@ theorem Cor.clean_q (h : Cor R L a b D sb sa c μ τ β p s) {q : Int} (hq : 8 �
   have u := (H2 _ hc).1
   have u' := (H2 _ hc).2
   rw [h.u0] at u u'
-  have aH : (𝓔) * H ≤ a * H := Int.mul_le_mul_of_nonneg_right z.1 H0
   have z2 := Int.mul_le_mul_of_nonneg_left (by omega : 𝓔 * R ≤ b) (by omega : 0 ≤ (b : Int))
   have z4 := mul_self_nonneg (b : Int)
   rw [Int.mul_left_comm] at z2
@@ -266,7 +264,7 @@ theorem Cor.clean_q (h : Cor R L a b D sb sa c μ τ β p s) {q : Int} (hq : 8 �
       have e3 := oa.grp s t r3.1
       have q : SL D sb sa v w s t = true := by
         unfold SL nL
-        rw [nov_false h.drw.hI, r3.1, r3.2, r2.2, ← e3, e2, e1, pp.2.2.1, Nat.beq_refl]; rfl
+        rw [nov_false h.hI, r3.1, r3.2, r2.2, ← e3, e2, e1, pp.2.2.1, Nat.beq_refl]; rfl
       have := bi_nonneg (SL2 D sb sa v w s t)
       rw [e1, Nat.beq_refl, q, bi_true (p := true) rfl]; omega
   have y6 := SQL_nonneg (D := D) (sb := sb) (sa := sa) (pl c 2)

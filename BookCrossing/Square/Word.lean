@@ -1,4 +1,4 @@
-import BookCrossing.Square.Rows
+import BookCrossing.Surplus.Word
 /-!
 # The word of two vertices of a group, for arbitrary sizes of the opposite groups
 
@@ -7,6 +7,14 @@ import BookCrossing.Square.Rows
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag
 
+/-- a part of a group whose pairs cost little is small -/
+theorem few_pairs {u b P T : Int} (hb : 1000 ≤ b) (e : u * u = u + 2 * P) (h1 : 4 * P ≤ T) (h2 : 100 * T ≤ b * b) : 10 * u ≤ b := by
+  rcases (by omega : 10 * u ≤ b ∨ b + 1 ≤ 10 * u) with g | g
+  · exact g
+  · exfalso
+    have p := Int.mul_le_mul g (by omega : b - 9 ≤ 10 * u - 10) (by omega) (by omega)
+    have q := Int.mul_le_mul_of_nonneg_right hb (by omega : 0 ≤ b)
+    grind
 /-- the product of an integer and the number before it is not negative -/
 theorem mul_pred_nonneg (x : Int) : 0 ≤ x * (x - 1) := by
   have := mul_succ_nonneg (x - 1)
@@ -85,7 +93,6 @@ theorem word_gt {μ τ β y y' : Int} (hy' : 0 ≤ y') :
     have q1 := Int.mul_nonneg (by omega : 0 ≤ β - μ) hy'
     omega
   · rw [ite_eq_right (fun e => g e.1), ite_eq_right g, ite_eq_right g']; omega
-theorem pos_cases (x : Int) : (pos x = 0 ∧ x ≤ 0) ∨ (pos x = x ∧ 1 ≤ x) := by unfold pos; omega
 
 /-- two vertices with cells; `r`, `z` are the numbers of the cells of one kind, `u` is the number of the other cells of the second vertex, and `Z` is the cost of the pairs of vertices of `B_{c+2}` -/
 theorem pair_num {μ τ β θ y y' z z' r u Z : Int} (hθ : θ = 0 ∨ (θ = 1 ∧ τ < β)) (hz : 0 ≤ z) (hz' : 0 ≤ z') (hu : 0 ≤ u) (hy : z + u ≤ y) (hy' : z' ≤ y') (hZ : 0 ≤ Z) (k : 2 * (r * z) ≤ Z + z * z + z + z * z') :

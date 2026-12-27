@@ -125,21 +125,5 @@ theorem ext_pairs (R : Ty C.m → Ty C.m → Prop) (sym : ∀ x y, R x y → R y
     have := H y x (Nat.le_of_lt h) (sym x y hR)
     rw [Q_comm C y x, Esym y x] at this; exact this
 
-theorem all_pairs (hc : C.cap 0 = true) (hT : ∀ φ, φ ∈ C.Lt → ∀ q g, φ.lit q g = φ.lit 0 g) (H : ∀ g h, g ≤ h → h < C.m → C.check g h = true) (x y : Ty C.m) :
-    (C.lam : Int) + C.Q x y ≤ C.M * (Ty.co x y : Int) := by
-  have key : ∀ x y : Ty C.m, x.g.val ≤ y.g.val → True → (C.lam : Int) + C.Q x y ≤ C.M * (cnt C.m x.g y.g x.fn y.fn : Int) + 0 := by
-    intro x y h _
-    have := C.check_sound hc hT (H x.g y.g h y.g.isLt) x.fn y.fn x.fn_lt y.fn_lt
-    rw [Int.add_zero]; exact this
-  have := C.ext_pairs (fun _ _ => True) (fun _ _ _ => trivial) (fun _ _ => 0) (fun _ _ => rfl) key (fun x y h hR => key x y (Nat.le_of_eq h) hR) x y trivial
-  rw [Int.add_zero] at this; exact this
-
-/-- lower bound for the sum over all ordered pairs of a list of types -/
-theorem quad_bound (H : ∀ x y : Ty C.m, (C.lam : Int) + C.Q x y ≤ C.M * (Ty.co x y : Int)) (T : List (Ty C.m)) :
-    (C.lam : Int) * (T.length * T.length) ≤ C.M * dsum (fun x y => (Ty.co x y : Int)) T := by
-  have h1 := dsum_mono (L := T) fun x _ y _ => H x y
-  rw [dsum_add (fun _ _ => (C.lam : Int)) C.Q, dsum_const, dsum_smul] at h1
-  have h2 := C.dsum_Q T
-  omega
 end Cert
 end BookCrossing.Check

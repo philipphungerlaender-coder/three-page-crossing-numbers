@@ -53,9 +53,6 @@ theorem crossing_number_K9n_exact (n c : Nat) (hn : 15 ≤ n) (h : IsBookCrossin
   obtain ⟨⟨D, hD⟩, -⟩ := h
   rw [← hD]; exact lower_large n hn D
 
-/-- The crossing number exists. -/
-theorem exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 9 n 3 c := exists_crossingNumber (Flag.drawing 9 n)
-
 /-- Asymptotically the 3-page crossing number of `K_{9,n}` is `3 n² / 2`: for every `ε > 0` the quotient `c / n²` differs from `3 / 2` by less than `ε` for all large `n`. -/
 theorem limit_K9n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 9 n 3 c →
     3 / 2 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 3 / 2 + ε := by

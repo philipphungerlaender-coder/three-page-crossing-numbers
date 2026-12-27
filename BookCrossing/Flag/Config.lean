@@ -65,15 +65,10 @@ theorem sym4_congr {α : Type} {P : α → Prop} {f g : α → α → α → α 
   rw [sym3_congr (fun u v w => h a u v w ha) hb hc hd, sym3_congr (fun u v w => h b u v w hb) ha hc hd, sym3_congr (fun u v w => h c u v w hc) ha hb hd, sym3_congr (fun u v w => h d u v w hd) ha hb hc]
 theorem sym4_add {α : Type} (f g : α → α → α → α → Int) (a b c d : α) : sym4 (fun u v w z => f u v w z + g u v w z) a b c d = sym4 f a b c d + sym4 g a b c d := by simp only [sym4, sym3_add]; omega
 theorem sym4_sub {α : Type} (f g : α → α → α → α → Int) (a b c d : α) : sym4 (fun u v w z => f u v w z - g u v w z) a b c d = sym4 f a b c d - sym4 g a b c d := by simp only [sym4, sym3_sub]; omega
-theorem sym4_smul {α : Type} (r : Int) (f : α → α → α → α → Int) (a b c d : α) : sym4 (fun u v w z => r * f u v w z) a b c d = r * sym4 f a b c d := by simp only [sym4, sym3_smul, Int.mul_add]
 theorem sym4_const {α : Type} (r : Int) (a b c d : α) : sym4 (fun _ _ _ _ => r) a b c d = 24 * r := by simp only [sym4, sym3_const]; omega
 theorem sym4_ext {α : Type} {f g : α → α → α → α → Int} (h : ∀ u v w z, f u v w z = g u v w z) (a b c d : α) : sym4 f a b c d = sym4 g a b c d := by
   simp only [sym4]
   rw [sym3_ext (h a), sym3_ext (h b), sym3_ext (h c), sym3_ext (h d)]
-/-- neighbouring arguments can be exchanged -/
-theorem sym4_perm {α : Type} (f : α → α → α → α → Int) (a b c d : α) :
-    sym4 f b a c d = sym4 f a b c d ∧ sym4 f a c b d = sym4 f a b c d ∧ sym4 f a b d c = sym4 f a b c d := by
-  simp only [sym4, sym3]; omega
 theorem sym4_swap {α : Type} (f : α → α → α → α → Int) (a b c d : α) : sym4 (fun u v w z => f u v z w) a b c d = sym4 f a b c d := by
   simp only [sym4, sym3]; omega
 theorem sym4_half {α : Type} (f : α → α → α → α → Int) (h : ∀ u v w z, f u v w z = f u v z w) (a b c d : α) : sym4 f a b c d = 2 * half4 f a b c d := by

@@ -42,7 +42,7 @@ theorem sumOdd_eq : (sumOdd D : Int) = Stable.cnt D Odd := by
     · rw [ind_false e]; simp [e]
   unfold sumOdd od cn Stable.cnt SS S4 S3
   simp only [sumFin, sum_eq_lsum, h]
-theorem few_odd (K : Nat) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, crossings D ≤ U m n → K * sumOdd D ≤ m * m * m * (n * n * n * n) := by
+theorem few_odd (K : Nat) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, Sparse N D → K * sumOdd D ≤ m * m * m * (n * n * n * n) := by
   obtain ⟨N, hN⟩ := rare_odd K
   refine ⟨N, fun m n hm hn D hD => ?_⟩
   have h := hN m n hm hn D hD

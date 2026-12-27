@@ -10,12 +10,6 @@ open BookCrossing
 /-- The 3-page crossing number `c` of `K_{6,n}` satisfies `(n² - 3 n - 4) / 2 ≤ c ≤ 3 ⌊(n - 1) (n - 2) / 6⌋`. -/
 theorem crossing_number_K6n (n c : Nat) (h : IsBookCrossingNumber 6 n 3 c) : n * n ≤ 2 * c + 3 * n + 4 ∧ c ≤ 3 * ((n - 1) * (n - 2) / 6) := Exact.bounds n c h
 
-/-- For `n ≥ 18` the 3-page crossing number of `K_{6,n}` is `3 ⌊(n - 1) (n - 2) / 6⌋`. -/
-theorem crossing_number_K6n_large (n c : Nat) (hn : 18 ≤ n) (h : IsBookCrossingNumber 6 n 3 c) : c = 3 * ((n - 1) * (n - 2) / 6) := Exact.crossing_number_from_18 n c hn h
-
-/-- The crossing number exists. -/
-theorem exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 6 n 3 c := exists_crossingNumber (Flag.drawing 6 n)
-
 /-- Asymptotically the 3-page crossing number of `K_{6,n}` is `n² / 2`: for every `ε > 0` the quotient `c / n²` differs from `1 / 2` by less than `ε` for all large `n`. -/
 theorem limit_K6n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 6 n 3 c →
     1 / 2 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 1 / 2 + ε := by

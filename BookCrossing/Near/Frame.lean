@@ -256,17 +256,23 @@ theorem phi_small {m n K S P : Nat} (hm : 0 < m) (hn : 0 < n) (h1 : n * (n * (m 
   rw [e3] at h4
   exact Nat.le_of_mul_le_mul_left (Nat.le_trans h3 h4) (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hn hn) hn) (Nat.mul_pos (Nat.mul_pos hm hm) hm))
 
+/-- `D'` arises from `D` if the circle is turned and the pages get other names. -/
+def Turned {m n : Nat} (D D' : BookDrawing m n 3) : Prop := ∃ p q z, p < 3 ∧ q < 3 ∧ p ≠ q ∧ ∃ hz : z < big (paged D p q), D' = rotate (paged D p q) z hz
+theorem Turned.crossings {m n : Nat} {D D' : BookDrawing m n 3} (h : Turned D D') : crossings D' = crossings D := by
+  obtain ⟨p, q, z, hp, hq, hpq, hz, rfl⟩ := h
+  exact (crossings_rotate (paged D p q) _ hz).trans (crossings_paged D hp hq hpq)
+
 /-- the frame with all its properties -/
-theorem exists_frame (E K : Nat) (hE : 100 ≤ E) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, crossings D ≤ U m n →
-    ∃ (D' : BookDrawing m n 3) (T : Nat → Fin m) (W : Nat → Fin n) (t : Nat) (bad : Fin m → Fin n → Prop) (badY : Fin n → Prop), crossings D' = crossings D ∧ Frame D' T W bad badY ∧ t < 3 ∧
+theorem exists_frame (E K : Nat) (hE : 100 ≤ E) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, Sparse N D →
+    ∃ (D' : BookDrawing m n 3) (T : Nat → Fin m) (W : Nat → Fin n) (t : Nat) (bad : Fin m → Fin n → Prop) (badY : Fin n → Prop), Turned D D' ∧ Frame D' T W bad badY ∧ t < 3 ∧
       BalA D' E (T t) ∧ BalB D' E (W 0) ∧ (∀ i, MidA D' (W 0) (T i)) ∧ (∀ j, MidB D' (T t) (W j)) ∧ K * cn badY ≤ n ∧ K * (sumFin m fun x => cn (bad x)) ≤ m * n ∧ ∀ x y, badY y → bad x y := by
   obtain ⟨N1, h1⟩ := few_odd (75000 * K)
   obtain ⟨N2, h2⟩ := few_unbalanced E
   refine ⟨N1 + N2 + 1000, fun m n hm hn D hD => ?_⟩
-  obtain ⟨hA, hB⟩ := h2 m n (by omega) (by omega) D hD
+  obtain ⟨hA, hB⟩ := h2 m n (by omega) (by omega) D (hD.mono (by omega))
   obtain ⟨t0, w0, t1, t2, w1, w2, hp, a1, a2, b1, b2, hs⟩ := select D hE (by omega) (by omega) hA hB (phi D)
   rw [sum_phi] at hs
-  have hphi := phi_small (by omega) (by omega) hs (h1 m n (by omega) (by omega) D hD)
+  have hphi := phi_small (by omega) (by omega) hs (h1 m n (by omega) (by omega) D (hD.mono (by omega)))
   obtain ⟨p, q, s0, s1, s2, u1, u2, hp3, hq3, hpq, hS, hu, F⟩ := frame_of D t0 t1 t2 w0 w1 w2 a1.1 a2.1 b1.1 b2.1
   have hz := b_lt_big (paged D p q) w0
   obtain ⟨i0, hi0, e0⟩ : ∃ i0, i0 < 3 ∧ e3 t0 t1 t2 (e3 s0 s1 s2 i0) = t0 := by
@@ -285,7 +291,7 @@ theorem exists_frame (E K : Nat) (hE : 100 ≤ E) : ∃ N : Nat, ∀ m n : Nat, 
     | 1 => exact b1.2
     | _ + 2 => exact b2.2
   refine ⟨_, _, _, i0, _, _, ?_, F, hi0, ?_, ?_, fun i => ?_, fun j => ?_, ?_, ?_, fun x y h => Or.inr (Or.inr h)⟩
-  · exact (crossings_rotate (paged D p q) _ hz).trans (crossings_paged D hp3 hq3 hpq)
+  · exact ⟨p, q, _, hp3, hq3, hpq, hz, rfl⟩
   · show BalA (rotate (paged D p q) (D.b w0) hz) E (e3 t0 t1 t2 (e3 s0 s1 s2 i0))
     rw [e0]; exact balA_paged D hp3 hq3 hpq hp.1
   · exact balB_paged D hp3 hq3 hpq hp.2.1

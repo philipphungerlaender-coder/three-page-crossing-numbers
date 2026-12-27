@@ -1,6 +1,6 @@
 # Certificates of the formal proof
 
-These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data.lean`, `K9/Data.lean`, `K9/Opt.lean`, `K9/Short.lean`, `K9/Vectors.lean`, `K9/Exact/`, `Flag/Data.lean`, `Stable/SmallData.lean` and `OnePage/Data4.lean` to `Data8.lean`, and the lists in `K6/Exact/`, `K5/Core.lean`, `K7/Core.lean` and `Stable/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 9, Clarabel are needed.
+These programs were used to find the integer functions in the Lean files `BookCrossing/K5/Data1.lean`, `K5/Data2*.lean`, `K7/Data1.lean`, `K7/Data2*.lean`, `K8/Data1.lean`, `K8/Data2.lean`, `K8/Vectors.lean`, `K9/Data.lean`, `K9/Opt.lean`, `K9/Short.lean`, `K9/Vectors.lean`, `K9/Exact/`, `Flag/Data.lean`, `Stable/SmallData.lean` and `OnePage/Data4.lean` to `Data8.lean`, and the lists in `K6/Exact/`, `K5/Core.lean`, `K7/Core.lean` and `Stable/Data.lean`. They are not needed for checking anything: the Lean kernel verifies the data without any assumption about their origin. The programs are research code with German comments. Run them in an empty working directory; every program writes its result there. NumPy, SciPy, python-flint, mpmath and, for m = 9, Clarabel are needed.
 
 A new run gives slightly different functions, and the parameters below are typical values. The rounding steps are deterministic.
 
@@ -84,9 +84,9 @@ After every call of `nlsa.py`, `nlsb.py` and `nlsc.py` the last line of the outp
 
 ## m = 8 (directory `m8`)
 
-The programs for the certificate are in `m8/suche`, the ones for the short list in `m8/genau`. The steps are described in [`m8/README.md`](m8/README.md).
+The programs for the two certificates and for the vectors are in `m8/suche`, the ones for the short list in `m8/genau`. The steps are described in [`m8/README.md`](m8/README.md).
 
-`m8/pruefe_k8.py` is independent of these programs. It reads `BookCrossing/K8/Data.lean`, recomputes the numbers of crossings from the positions of the vertices and tests the inequality for all pairs of types in exact integers. It also checks the good triples, the crossings of every type with them, and the number 198 (a few seconds, only NumPy). `m8/genau/pruefe_genau.py` checks the finite computations for the short list: the 145 types that remain, the three products, the 27 quadratic forms and the searches (about 10 seconds, only NumPy).
+`m8/pruefe_k8.py` is independent of these programs. It reads the Lean files in `BookCrossing/K8`, recomputes the numbers of crossings from the positions of the vertices and tests all inequalities for all pairs of types in exact integers. It also checks the good triples, the crossings of every type with them, the vectors for lists with one type outside of the short list, the table of bounds for lists without a good triple, and the final step for all n ≥ 39 (about 40 seconds, only NumPy). `m8/genau/pruefe_genau.py` checks the finite computations for the short list: the 145 types that remain, the three products, the 27 quadratic forms and the searches (about 10 seconds, only NumPy).
 
 ## m = 4, 7, 10, 13, … (directory `one`)
 

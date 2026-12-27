@@ -1,5 +1,5 @@
 import BookCrossing.Cyclic.AllTypes
-import BookCrossing.Check.Stable2
+import BookCrossing.Check.Stable
 /-! Checks for equality in the inequalities of a certificate: the slack of every type with itself, and the slacks of a fixed type with all types.
 The kernel reads single digits of the packed rows. -/
 namespace BookCrossing.Check
@@ -90,7 +90,6 @@ theorem allDig_sound (u v w : Nat) (p : Nat → Nat → Nat → Nat → Bool) : 
 /-! ### Crossings with a fixed page function -/
 /-- number of crossings for a crossing predicate `κ` -/
 def cntK (κ : Nat → Nat → Bool) (m : Nat) (f f' : Nat → Nat) : Nat := sumN m fun i => sumN m fun j => bif (f i == f' j) && κ i j then 1 else 0
-theorem cnt_right_order (m g h : Nat) (f f' : Nat → Nat) : cnt m g h f f' = cntK (K g h) m f f' := rfl
 theorem cnt_left_order (m g h : Nat) (f f' : Nat → Nat) : cnt m h g f' f = cntK (fun i j => K h g j i) m f f' := by
   unfold cnt cntK
   rw [sumN_comm]
@@ -263,7 +262,6 @@ theorem near_sound {E0 : Nat} (hc : C.cap E0 = true) (hm : C.m * C.m < 256) {w :
   · exact b (Nat.le_of_lt h) (by unfold Ty.co; rw [ite_eq_right (Nat.not_lt_of_lt h), ite_eq_left h])
 end Cert
 
-/-! ### Lists of types -/
 section
 variable {m : Nat}
 theorem ty_code (x : Ty m) : x = ⟨x.g, fun i => ⟨uncode (code m x.fn) i.val, uncode_lt _ i.val⟩⟩ := by
@@ -319,7 +317,7 @@ theorem okR_sound {S : List (Ty m)} {R : List (Ty m × Ty m)} (h : okR S R = tru
 the square of the number of elements in `L`. -/
 def okF (L : List (Ty m × List Int)) (c0 μ : Nat) (ds : List Nat) : Bool := L.all fun p => L.all fun q => decide ((μ : Int) + form ds p.2 q.2 ≤ c0 * (Ty.co p.1 q.1 : Int))
 theorem okF_sound {L : List (Ty m × List Int)} {c0 μ : Nat} {ds : List Nat} (h : okF L c0 μ ds = true) (T : List (Ty m)) :
-    (μ : Int) * (PC.Ok.num (fun x => x ∈ L.map Prod.fst) T * PC.Ok.num (fun x => x ∈ L.map Prod.fst) T) ≤ c0 * dsum (fun x y : Ty m => (Ty.co x y : Int)) T := by
+    (μ : Int) * (Lists.num (fun x => x ∈ L.map Prod.fst) T * Lists.num (fun x => x ∈ L.map Prod.fst) T) ≤ c0 * dsum (fun x y : Ty m => (Ty.co x y : Int)) T := by
   classical
   unfold okF at h
   rw [List.all_eq_true] at h

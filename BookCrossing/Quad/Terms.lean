@@ -199,4 +199,9 @@ theorem terms_sum (hb : Ord J Lb) (ha : Ord I La) (hJ : ∀ v, J v < 3) (hI : �
   unfold TV
   exact Int.le_refl _
 end
+
+/-- the terms of the pairs in the wrong order have the sum 0 if there are no such pairs -/
+theorem swaps_none {m n : Nat} {D : BookDrawing m n 3} {sb : Fin n → Nat} {sa : Fin m → Nat} (hI : ∀ q p, IV D sb sa q p = false) :
+    (su fun q => su fun p => bi (IV D sb sa q p) * TV (IV D sb sa) (gb sb) (ga sa) (off D sb sa) q p) = 0 :=
+  su_zero fun q => su_zero fun p => by rw [hI, bi_false rfl, Int.zero_mul]
 end BookCrossing.Stable

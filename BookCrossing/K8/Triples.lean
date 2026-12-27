@@ -1,12 +1,12 @@
-import BookCrossing.K8.Short
-import BookCrossing.Cyclic.Triple
-/-! Every type has at least 7 crossings with the three types of a triple from the base cluster, and at least 8 if it is not in the short list. -/
+import BookCrossing.K8.Vectors
+import BookCrossing.Cyclic.Values
+/-! Every type has at least 7 crossings with the three types of a triple from the base cluster. The number of crossings plus the value in the list `near` is at least 9. -/
 namespace BookCrossing.K8
 open BookCrossing.Cyclic
 set_option Elab.async false
 
 /-- test for a type with the distance `d` from the first gap; `d0`, `d1`, `d2` are its distances from the gaps of the three types (0 or 8 for the same gap) -/
-noncomputable def tri (d d0 d1 d2 : Nat) : Bool := tri3 8 8 7 F (base.getD 0 []) (base.getD 1 []) (base.getD 2 []) d d0 d1 d2
+noncomputable def tri (d d0 d1 d2 : Nat) : Bool := tri3V 8 8 9 (near.getD d []) (base.getD 0 []) (base.getD 1 []) (base.getD 2 []) d0 d1 d2
 theorem t0a : tri 0 0 5 2 = true := by decide +kernel
 theorem t0b : tri 0 8 5 2 = true := by decide +kernel
 theorem t1 : tri 1 1 6 3 = true := by decide +kernel

@@ -3,7 +3,7 @@ import BookCrossing.Square.Dirty
 # What the vertices of `A_{c+2}` with a wrong edge to `B_c` cost
 
 Almost all vertices of `B_c` have a wrong edge to the last vertex of `A_{c+2}` and no other wrong edge to `A_{c+2}`. Therefore every other vertex of `A_{c+2}` with a wrong edge to `B_c` is in conflict with it, or it is responsible for an additional cost of the words of `B_c`.
-`Cor.dirty_pay`: each of these vertices costs at least `P`, where `P` is a small multiple of `b`, and it costs `2 b + P` if it is not among the last `a / q` vertices of `A_{c+2}`.
+`Cor3.dirty_pay`: each of these vertices costs at least `P`, where `P` is a small multiple of `b`, and it costs `2 b + P` if it is not among the last `a / q` vertices of `A_{c+2}`.
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Ratio
@@ -19,7 +19,7 @@ def KS (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Na
 def SKr (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) (v : Fin m) : Int := su fun w => su fun r => su fun t => bi (KS D sb sa c v w r t)
 theorem SKr_nonneg (v : Fin m) : 0 ≤ SKr D sb sa c v := su_nonneg fun _ => su_nonneg fun _ => su_nonneg fun _ => bi_nonneg _
 /-- all of them -/
-theorem Cor.skr_sum (h : Cor R L a b D sb sa c μ τ β p s) : (su fun v => SKr D sb sa c v) ≤ SQL D sb sa (pl c 2) := by
+theorem Cor3.skr_sum (h : Cor3 R L a b D sb sa c μ τ β p s) : (su fun v => SKr D sb sa c v) ≤ SQL D sb sa (pl c 2) := by
   have oa := ord_a (D := D) h.near.ra
   have pp := pl_12 h.hc
   unfold SKr SQL
@@ -37,11 +37,11 @@ theorem Cor.skr_sum (h : Cor R L a b D sb sa c μ τ β p s) : (su fun v => SKr 
     have e3 := oa.grp s t r3.1
     have q : SL D sb sa v w s t = true := by
       unfold SL nL
-      rw [nov_false h.drw.hI, r3.1, r3.2, r2.2, ← e3, e2, e1, pp.2.2.1, Nat.beq_refl]; rfl
+      rw [nov_false h.hI, r3.1, r3.2, r2.2, ← e3, e2, e1, pp.2.2.1, Nat.beq_refl]; rfl
     have := bi_nonneg (SL2 D sb sa v w s t)
     rw [e1, Nat.beq_refl, q, bi_true (p := true) rfl]; omega
 /-- **A wrong edge `v x`**, if a later vertex `z` has an edge of another page to `x` -/
-theorem Cor.skr_a (h : Cor R L a b D sb sa c μ τ β p s) {v z : Fin m} {x : Fin n} (iv : ga sa v = pl c 2) (jx : gb sb x = c) (r : LA D sa v z = true) (f1 : off D sb sa x v ≠ 0) (f2 : off D sb sa x v ≠ off D sb sa x z) :
+theorem Cor3.skr_a (h : Cor3 R L a b D sb sa c μ τ β p s) {v z : Fin m} {x : Fin n} (iv : ga sa v = pl c 2) (jx : gb sb x = c) (r : LA D sa v z = true) (f1 : off D sb sa x v ≠ 0) (f2 : off D sb sa x v ≠ off D sb sa x z) :
     lf (LB D sb) x ≤ (su fun t => bi (KS D sb sa c v z t x)) + yr (gb sb) (ga sa) (off D sb sa) v := by
   have ob := ord_b (D := D) h.near.rb
   have pp := pl_12 h.hc
@@ -62,7 +62,7 @@ theorem skr_col (v z : Fin m) (x : Fin n) : (su fun t => bi (KS D sb sa c v z t 
   refine Int.le_trans ?_ (su_ge (F := fun w => su fun r => su fun t => bi (KS D sb sa c v w r t)) (fun _ => su_nonneg fun _ => su_nonneg fun _ => bi_nonneg _) z)
   exact su_le fun t => su_ge (F := fun t' => bi (KS D sb sa c v z t t')) (fun _ => bi_nonneg _) x
 /-- **A wrong edge `v x`**, if a later vertex `z` has wrong edges to the vertices in `T`, and these come after `x` -/
-theorem Cor.skr_b (h : Cor R L a b D sb sa c μ τ β p s) {v z : Fin m} {x : Fin n} (iv : ga sa v = pl c 2) (jx : gb sb x = c) (r : LA D sa v z = true) (f1 : off D sb sa x v ≠ 0) (T : Fin n → Bool)
+theorem Cor3.skr_b (h : Cor3 R L a b D sb sa c μ τ β p s) {v z : Fin m} {x : Fin n} (iv : ga sa v = pl c 2) (jx : gb sb x = c) (r : LA D sa v z = true) (f1 : off D sb sa x v ≠ 0) (T : Fin n → Bool)
     (hT : ∀ w, T w = true → LB D sb x w = true ∧ off D sb sa w z ≠ 0) : (su fun w => bi (T w)) ≤ SKr D sb sa c v + yr (gb sb) (ga sa) (off D sb sa) v := by
   have ob := ord_b (D := D) h.near.rb
   have pp := pl_12 h.hc
@@ -87,7 +87,7 @@ theorem Cor.skr_b (h : Cor R L a b D sb sa c μ τ β p s) {v z : Fin m} {x : Fi
 /-- the vertices of `B_c` that are not among the first ones and have a wrong edge to a vertex before `z`, but not to `z` -/
 def XZ (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (b c : Nat) (z : Fin m) (x : Fin n) : Bool :=
   Nat.beq (gb sb x) c && (decide ((b : Int) ≤ 8 * lf (LB D sb) x) && (Nat.beq (off D sb sa x z) 0 && decide (1 ≤ su fun v => bi (LA D sa v z && !Nat.beq (off D sb sa x v) 0))))
-theorem Cor.xz_few (h : Cor R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga sa z = pl c 2) : b * (su fun x => bi (XZ D sb sa b c z x)) ≤ 9 * SQL D sb sa (pl c 2) := by
+theorem Cor3.xz_few (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga sa z = pl c 2) : b * (su fun x => bi (XZ D sb sa b c z x)) ≤ 9 * SQL D sb sa (pl c 2) := by
   have oa := ord_a (D := D) h.near.ra
   have bz := h.drw.reg.sizes
   have key : ∀ x, b * bi (XZ D sb sa b c z x) ≤ 9 * su fun v => su fun w => su fun t => bi (KS D sb sa c v w t x) := fun x => by
@@ -121,7 +121,7 @@ theorem Cor.xz_few (h : Cor R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga
   omega
 
 /-- few vertices of `B_c` have no wrong edge to `A_{c+2}` -/
-theorem Cor.xl_free (h : Cor R L a b D sb sa c μ τ β p s) : 10 * (su fun w => bi (Nat.beq (gb sb w) c && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) ≤ b := by
+theorem Cor3.xl_free (h : Cor3 R L a b D sb sa c μ τ β p s) : 10 * (su fun w => bi (Nat.beq (gb sb w) c && decide (xl (gb sb) (ga sa) (off D sb sa) w = 0))) ≤ b := by
   have hN := h.near
   have ob := ord_b (D := D) hN.rb
   have z := h.drw.reg.sizes
@@ -151,7 +151,7 @@ theorem Cor.xl_free (h : Cor R L a b D sb sa c μ τ β p s) : 10 * (su fun w =>
   rw [Int.mul_left_comm] at z2
   exact few_pairs (by omega) k u (by omega : 100 * SXB D sb sa a c ≤ b * b)
 /-- the part `SQL` is small -/
-theorem Cor.sql_small (h : Cor R L a b D sb sa c μ τ β p s) : 4 * SQL D sb sa (pl c 2) ≤ 9 * (b * R) := by
+theorem Cor3.sql_small (h : Cor3 R L a b D sb sa c μ τ β p s) : 4 * SQL D sb sa (pl c 2) ≤ 9 * (b * R) := by
   refine Int.le_trans ?_ h.drw.surplus_le
   have e := h.near.surplus_eq
   have b0 := SXB_nonneg (D := D) (sb := sb) (sa := sa) a 0
@@ -168,7 +168,7 @@ theorem Cor.sql_small (h : Cor R L a b D sb sa c μ τ β p s) : 4 * SQL D sb sa
   have l2 := SQL_nonneg (D := D) (sb := sb) (sa := sa) 2
   have := pl_lt c 2
   rcases (by omega : pl c 2 = 0 ∨ pl c 2 = 1 ∨ pl c 2 = 2) with f | f | f <;> rw [f] <;> omega
-theorem Cor.xz_num (h : Cor R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga sa z = pl c 2) : 1000000 * (su fun x => bi (XZ D sb sa b c z x)) ≤ b := by
+theorem Cor3.xz_num (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga sa z = pl c 2) : 1000000 * (su fun x => bi (XZ D sb sa b c z x)) ≤ b := by
   have k1 := h.xz_few iz
   have k2 := h.sql_small
   have z := h.drw.reg.sizes
@@ -183,7 +183,7 @@ theorem Cor.xz_num (h : Cor R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga
 def TZ (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (b c : Nat) (z : Fin m) (w : Fin n) : Bool :=
   Nat.beq (gb sb w) c && (decide ((b : Int) ≤ 8 * lf (LB D sb) w) && !Nat.beq (off D sb sa w z) 0)
 /-- **Most vertices of `B_c` have a wrong edge to the last vertex `z` of `A_{c+2}`.** -/
-theorem Cor.tz_many (h : Cor R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga sa z = pl c 2) (lz : rg (LA D sa) z = 0) : 62 * (b : Int) ≤ 100 * su fun w => bi (TZ D sb sa b c z w) := by
+theorem Cor3.tz_many (h : Cor3 R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : ga sa z = pl c 2) (lz : rg (LA D sa) z = 0) : 62 * (b : Int) ≤ 100 * su fun w => bi (TZ D sb sa b c z w) := by
   have ob := ord_b (D := D) h.near.rb
   have oa := ord_a (D := D) h.near.ra
   have pp := pl_12 h.hc
@@ -191,7 +191,6 @@ theorem Cor.tz_many (h : Cor R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : g
   obtain ⟨H, H0, H1, _, _, H2⟩ := h.drw.dev_b
   have u := (H2 _ h.hc).1
   rw [h.u0] at u
-  have aH : (𝓔) * H ≤ a * H := Int.mul_le_mul_of_nonneg_right bz.1 H0
   have g1 := h.xl_free
   have g2 := h.xz_num iz
   have g3 := few_ends ob c (B := b) (by omega)
@@ -238,7 +237,7 @@ theorem Cor.tz_many (h : Cor R L a b D sb sa c μ τ β p s) {z : Fin m} (iz : g
   omega
 
 /-- the vertices of `B_c` that are not among the first ones and have at least two wrong edges with `f = 1` to `A_{c+2}` -/
-theorem Cor.col_two (h : Cor R L a b D sb sa c μ τ β p s) : 90 * (su fun x => bi (Nat.beq (gb sb x) c && (decide ((b : Int) ≤ 8 * lf (LB D sb) x) && decide (2 ≤ lam' (gb sb) (ga sa) (off D sb sa) x)))) ≤ b := by
+theorem Cor3.col_two (h : Cor3 R L a b D sb sa c μ τ β p s) : 90 * (su fun x => bi (Nat.beq (gb sb x) c && (decide ((b : Int) ≤ 8 * lf (LB D sb) x) && decide (2 ≤ lam' (gb sb) (ga sa) (off D sb sa) x)))) ≤ b := by
   have oa := ord_a (D := D) h.near.ra
   have pp := pl_12 h.hc
   have bz := h.drw.reg.sizes
@@ -295,19 +294,18 @@ theorem Cor.col_two (h : Cor R L a b D sb sa c μ τ β p s) : 90 * (su fun x =>
       · rw [iu, pp.2.2.1, e1, beq_ne g, Nat.beq_refl]; show 1 ≤ _ + 1; omega
   omega
 /-- the words of the vertices of `B_c` -/
-theorem Cor.XB0 (h : Cor R L a b D sb sa c μ τ β p s) {v w : Fin n} (r : LB D sb v w = true) (jv : gb sb v = c) : XB D sb sa a v w =
+theorem Cor3.XB0 (h : Cor3 R L a b D sb sa c μ τ β p s) {v w : Fin n} (r : LB D sb v w = true) (jv : gb sb v = c) : XB D sb sa a v w =
     wt3 (-2 - (rho (gb sb) (ga sa) (off D sb sa) v + rho' (gb sb) (ga sa) (off D sb sa) v) + lam' (gb sb) (ga sa) (off D sb sa) w) (0 + rho (gb sb) (ga sa) (off D sb sa) v + lam (gb sb) (ga sa) (off D sb sa) w)
       (0 - (lam' (gb sb) (ga sa) (off D sb sa) w + lam (gb sb) (ga sa) (off D sb sa) w) + rho' (gb sb) (ga sa) (off D sb sa) v) := by
   rw [h.near.XB_eq r, jv, h.t0, h.t1, h.t2]
 /-- **Few vertices of `B_c` have a wrong edge to `A_c`**, except for the last ones. -/
-theorem Cor.few_xr (h : Cor R L a b D sb sa c μ τ β p s) : 1000000 * (su fun w => bi (Nat.beq (gb sb w) c && (decide ((b : Int) ≤ 40 * rg (LB D sb) w) && !decide (xr (gb sb) (ga sa) (off D sb sa) w = 0)))) ≤ b := by
+theorem Cor3.few_xr (h : Cor3 R L a b D sb sa c μ τ β p s) : 1000000 * (su fun w => bi (Nat.beq (gb sb w) c && (decide ((b : Int) ≤ 40 * rg (LB D sb) w) && !decide (xr (gb sb) (ga sa) (off D sb sa) w = 0)))) ≤ b := by
   have ob := ord_b (D := D) h.near.rb
   have bz := h.drw.reg.sizes
   have r2 := h.drw.reg.few
   obtain ⟨H, H0, H1, _, _, H2⟩ := h.drw.dev_b
   have u := (H2 _ h.hc).1
   rw [h.u0] at u
-  have aH : (𝓔) * H ≤ a * H := Int.mul_le_mul_of_nonneg_right bz.1 H0
   have sz := h.sizes.2.2.2.1
   have g2 := h.col_two
   have g3 := few_ends ob c (B := b) (by omega)
@@ -393,7 +391,7 @@ theorem mir_XT (h : Close L a b D sb sa) (hc : c < 3) : XT (Stable.mir D) (fun v
     rw [beq_iff, beq_iff]; omega)
   rw [e]
 /-- many vertices of `B_c` before `x` have normal edges to `A_c` and to `s` -/
-theorem Cor.good_many (h : Cor R L a b D sb sa c μ τ β p s) {x : Fin n} (jx : gb sb x = c) (gx : (b : Int) ≤ 8 * lf (LB D sb) x) :
+theorem Cor3.good_many (h : Cor3 R L a b D sb sa c μ τ β p s) {x : Fin n} (jx : gb sb x = c) (gx : (b : Int) ≤ 8 * lf (LB D sb) x) :
     (b : Int) ≤ 15 * su fun w => bi (LB D sb w x && (!OR (gb sb) (ga sa) (off D sb sa) w s && decide (xr (gb sb) (ga sa) (off D sb sa) w = 0))) := by
   have ob := ord_b (D := D) h.near.rb
   have bz := h.drw.reg.sizes
@@ -432,7 +430,7 @@ theorem many_num {y y' : Int} (_hy : 0 ≤ y) (_hy' : 0 ≤ y') : 4 * (y' + y - 
   unfold wt3
   omega
 /-- **Every vertex of `A_{c+2}` with a wrong edge to `B_c`, except for the last one, costs something.** -/
-theorem Cor.dirty_pay (h : Cor R L a b D sb sa c μ τ β p s) {q P : Int} (hq : 8 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) (P0 : 0 ≤ P) (hP : 100 * P ≤ b) (U : Fin m → Bool)
+theorem Cor3.dirty_pay (h : Cor3 R L a b D sb sa c μ τ β p s) {q P : Int} (hq : 8 ≤ q) (hL : 2 * q ≤ L) (hS : 5 * (q * SP D sb sa a b c) < a * b) (P0 : 0 ≤ P) (hP : 100 * P ≤ b) (U : Fin m → Bool)
     (hU : ∀ v, U v = true → ga sa v = pl c 2 ∧ cln D sb sa v = false ∧ (a : Int) ≤ q * rg (LA D sa) v) :
     2 * (b * su fun v => bi (U v)) + P * DN D sb sa c ≤ 4 * SQL D sb sa (pl c 2) + XT (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) a (2 - c) s := by
   have hN := h.near

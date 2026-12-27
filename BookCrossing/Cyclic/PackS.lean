@@ -94,7 +94,6 @@ theorem fld_packS (b : Nat) : ∀ (d : Nat) (F : (Nat → Bool) → Nat), (∀ s
     · rw [key _ hs]; exact fld_packS b d (fun s => F (updB s d false)) (fun s => h _) (locS_upd l false) s
     · rw [key _ hs]; exact fld_packS b d (fun s => F (updB s d true)) (fun s => h _) (locS_upd l true) s
 
-theorem locS_fld (b d x : Nat) : LocS d (fld b d x) := fun s s' h => fld_congr b d x s s' h
 theorem fld_upd2 (b d x : Nat) (s : Nat → Bool) (v : Bool) : fld b (d + 1) x (updB s d v) = bif v then fld b d (x / Z b d) s else fld b d (x % Z b d) s := by
   show (bif updB s d v d then _ else _) = _
   have h : updB s d v d = v := by simp [updB]
@@ -149,7 +148,6 @@ theorem part_upd (f : Nat → Nat) (d y q : Nat) : part (upd f d y) q = updB (pa
   by_cases e : i = d
   · simp [part, upd, updB, e]
   · simp [part, upd, updB, e]
-theorem cut_eq (b d : Nat) : cut b d = Z b d := rfl
 
 theorem xp0_packS (b : Nat) : ∀ (d : Nat) (F : (Nat → Bool) → Nat), (∀ s, F s < 2 ^ b) → LocS d F → xp0 b d (packS b d F) = pack b d fun f => F (part f 0)
   | 0, F, _, l => l _ _ fun i hi => absurd hi (Nat.not_lt_zero i)

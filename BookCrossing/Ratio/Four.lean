@@ -115,12 +115,12 @@ theorem sizes_four {n i : Nat} (hn : 4 ≤ n) (i1 : 1 ≤ i) (i2 : i ≤ 2) : �
       · exact ⟨x, 4, 3, 4, by omega, by omega, by omega, by decide, by decide, by rw [r, hx]; omega⟩
       · exact ⟨x, 4, 4, 5, by omega, by omega, by omega, by decide, by decide, by rw [r, hx]; omega⟩
 /-- the case `m = 4` -/
-theorem wide_le_four {n c i : Nat} (hn : 4 ≤ n) (i1 : 1 ≤ i) (i2 : i ≤ 2) (hc : IsBookCrossingNumber 4 n 3 c) (k l : Nat) : c + wide 4 n i k l ≤ ((n - 1) * (n - 2) / 6 : Nat) := by
+theorem saving_le_four {n c i : Nat} (hn : 4 ≤ n) (i1 : 1 ≤ i) (i2 : i ≤ 2) (hc : IsBookCrossingNumber 4 n 3 c) (k l : Nat) : c + saving 4 n i k l ≤ ((n - 1) * (n - 2) / 6 : Nat) := by
   obtain ⟨B, j, j', Q, h1, h2, h3, hj, hj', hQ⟩ := sizes_four hn i1 i2
   obtain ⟨l', g1, _, g2⟩ := V_low (a := 1) (B := B) (j := j') (j' := j) (by decide) k l l (by omega)
   rw [V_symm, V_symm 1 B j' j l' k] at g2
   obtain ⟨k', k1, _, k2⟩ := V_low (a := 1) (B := B) (j := j) (j' := j') (by decide) l' k k (by omega)
-  rw [wide_eq h1 h2 h3 hj hj' hQ]
+  rw [saving_eq h1 h2 h3 hj hj' hQ]
   have b1 : ((B + j' : Nat) : Int) = B + j' := by push_cast; rfl
   have b2 : ((B + j : Nat) : Int) = B + j := by push_cast; rfl
   have c1 : B + j - B = j := by omega
@@ -145,10 +145,10 @@ theorem wide_le_four {n c i : Nat} (hn : 4 ≤ n) (i1 : 1 ≤ i) (i2 : i ≤ 2) 
   rw [e]
   omega
 /-- **The upper bound** for `m ≡ 1 (mod 3)` and all `4 ≤ m ≤ n` -/
-theorem wide_upper {m n c i : Nat} (hm : m % 3 = 1) (h4 : 4 ≤ m) (hmn : m ≤ n) (i1 : 1 ≤ i) (i2 : i ≤ 2) (hc : IsBookCrossingNumber m n 3 c) (k l : Nat) :
-    c + wide m n i k l ≤ (((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) : Nat) : Int) := by
+theorem saving_upper {m n c i : Nat} (hm : m % 3 = 1) (h4 : 4 ≤ m) (hmn : m ≤ n) (i1 : 1 ≤ i) (i2 : i ≤ 2) (hc : IsBookCrossingNumber m n 3 c) (k l : Nat) :
+    c + saving m n i k l ≤ (((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) : Nat) : Int) := by
   rcases (by omega : m = 4 ∨ 7 ≤ m) with rfl | h7
-  · have h := wide_le_four hmn i1 i2 hc k l
+  · have h := saving_le_four hmn i1 i2 hc k l
     rw [show (4 - 1) * (4 - 2) / 6 = 1 from rfl, Nat.one_mul]; exact h
-  · exact wide_le hm h7 hmn i1 i2 hc k l
+  · exact saving_le hm h7 hmn i1 i2 hc k l
 end BookCrossing.Ratio

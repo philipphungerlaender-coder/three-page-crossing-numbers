@@ -8,16 +8,6 @@ The definition `normal` says when a drawing of `K_{3,4}` is a part of it, up to 
 namespace BookCrossing.Stable
 open BookCrossing
 
-def sel3 {α : Type} (a b c : α) : Fin 3 → α
-  | 0 => a
-  | 1 => b
-  | 2 => c
-def sel4 {α : Type} (a b c d : α) : Fin 4 → α
-  | 0 => a
-  | 1 => b
-  | 2 => c
-  | 3 => d
-
 /-- Going around the circle from position `z`, position `p` comes before position `q`; `z` itself comes first. -/
 def before (z p q : Nat) : Bool := if decide (p < z) = decide (q < z) then decide (p < q) else decide (q < z)
 
@@ -48,17 +38,5 @@ def distinct (x : Fin 3 → Nat) (y : Fin 4 → Nat) : Bool :=
 /-- The drawing of `K_{3,4}` with positions `x`, `y` and pages `c` is a part of the normal drawing, up to rotation, reflection and names of the pages. -/
 def normal (x : Fin 3 → Nat) (y : Fin 4 → Nat) (c : Fin 3 → Fin 4 → Nat) : Bool :=
   distinct x y && additive c && (ordered x y c 0 || ordered x y c 1 || ordered x y c 2)
-
-section
-variable {m n : Nat}
-/-- the part of `D` on the vertices `i 0, i 1, i 2` and `j 0, …, j 3` is normal -/
-def normalAt (D : BookDrawing m n 3) (i : Fin 3 → Fin m) (j : Fin 4 → Fin n) : Bool :=
-  normal (fun s => D.a (i s)) (fun t => D.b (j t)) (fun s t => (D.page (i s) (j t)).val)
-
-/-- number of tuples (with repetition) that are not normal -/
-def abnormal (D : BookDrawing m n 3) : Nat :=
-  sumFin m fun i0 => sumFin m fun i1 => sumFin m fun i2 => sumFin n fun j0 => sumFin n fun j1 => sumFin n fun j2 => sumFin n fun j3 =>
-    if normalAt D (sel3 i0 i1 i2) (sel4 j0 j1 j2 j3) then 0 else 1
-end
 
 end BookCrossing.Stable

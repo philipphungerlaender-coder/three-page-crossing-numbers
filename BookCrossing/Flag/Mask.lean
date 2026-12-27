@@ -61,13 +61,6 @@ theorem N_smul {m : Nat → Bool} (c : Nat) : ∀ (d : Nat) (F : (Nat → Nat) �
 theorem N_zero {m : Nat → Bool} (d : Nat) (f : Nat → Nat) : N m d (fun _ => 0) f = 0 := by
   have h := N_smul (m := m) 0 d (fun _ => 0) f
   simpa using h
-theorem N_add {m : Nat → Bool} : ∀ (d : Nat) (F G : (Nat → Nat) → Nat) (f : Nat → Nat), N m d (fun g => F g + G g) f = N m d F f + N m d G f
-  | 0, _, _, _ => rfl
-  | d + 1, F, G, f => by
-    simp only [N, N_add d]
-    cases m d
-    · rfl
-    · simp only [Bool.cond_true]; generalize W 48 d = w; grind
 theorem N_upd {m : Nat → Bool} {i : Nat} (hi : m i = false) (x : Nat) : ∀ (d : Nat) (F : (Nat → Nat) → Nat) (f : Nat → Nat), N m d F (upd f i x) = N m d (fun g => F (upd g i x)) f
   | 0, _, _ => rfl
   | d + 1, F, f => by

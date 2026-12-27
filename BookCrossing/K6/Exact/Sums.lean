@@ -12,8 +12,6 @@ theorem app_eq (A B : List Nat) : app A B = A ++ B := by
   | cons a A ih => show a :: app A B = _; rw [ih]; rfl
 theorem beq_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
 theorem ble_true {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
-theorem ble_false {a b : Nat} (h : Nat.ble a b = false) : b < a := by
-  rw [Check.ble_eq] at h; have := of_decide_eq_false h; omega
 
 /-- total cost of `s` with the elements of `S` -/
 def cs : List Nat → Nat → Nat

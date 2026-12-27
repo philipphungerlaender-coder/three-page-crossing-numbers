@@ -2,7 +2,7 @@ import BookCrossing.Stable.Count
 /-!
 # Almost all drawings of `K_{3,4}` satisfy the certificate with equality
 
-In a drawing with at most as many crossings as the construction, the sum of all terms of the certificate is small.
+In a drawing with at most `(1 + 1 / N) m² n² / 36` crossings, the sum of all terms of the certificate is small.
 The terms are nonnegative integers, so almost all of them are 0.
 -/
 namespace BookCrossing.Stable
@@ -26,10 +26,22 @@ theorem low_tot (E K m n : Nat) (hm : 2 * (K * E) ≤ m) (hn : 2 * (K * E) ≤ n
   rw [e2, Int.mul_assoc 2] at k2
   have e3 : (K : Int) * (E * low m n) = (K : Int) * E * ((m : Int) * m * ((n : Int) * n * n * n)) + (K : Int) * E * ((m : Int) * m * m * ((n : Int) * n * n)) := by unfold low; grind
   omega
-theorem Rare.of_low {P : Cf → Prop} (E : Nat) (h : ∀ (m n : Nat) (D : BookDrawing m n 3), crossings D ≤ U m n → cnt D P ≤ E * low m n) : Rare P := by
+theorem Rare.of_low {P : Cf → Prop} (E F : Nat) (h : ∀ (N m n : Nat) (D : BookDrawing m n 3), Sparse N D → (N : Int) * cnt D P ≤ N * (E * low m n) + F * tot m n) : Rare P := by
   intro K
-  refine ⟨2 * (K * E), fun m n hm hn D hD => ?_⟩
-  exact Int.le_trans (Int.mul_le_mul_of_nonneg_left (h m n D hD) (Int.natCast_nonneg K)) (low_tot E K m n hm hn)
+  refine ⟨4 * (K * E) + 2 * (K * F) + 1, fun m n hm hn D hD => ?_⟩
+  generalize hN : 4 * (K * E) + 2 * (K * F) + 1 = N at *
+  have h1 := Int.mul_le_mul_of_nonneg_left (h N m n D hD) (Int.natCast_nonneg K)
+  have h2 := low_tot E (2 * K) m n (by rw [Nat.mul_assoc 2 K E]; omega) (by rw [Nat.mul_assoc 2 K E]; omega)
+  have h3 := Int.mul_le_mul_of_nonneg_left h2 (Int.natCast_nonneg N)
+  have h4 := Int.mul_le_mul_of_nonneg_right (show 2 * ((K : Int) * F) ≤ N by exact_mod_cast (by omega : 2 * (K * F) ≤ N)) (tot_nonneg m n)
+  refine Int.le_of_mul_le_mul_left (a := N) ?_ (by omega)
+  have e1 : (K : Int) * (N * cnt D P) = N * (K * cnt D P) := Int.mul_left_comm _ _ _
+  have e2 : (K : Int) * (N * (E * low m n) + F * tot m n) = N * (K * (E * low m n)) + K * F * tot m n := by grind
+  have e3 : (N : Int) * (((2 * K : Nat) : Int) * (E * low m n)) = 2 * (N * (K * (E * low m n))) := by push_cast; grind
+  rw [e1, e2] at h1
+  rw [e3] at h3
+  rw [Int.mul_assoc 2] at h4
+  omega
 
 section
 variable {m n : Nat} (D : BookDrawing m n 3)
@@ -59,7 +71,9 @@ theorem sum_ties : SS D (fun C => dl (fun a : Nat => C.x a) 0 1 2 + dl4 (fun b :
 end
 /-- tuples with equal vertices -/
 theorem rare_equal : Rare fun C => ¬ Dist C := by
-  refine Rare.of_low 6 fun m n D _ => Int.le_trans (SS_mono D fun i j => ?_) (sum_ties D)
+  refine Rare.of_low 6 0 fun N m n D _ => ?_
+  rw [Int.natCast_zero, Int.zero_mul, Int.add_zero]
+  refine Int.mul_le_mul_of_nonneg_left (Int.le_trans (SS_mono D fun i j => ?_) (sum_ties D)) (Int.natCast_nonneg N)
   have h1 := dl_nonneg (fun a : Nat => (pull D i j).x a) 0 1 2
   have h2 := dl4_nonneg (fun b : Nat => (pull D i j).y b) 0 1 2 3
   by_cases h : Dist (pull D i j)
@@ -135,71 +149,58 @@ theorem G'_sum : S3 I (fun i0 i1 i2 => S4 J fun j0 j1 j2 j3 => sym3 (fun i0 i1 i
   omega
 end
 
-/-- the number of crossings of the construction is at most `m² n² / 36` -/
-theorem U_le {m n : Nat} (hm : 0 < m) (hn : 0 < n) : 36 * U m n ≤ m * m * (n * n) := by
-  have h : ∀ k : Nat, 0 < k → 6 * ((k - 1) * (k - 2) / 6) ≤ k * k := by
-    intro k hk
-    exact Nat.le_trans (Nat.mul_div_le _ 6) (Nat.mul_le_mul (by omega) (by omega))
-  have h1 := Nat.mul_le_mul (h m hm) (h n hn)
-  have e : 6 * ((m - 1) * (m - 2) / 6) * (6 * ((n - 1) * (n - 2) / 6)) = 36 * U m n := by unfold U; grind
-  rw [e] at h1; exact h1
-
 /-- the sum of the terms of the certificate, with the error term for equal vertices -/
 def HH (C : Cf) : Int := sym3 (fun i0 i1 i2 => sym4 (G' C.x C.y C.c i0 i1 i2) 0 1 2 3) 0 1 2
-theorem HH_sum {m n : Nat} (D : BookDrawing m n 3) (hD : crossings D ≤ U m n) : SS D HH ≤ 864000000000000 * low m n := by
-  rcases Nat.eq_zero_or_pos m with hm | hm
-  · subst hm
-    show S3 (List.finRange 0) _ ≤ _
-    have : low 0 n = 0 := by unfold low; simp
-    rw [this]; exact Int.le_refl _
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn
-    have h1 : SS D HH = 0 := by
-      show S3 (List.finRange m) (fun _ _ _ => 0) = 0
-      rw [S3_const, Int.zero_mul]
-    have h2 : low m 0 = 0 := by unfold low; simp
-    rw [h1, h2]; exact Int.le_refl _
+theorem HH_sum {N m n : Nat} (D : BookDrawing m n 3) (hD : Sparse N D) : (N : Int) * SS D HH ≤ N * (864000000000000 * low m n) + 960 * cK * tot m n := by
   have h1 := G'_sum D.a D.b (fun i j => (D.page i j).val) (List.finRange m) (List.finRange n)
   have h2 : KS D.a D.b (fun i j => (D.page i j).val) (List.finRange m) (List.finRange n) = 2 * (crossings D : Int) := two_crossings D
   have h3 := sum_ties D
   have h4 : S3 (List.finRange m) (fun i0 i1 i2 => S4 (List.finRange n) fun j0 j1 j2 j3 => dl D.a i0 i1 i2 + dl4 D.b j0 j1 j2 j3) ≤ 6 * low m n := h3
-  have h5 : (36 : Int) * crossings D ≤ m * m * (n * n) := by exact_mod_cast Nat.le_trans (Nat.mul_le_mul_left 36 hD) (U_le hm hn)
-  refine Int.le_trans (show SS D HH ≤ _ from h1) ?_
+  have h5 : (36 : Int) * N * crossings D ≤ (N + 1) * (m * m * (n * n)) := by exact_mod_cast hD
+  refine Int.le_trans (Int.mul_le_mul_of_nonneg_left (show SS D HH ≤ _ from h1) (Int.natCast_nonneg N)) ?_
   rw [h2, List.length_finRange, List.length_finRange]
   have eA : (cA : Int) = 120 * cK := by decide
   have eB : 18 * (cB : Int) = 138 * cK := by decide
   have eP : (cP : Int) = 6 * cK := by decide
   have eQ : (cQ : Int) = 9 * cK := by decide
   have hK : (0 : Int) < cK := by decide
-  rw [eA, eP, eQ]
+  have eT : tot m n = (m : Int) * m * m * ((n : Int) * n * n * n) := rfl
+  rw [eA, eP, eQ, eT]
   generalize S3 (List.finRange m) (fun i0 i1 i2 => S4 (List.finRange n) fun j0 j1 j2 j3 => dl D.a i0 i1 i2 + dl4 D.b j0 j1 j2 j3) = w at *
   generalize SA (fun i j => (D.page i j).val) (List.finRange m) (List.finRange n) = u at *
   generalize (crossings D : Int) = z at *
   generalize (cB : Int) = B at *
   generalize (cK : Int) = K at *
-  have hm' : (0 : Int) < m := by omega
-  have hn' : (0 : Int) < n := by omega
+  have hm' : (0 : Int) ≤ m := Int.natCast_nonneg _
+  have hn' : (0 : Int) ≤ n := Int.natCast_nonneg _
+  have hN' : (0 : Int) ≤ N := Int.natCast_nonneg _
   generalize low m n = l at *
   generalize (m : Int) = a at *
   generalize (n : Int) = b at *
-  have k1 : 0 ≤ K * (a * ((3 * u - a * (b * b)) * (3 * u - a * (b * b)))) := Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (mul_self_nonneg _))
-  have k2 := Int.mul_le_mul_of_nonneg_left h5 (show 0 ≤ K * (a * (b * b)) from Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (by omega))))
-  have e1 : K * (a * ((3 * u - a * (b * b)) * (3 * u - a * (b * b)))) = 9 * (K * (a * (u * u))) - 6 * (K * (a * a * (b * b) * u)) + K * (a * a * a * (b * b * b * b)) := by grind
-  have e2 : K * (a * (b * b)) * (36 * z) = 36 * (K * (a * (b * b) * z)) := by grind
-  have e3 : K * (a * (b * b)) * (a * a * (b * b)) = K * (a * a * a * (b * b * b * b)) := by grind
-  have e4 : 120 * K * (a * (b * b) * (2 * z)) = 240 * (K * (a * (b * b) * z)) := by grind
-  have e5 : 6 * K * (a * a * (b * b) * u) = 6 * (K * (a * a * (b * b) * u)) := by grind
-  have e6 : 9 * K * (a * (u * u)) = 9 * (K * (a * (u * u))) := by grind
-  have e7 : 18 * (B * (a * a * a * (b * b * b * b))) = 138 * (K * (a * a * a * (b * b * b * b))) := by
-    rw [← Int.mul_assoc, eB, Int.mul_assoc]
+  generalize (N : Int) = q at *
+  have k1 : 0 ≤ q * (K * (a * ((3 * u - a * (b * b)) * (3 * u - a * (b * b))))) := Int.mul_nonneg hN' (Int.mul_nonneg (by omega) (Int.mul_nonneg hm' (mul_self_nonneg _)))
+  have k2 := Int.mul_le_mul_of_nonneg_left h5 (show 0 ≤ K * (a * (b * b)) from Int.mul_nonneg (by omega) (Int.mul_nonneg hm' (Int.mul_nonneg hn' hn')))
+  have k3 := Int.mul_le_mul_of_nonneg_left h4 hN'
+  have e1 : q * (K * (a * ((3 * u - a * (b * b)) * (3 * u - a * (b * b))))) = 9 * (q * (K * (a * (u * u)))) - 6 * (q * (K * (a * a * (b * b) * u))) + q * (K * (a * a * a * (b * b * b * b))) := by grind
+  have e2 : K * (a * (b * b)) * (36 * q * z) = 36 * (q * (K * (a * (b * b) * z))) := by grind
+  have e3 : K * (a * (b * b)) * ((q + 1) * (a * a * (b * b))) = q * (K * (a * a * a * (b * b * b * b))) + K * (a * a * a * (b * b * b * b)) := by grind
+  have e7 : 18 * (q * (B * (a * a * a * (b * b * b * b)))) = 138 * (q * (K * (a * a * a * (b * b * b * b)))) := by
+    have e : 18 * (B * (a * a * a * (b * b * b * b))) = 138 * (K * (a * a * a * (b * b * b * b))) := by rw [← Int.mul_assoc, eB, Int.mul_assoc]
+    rw [Int.mul_left_comm 18, e, Int.mul_left_comm q]
+  have e8 : q * (144 * (120 * K * (a * (b * b) * (2 * z)) + 6 * K * (a * a * (b * b) * u) - 9 * K * (a * (u * u)) - B * (a * a * a * (b * b * b * b))) + 144 * (1000000000000 * w)) =
+      144 * (240 * (q * (K * (a * (b * b) * z))) + 6 * (q * (K * (a * a * (b * b) * u))) - 9 * (q * (K * (a * (u * u)))) - q * (B * (a * a * a * (b * b * b * b)))) + 144000000000000 * (q * w) := by grind
+  have e9 : q * (864000000000000 * l) = 864000000000000 * (q * l) := Int.mul_left_comm _ _ _
+  have e10 : 960 * K * (a * a * a * (b * b * b * b)) = 960 * (K * (a * a * a * (b * b * b * b))) := Int.mul_assoc _ _ _
+  have e11 : q * (6 * l) = 6 * (q * l) := Int.mul_left_comm _ _ _
   rw [e1] at k1
   rw [e2, e3] at k2
-  rw [e4, e5, e6]
+  rw [e11] at k3
+  rw [e8, e9, e10]
   omega
 
 /-- drawings of `K_{3,4}` for which the inequality of the certificate is strict -/
 theorem rare_strict : Rare fun C => Dist C ∧ 1 ≤ H C.x C.y C.c 0 1 2 0 1 2 3 := by
-  refine Rare.of_low 864000000000000 fun m n D hD => Int.le_trans (SS_mono D fun i j => ?_) (HH_sum D hD)
+  refine Rare.of_low 864000000000000 (960 * cK) fun N m n D hD => Int.le_trans (Int.mul_le_mul_of_nonneg_left (SS_mono D fun i j => ?_) (Int.natCast_nonneg N)) (HH_sum D hD)
   have hg := pull_good D i j
   have h0 : 0 ≤ HH (pull D i j) := sym_nonneg _ _ _ hg.2 hg.1 0 1 2 0 1 2 3
   by_cases h : Dist (pull D i j) ∧ 1 ≤ H (pull D i j).x (pull D i j).y (pull D i j).c 0 1 2 0 1 2 3

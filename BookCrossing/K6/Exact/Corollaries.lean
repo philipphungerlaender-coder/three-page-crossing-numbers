@@ -26,20 +26,4 @@ theorem bounds (n c : Nat) (h : IsBookCrossingNumber 6 n 3 c) : n * n ≤ 2 * c 
 end Exact
 open Exact
 
-/-- Every 3-page drawing of `K_{m,n}` with `m = d + 6` and `n ≥ 18` has at least `m (m - 1) / 10 * ⌊(n - 1) (n - 2) / 6⌋` crossings. -/
-theorem lower_bound_general (n : Nat) (hn : 18 ≤ n) : ∀ (d : Nat) (D : BookDrawing (d + 6) n 3), (d + 6) * (d + 6 - 1) * ((n - 1) * (n - 2) / 6) ≤ 10 * crossings D := by
-  have key : ∀ (d : Nat) (D : BookDrawing (d + 6) n 3), 1 * ((d + 6) * (d + 6 - 1)) * ((n - 1) * (n - 2) / 6) ≤ 10 * crossings D + 0 * ((d + 6) * (d + 6 - 1)) * 0 := by
-    intro d
-    induction d with
-    | zero =>
-      intro D
-      obtain ⟨c, hc⟩ := exists_crossingNumber D
-      have h1 := crossing_number_from_18 n c hn hc
-      have h2 := hc.2 D
-      show 1 * (6 * 5) * ((n - 1) * (n - 2) / 6) ≤ 10 * crossings D + 0 * (6 * 5) * 0
-      omega
-    | succ d ih => intro D; exact averaging (by omega) ih D
-  intro d D
-  have := key d D
-  rw [Nat.one_mul, Nat.mul_zero] at this; exact this
 end BookCrossing.K6

@@ -147,30 +147,26 @@ def KK (C : Cf) : Int := sym3 (fun i0 i1 i2 => sym4 (GK C.x C.y C.c i0 i1 i2) 0 
 theorem KK_ge (C : Cf) : -72000000000000 ≤ KK C := by
   have h := sym3_ge (fun i0 i1 i2 => sym4_ge (GK_ge C.x C.y C.c i0 i1 i2) 0 1 2 3) 0 1 2
   unfold KK; omega
-theorem KK_sum {m n : Nat} (D : BookDrawing m n 3) (hD : crossings D ≤ U m n) : SS D KK ≤ 0 := by
-  rcases Nat.eq_zero_or_pos m with hm | hm
-  · subst hm; exact Int.le_refl _
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn
-    show S3 (List.finRange m) (fun _ _ _ => 0) ≤ 0
-    rw [S3_const, Int.zero_mul]; exact Int.le_refl _
+theorem KK_sum {N m n : Nat} (D : BookDrawing m n 3) (hD : Sparse N D) : (N : Int) * SS D KK ≤ 6912 * tot m n := by
   have h1 := GK_sum D.a D.b (fun i j => (D.page i j).val) (List.finRange m) (List.finRange n)
   have h2 : KS D.a D.b (fun i j => (D.page i j).val) (List.finRange m) (List.finRange n) = 2 * (crossings D : Int) := two_crossings D
-  have h5 : (36 : Int) * crossings D ≤ m * m * (n * n) := by exact_mod_cast Nat.le_trans (Nat.mul_le_mul_left 36 hD) (U_le hm hn)
-  refine Int.le_trans (show SS D KK ≤ _ from h1) ?_
-  rw [h2, List.length_finRange, List.length_finRange]
+  have h5 : (36 : Int) * N * crossings D ≤ (N + 1) * (m * m * (n * n)) := by exact_mod_cast hD
+  refine Int.le_trans (Int.mul_le_mul_of_nonneg_left (show SS D KK ≤ _ from h1) (Int.natCast_nonneg N)) ?_
+  have eT : tot m n = (m : Int) * m * m * ((n : Int) * n * n * n) := rfl
+  rw [h2, List.length_finRange, List.length_finRange, eT]
   have hA : (sA : Int) = 864 := rfl
   have hB : (sB : Int) = 48 := rfl
   rw [hA, hB]
-  have hm' : (0 : Int) < m := by omega
-  have hn' : (0 : Int) < n := by omega
+  have hm' : (0 : Int) ≤ m := Int.natCast_nonneg _
+  have hn' : (0 : Int) ≤ n := Int.natCast_nonneg _
   generalize (crossings D : Int) = z at *
   generalize (m : Int) = a at *
   generalize (n : Int) = b at *
-  have k2 := Int.mul_le_mul_of_nonneg_left h5 (show 0 ≤ a * (b * b) from Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (by omega)))
-  have e2 : a * (b * b) * (36 * z) = 36 * (a * (b * b) * z) := by grind
-  have e3 : a * (b * b) * (a * a * (b * b)) = a * a * a * (b * b * b * b) := by grind
-  have e4 : a * (b * b) * (2 * z) = 2 * (a * (b * b) * z) := by grind
+  generalize (N : Int) = q at *
+  have k2 := Int.mul_le_mul_of_nonneg_left h5 (show 0 ≤ a * (b * b) from Int.mul_nonneg hm' (Int.mul_nonneg hn' hn'))
+  have e2 : a * (b * b) * (36 * q * z) = 36 * (q * (a * (b * b) * z)) := by grind
+  have e3 : a * (b * b) * ((q + 1) * (a * a * (b * b))) = q * (a * a * a * (b * b * b * b)) + a * a * a * (b * b * b * b) := by grind
+  have e4 : q * (144 * (864 * (a * (b * b) * (2 * z)) - 48 * (a * a * a * (b * b * b * b)))) = 248832 * (q * (a * (b * b) * z)) - 6912 * (q * (a * a * a * (b * b * b * b))) := by grind
   rw [e2, e3] at k2
   rw [e4]
   omega
@@ -256,10 +252,22 @@ theorem Hv_le {C : Cf} (hg : Good C) (hd : Dist C) : Hv C ≤ KK C := by
 /-- If the second certificate is rarely negative, then it is rarely positive. -/
 theorem rare_positive (h : Rare fun C => Dist C ∧ Hv C < 0) : Rare fun C => Dist C ∧ 1 ≤ Hv C := by
   intro K
-  obtain ⟨N, hN⟩ := (h.or rare_equal) (K * 72000000000000)
-  refine ⟨N, fun m n hm hn D hD => ?_⟩
-  have h1 := hN m n hm hn D hD
-  have h2 := KK_sum D hD
+  obtain ⟨N, hN⟩ := (h.or rare_equal) (2 * K * 72000000000000)
+  refine ⟨N + 13824 * K + 1, fun m n hm hn D hD => ?_⟩
+  have h1 := hN m n (by omega) (by omega) D (hD.mono (by omega))
+  -- the sum of the terms is small
+  have h2 : 2 * ((K : Int) * SS D KK) ≤ tot m n := by
+    have k := KK_sum D hD
+    generalize hM : N + 13824 * K + 1 = M at *
+    have k1 := Int.mul_le_mul_of_nonneg_left k (Int.natCast_nonneg K)
+    have k2 := Int.mul_le_mul_of_nonneg_right (show 13824 * (K : Int) ≤ M by omega) (tot_nonneg m n)
+    refine Int.le_of_mul_le_mul_left (a := M) ?_ (by omega)
+    have e1 : (K : Int) * (M * SS D KK) = M * (K * SS D KK) := Int.mul_left_comm _ _ _
+    have e2 : (K : Int) * (6912 * tot m n) = 6912 * (K * tot m n) := Int.mul_left_comm _ _ _
+    have e3 : (M : Int) * (2 * (K * SS D KK)) = 2 * (M * (K * SS D KK)) := Int.mul_left_comm _ _ _
+    rw [e1, e2] at k1
+    rw [Int.mul_assoc] at k2
+    rw [e3]; omega
   have h3 : cnt D (fun C => Dist C ∧ 1 ≤ Hv C) ≤ SS D fun C => KK C + 72000000000000 * ind ((Dist C ∧ Hv C < 0) ∨ ¬ Dist C) := by
     refine SS_mono D fun i j => ?_
     have hg := pull_good D i j
@@ -277,9 +285,10 @@ theorem rare_positive (h : Rare fun C => Dist C ∧ Hv C < 0) : Rare fun C => Di
   rw [SS_add, SS_smul] at h3
   have h4 : SS D (fun C => ind ((Dist C ∧ Hv C < 0) ∨ ¬ Dist C)) = cnt D fun C => (Dist C ∧ Hv C < 0) ∨ ¬ Dist C := rfl
   rw [h4] at h3
-  have h5 := Int.mul_le_mul_of_nonneg_left (Int.le_trans h3 (Int.add_le_add_right h2 _)) (Int.natCast_nonneg K)
-  have e : ((K * 72000000000000 : Nat) : Int) * cnt D (fun C => (Dist C ∧ Hv C < 0) ∨ ¬ Dist C) = (K : Int) * (0 + 72000000000000 * cnt D fun C => (Dist C ∧ Hv C < 0) ∨ ¬ Dist C) := by
-    rw [Int.natCast_mul, Int.mul_assoc, Int.zero_add]; rfl
+  have h5 := Int.mul_le_mul_of_nonneg_left h3 (Int.natCast_nonneg K)
+  have e : ((2 * K * 72000000000000 : Nat) : Int) * cnt D (fun C => (Dist C ∧ Hv C < 0) ∨ ¬ Dist C) = 2 * ((K : Int) * (72000000000000 * cnt D fun C => (Dist C ∧ Hv C < 0) ∨ ¬ Dist C)) := by
+    rw [Int.natCast_mul, Int.natCast_mul, Int.mul_assoc, Int.mul_assoc]; rfl
   rw [e] at h1
-  exact Int.le_trans h5 h1
+  rw [Int.mul_add] at h5
+  omega
 end BookCrossing.Stable

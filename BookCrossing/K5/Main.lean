@@ -16,9 +16,6 @@ theorem bounds_K5n (n c : Nat) (h : IsBookCrossingNumber 5 n 3 c) : 71 * (n * n)
   · rw [← hD]; exact lower_bound n D
   · exact Nat.le_trans (Nat.mul_le_mul_left 228 (hmin (plan.drawing n))) (upper_bound n)
 
-/-- The crossing number exists. -/
-theorem exists_crossing_number (n : Nat) : ∃ c, IsBookCrossingNumber 5 n 3 c := exists_crossingNumber (plan.drawing n)
-
 /-- Asymptotically the 3-page crossing number of `K_{5,n}` is `71 n² / 228`: for every `ε > 0` the quotient `c / n²` differs from `71 / 228` by less than `ε` for all large `n`. -/
 theorem limit_K5n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 5 n 3 c →
     71 / 228 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 71 / 228 + ε := by

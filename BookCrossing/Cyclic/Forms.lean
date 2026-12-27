@@ -143,23 +143,6 @@ theorem dsum_its (F : (Nat → Nat) → (Nat → Nat) → It → Int) (R K : Lis
   refine Int.add_nonneg (dsum_lsum _ T R fun φ _ => ?_) (dsum_lsum _ T K fun φ _ => h φ fun _ => 0)
   simp only [isum_eq_lsum]
   exact dsum_lsum _ T _ fun r _ => h φ fun g => (r + g) % C.m
-theorem dsum_P (T : List (Ty C.m)) : 0 ≤ dsum C.P T := by
-  show 0 ≤ dsum (fun x y : Ty C.m => lsum (formT C.b C.m (rel x) (rel y)) (C.its C.rT C.kT x.g y.g) + lsum (formS C.b C.m (rel x) (rel y)) (C.its C.rS C.kS x.g y.g)) T
-  rw [dsum_add]
-  refine Int.add_nonneg (dsum_its (formT C.b C.m) _ _ T fun φ r => ?_) (dsum_its (formS C.b C.m) _ _ T fun φ r => ?_)
-  · exact dsum_sq φ.e (fun x : Ty C.m => vT C.b C.m φ.o (φ.lit (r x.g)) (rel x)) T
-  · show 0 ≤ dsum (fun x y : Ty C.m => (φ.e : Int) * (vS C.b C.m (φ.lit (r x.g)) (rel x) 0 1 * vS C.b C.m (φ.lit (r y.g)) (rel y) 0 1) + ((φ.e : Int) * (vS C.b C.m (φ.lit (r x.g)) (rel x) 0 2 * vS C.b C.m (φ.lit (r y.g)) (rel y) 0 2)
-      + (φ.e : Int) * (vS C.b C.m (φ.lit (r x.g)) (rel x) 1 2 * vS C.b C.m (φ.lit (r y.g)) (rel y) 1 2))) T
-    rw [dsum_add (fun x y : Ty C.m => (φ.e : Int) * (vS C.b C.m (φ.lit (r x.g)) (rel x) 0 1 * vS C.b C.m (φ.lit (r y.g)) (rel y) 0 1)), dsum_add]
-    exact Int.add_nonneg (dsum_sq φ.e (fun x : Ty C.m => vS C.b C.m (φ.lit (r x.g)) (rel x) 0 1) T)
-      (Int.add_nonneg (dsum_sq φ.e (fun x : Ty C.m => vS C.b C.m (φ.lit (r x.g)) (rel x) 0 2) T) (dsum_sq φ.e (fun x : Ty C.m => vS C.b C.m (φ.lit (r x.g)) (rel x) 1 2) T))
 
-/-- lower bound for the sum over all ordered pairs of a list of types -/
-theorem quad_bound (H : ∀ x y : Ty C.m, (C.lam : Int) + C.P x y ≤ C.M * (Ty.co x y : Int)) (T : List (Ty C.m)) :
-    (C.lam : Int) * (T.length * T.length) ≤ C.M * dsum (fun x y => (Ty.co x y : Int)) T := by
-  have h1 := dsum_mono (L := T) fun x _ y _ => H x y
-  rw [dsum_add (fun _ _ => (C.lam : Int)) C.P, dsum_const, dsum_smul] at h1
-  have h2 := dsum_P T
-  omega
 end CC
 end BookCrossing.Cyclic

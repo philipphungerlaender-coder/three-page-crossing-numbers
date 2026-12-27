@@ -188,7 +188,36 @@ end
 /-! ## Rare properties -/
 /-- the number of crossings of the construction -/
 def U (m n : Nat) : Nat := (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)
-def Rare (P : Cf → Prop) : Prop := ∀ K : Nat, ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, crossings D ≤ U m n → (K : Int) * cnt D P ≤ tot m n
+/-- it is at most `m² n² / 36` -/
+theorem U_le (m n : Nat) : 36 * U m n ≤ m * m * (n * n) := by
+  have h : ∀ m : Nat, 6 * ((m - 1) * (m - 2) / 6) ≤ m * m := fun m => Nat.le_trans (Nat.mul_div_le _ _) (Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _))
+  have h1 := Nat.mul_le_mul (h m) (h n)
+  have e : 6 * ((m - 1) * (m - 2) / 6) * (6 * ((n - 1) * (n - 2) / 6)) = 36 * U m n := by unfold U; grind
+  rw [e] at h1; exact h1
+/-- `D` has at most `(1 + 1 / N) m² n² / 36` crossings -/
+def Sparse (N : Nat) {m n : Nat} (D : BookDrawing m n 3) : Prop := 36 * N * crossings D ≤ (N + 1) * (m * m * (n * n))
+theorem Sparse.mono {N N' m n : Nat} {D : BookDrawing m n 3} (h : Sparse N' D) (hN : N ≤ N') : Sparse N D := by
+  unfold Sparse at *
+  rcases Nat.eq_zero_or_pos N' with e | e
+  · obtain rfl : N = 0 := by omega
+    rw [Nat.mul_zero, Nat.zero_mul]; exact Nat.zero_le _
+  refine Nat.le_of_mul_le_mul_left (c := N') ?_ e
+  generalize m * m * (n * n) = T at *
+  have h1 := Nat.mul_le_mul_left N h
+  have h2 := Nat.mul_le_mul_right T (show N * (N' + 1) ≤ N' * (N + 1) by rw [Nat.mul_add, Nat.mul_add, Nat.mul_comm N N']; omega)
+  have e1 : N * (36 * N' * crossings D) = N' * (36 * N * crossings D) := by grind
+  rw [e1, ← Nat.mul_assoc N] at h1
+  rw [Nat.mul_assoc N'] at h2
+  exact Nat.le_trans h1 h2
+/-- in particular all drawings with at most as many crossings as the construction -/
+theorem sparse_of_U (N : Nat) {m n : Nat} {D : BookDrawing m n 3} (h : crossings D ≤ U m n) : Sparse N D := by
+  unfold Sparse
+  have h1 := Nat.mul_le_mul_left N (Nat.le_trans (Nat.mul_le_mul_left 36 h) (U_le m n))
+  have e : N * (36 * crossings D) = 36 * N * crossings D := by grind
+  rw [e] at h1
+  exact Nat.le_trans h1 (Nat.mul_le_mul_right _ (Nat.le_succ N))
+/-- `P` holds for few drawings of `K_{3,4}` in every large drawing with at most `(1 + 1 / N) m² n² / 36` crossings -/
+def Rare (P : Cf → Prop) : Prop := ∀ K : Nat, ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, Sparse N D → (K : Int) * cnt D P ≤ tot m n
 theorem tot_nonneg (m n : Nat) : 0 ≤ tot m n := by
   unfold tot
   have hm : (0 : Int) ≤ m := Int.natCast_nonneg _
@@ -204,8 +233,8 @@ theorem Rare.or {P Q : Cf → Prop} (hP : Rare P) (hQ : Rare Q) : Rare fun C => 
   obtain ⟨N, hN⟩ := hP (2 * K)
   obtain ⟨N', hN'⟩ := hQ (2 * K)
   refine ⟨N + N', fun m n hm hn D hD => ?_⟩
-  have h1 := hN m n (by omega) (by omega) D hD
-  have h2 := hN' m n (by omega) (by omega) D hD
+  have h1 := hN m n (by omega) (by omega) D (hD.mono (Nat.le_add_right _ _))
+  have h2 := hN' m n (by omega) (by omega) D (hD.mono (Nat.le_add_left _ _))
   have h3 := Int.mul_le_mul_of_nonneg_left (cnt_or D P Q) (Int.natCast_nonneg K)
   have e : ∀ z : Int, ((2 * K : Nat) : Int) * z = 2 * (K * z) := fun z => by rw [Int.natCast_mul, Int.mul_assoc]; rfl
   rw [e] at h1 h2
@@ -266,6 +295,6 @@ theorem Rare.pg {P : Cf → Prop} (h : Rare P) {p q : Nat} (hp : p < 3) (hq : q 
   intro K
   obtain ⟨N, hN⟩ := h K
   refine ⟨N, fun m n hm hn D hD => ?_⟩
-  have h1 := hN m n hm hn (paged D p q) (by rw [crossings_paged D hp hq hpq]; exact hD)
+  have h1 := hN m n hm hn (paged D p q) (by unfold Sparse; rw [crossings_paged D hp hq hpq]; exact hD)
   exact h1
 end BookCrossing.Stable

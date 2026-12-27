@@ -183,76 +183,16 @@ noncomputable def dotc (Q : List (Nat × Nat)) : List Nat → Nat :=
   List.rec (motive := fun _ => List Nat → Nat) (fun _ => 0) (fun t _ ih xs => List.rec (motive := fun _ => Nat) 0
     (fun x xs' _ => Nat.add (Nat.mul t.2 (Nat.sub (Nat.pow 2 t.1) (Nat.mod x (Nat.pow 2 t.1)))) (ih xs')) xs) Q
 
-/-! ### Partitions -/
-noncomputable def all3 {α : Type} (p : α → α → α → Bool) (d : Nat) : T α d → T α d → T α d → Bool :=
-  Nat.rec (motive := fun d => T α d → T α d → T α d → Bool) (fun a b c => p a b c)
-    (fun _ ih a b c => and (ih a.2 b.1 c.1) (and (ih a.1 b.2 c.1) (ih a.1 b.1 c.2))) d
-
-theorem all3_sound {α : Type} (p : α → α → α → Bool) : ∀ (d : Nat) (a b c : T α d), all3 p d a b c = true →
-    ∀ f : Nat → Nat, (∀ i, i < d → f i < 3) → p (look d a (part f 0)) (look d b (part f 1)) (look d c (part f 2)) = true
-  | 0, _, _, _, h, _, _ => h
-  | d + 1, a, b, c, h, f, hf => by
-    have h' : (all3 p d a.2 b.1 c.1 && (all3 p d a.1 b.2 c.1 && all3 p d a.1 b.1 c.2)) = true := h
-    rw [Bool.and_eq_true, Bool.and_eq_true] at h'
-    have hr : ∀ i, i < d → f i < 3 := fun i hi => hf i (Nat.lt_succ_of_lt hi)
-    show p (look d (bif f d == 0 then a.2 else a.1) _) (look d (bif f d == 1 then b.2 else b.1) _) (look d (bif f d == 2 then c.2 else c.1) _) = true
-    have h3 := hf d (Nat.lt_succ_self d)
-    match hx : f d, h3 with
-    | 0, _ => exact all3_sound p d _ _ _ h'.1 f hr
-    | 1, _ => exact all3_sound p d _ _ _ h'.2.1 f hr
-    | 2, _ => exact all3_sound p d _ _ _ h'.2.2 f hr
-
 /-- tables over all partitions -/
 def T3 (α : Type) : Nat → Type
   | 0 => α
   | d + 1 => T3 α d × T3 α d × T3 α d
-/-- tabulation of a function of partitions -/
-noncomputable def tab3 {α : Type} (d : Nat) : ((Nat → Nat) → α) → T3 α d :=
-  Nat.rec (motive := fun d => ((Nat → Nat) → α) → T3 α d) (fun F => F fun _ => 0)
-    (fun d ih F => (ih fun f => F (upd f d 0), ih fun f => F (upd f d 1), ih fun f => F (upd f d 2))) d
 def look3 {α : Type} : (d : Nat) → T3 α d → (Nat → Nat) → α
   | 0, t, _ => t
   | d + 1, t, f => match f d with
     | 0 => look3 d t.1 f
     | 1 => look3 d t.2.1 f
     | _ => look3 d t.2.2 f
-def LocalF {α : Type} (d : Nat) (F : (Nat → Nat) → α) : Prop := ∀ f f' : Nat → Nat, (∀ i, i < d → f i = f' i) → F f = F f'
-theorem localF_upd {α : Type} {d : Nat} {F : (Nat → Nat) → α} (h : LocalF (d + 1) F) (x : Nat) : LocalF d fun f => F (upd f d x) := by
-  intro f f' hf
-  apply h
-  intro i hi
-  by_cases e : i = d
-  · simp [upd, e]
-  · simp [upd, e]; exact hf i (by omega)
-theorem look3_tab3 {α : Type} : ∀ (d : Nat) (F : (Nat → Nat) → α), LocalF d F → ∀ f : Nat → Nat, (∀ i, i < d → f i < 3) → look3 d (tab3 d F) f = F f
-  | 0, F, hl, f, _ => hl _ _ fun i hi => absurd hi (Nat.not_lt_zero i)
-  | d + 1, F, hl, f, hf => by
-    have hr : ∀ i, i < d → f i < 3 := fun i hi => hf i (Nat.lt_succ_of_lt hi)
-    have key : ∀ x, f d = x → F f = F (upd f d x) := by
-      intro x hx
-      apply hl
-      intro i _
-      by_cases e : i = d
-      · simp [upd, e, hx]
-      · simp [upd, e]
-    have h3 := hf d (Nat.lt_succ_self d)
-    show (match f d with
-      | 0 => look3 d (tab3 d fun f => F (upd f d 0)) f
-      | 1 => look3 d (tab3 d fun f => F (upd f d 1)) f
-      | _ => look3 d (tab3 d fun f => F (upd f d 2)) f) = _
-    match hx : f d, h3 with
-    | 0, _ => rw [key 0 hx]; exact look3_tab3 d _ (localF_upd hl 0) f hr
-    | 1, _ => rw [key 1 hx]; exact look3_tab3 d _ (localF_upd hl 1) f hr
-    | 2, _ => rw [key 2 hx]; exact look3_tab3 d _ (localF_upd hl 2) f hr
-
-/-- packed number of a table over all partitions -/
-noncomputable def pack3 (b d : Nat) : T3 Nat d → Nat :=
-  Nat.rec (motive := fun d => T3 Nat d → Nat) (fun t => t) (fun d ih t => join b d (ih t.1) (ih t.2.1) (ih t.2.2)) d
-theorem pack3_tab3 (b : Nat) : ∀ (d : Nat) (F : (Nat → Nat) → Nat), pack3 b d (tab3 d F) = pack b d F
-  | 0, _ => rfl
-  | d + 1, F => by
-    show join b d (pack3 b d (tab3 d fun f => F (upd f d 0))) (pack3 b d (tab3 d fun f => F (upd f d 1))) (pack3 b d (tab3 d fun f => F (upd f d 2))) = _
-    rw [join_eq, pack3_tab3 b d, pack3_tab3 b d, pack3_tab3 b d]; rfl
 
 /-- all partitions, with an additional table -/
 noncomputable def all4 {α β : Type} (p : α → α → α → β → Bool) (d : Nat) : T α d → T α d → T α d → T3 β d → Bool :=

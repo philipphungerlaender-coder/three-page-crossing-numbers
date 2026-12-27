@@ -1,5 +1,4 @@
 import BookCrossing.Ratio.Family
-import BookCrossing.Ratio.Above
 import BookCrossing.Ratio.Kappa
 /-!
 # Drawings with one smaller group in the second part
@@ -43,6 +42,11 @@ theorem kap_step (e k : Nat) : kap e k ≤ kap e (k + 1) ∧ kap e (k + 1) ≤ k
     · rw [e1]; omega
   · rcases (by omega : k + 1 - e = 0 ∨ k + 1 - e = 1) with g | g <;> rw [g, show k - e = 0 by omega] <;> exact ⟨by decide, Nat.zero_le _⟩
 
+theorem class_cost {a : Nat} (ha : 1 ≤ a) : (3 * tri a + a : Int) = a * a + a - 1 + tri (a - 1) := by
+  have h1 := Family.tri_int a
+  have h2 := Family.tri_int (a - 1)
+  rw [show ((a - 1 : Nat) : Int) = a - 1 by omega] at h2
+  grind
 /-- the crossing number is at most that of the drawings in `Family` -/
 theorem family_le {a n c Y0 Y1 Y2 k l p q : Nat} (ha : 2 ≤ a) (h0 : 1 ≤ n) (hn : n = Y0 + Y1 + Y2) (_h1 : Y0 ≤ Y1) (h2 : Y0 ≤ Y2) (hk : k ≤ Y2) (hl : l ≤ Y1) (hp : p ≤ 1) (hq : q ≤ 1) (hpl : p ≤ l) (hqk : q ≤ k)
     (hc : IsBookCrossingNumber (3 * a + 1) n 3 c) :
@@ -153,13 +157,6 @@ theorem drawing_le {a n c B j j' Q k l : Nat} (ha : 2 ≤ a) (hn : n = 3 * B + j
       grind
 
 /-! ### The formula -/
-/-- what is saved if the groups of the second part have the sizes `n / 3 - i`, `⌊x / 2⌋` and `⌈x / 2⌉` with `x = n - (n / 3 - i)`, for `m ≡ 1 (mod 3)`, compared with `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋` -/
-def wide (m n i k l : Nat) : Int :=
-  let a : Int := (m / 3 : Nat)
-  let n0 := n / 3 - i; let n1 := (n - n0) / 2; let n2 := (n - n0 + 1) / 2
-  (k + l) * n0 - a * (k * ((k : Int) - (n2 - n0 : Nat)) + l * ((l : Int) - (n1 - n0 : Nat))) - k * l + (max (kappa (n2 - n0) k) (kappa (n1 - n0) l) : Nat)
-    - (a * a + a - 1) * ((n0 * (n0 - 1) / 2 + n1 * (n1 - 1) / 2 + n2 * (n2 - 1) / 2 : Nat) - ((n - 1) * (n - 2) / 6 : Nat))
-
 theorem tri_half (n : Nat) : n * (n - 1) / 2 = tri n := by
   have h := tri_two n
   have e : n * (n - 1) = 2 * tri n := by
@@ -188,21 +185,21 @@ theorem tri_shift (b j : Nat) : tri (b + j) = tri b + b * j + tri j := by
   have h3 := tri_two j
   grind
 /-- the formula in terms of the differences of the sizes -/
-theorem wide_form {m n i k l B j j' Q : Nat} (h1 : n / 3 - i = B) (h2 : (n - B + 1) / 2 = B + j) (h3 : (n - B) / 2 = B + j') (hQ : tri B + tri (B + j') + tri (B + j) = (n - 1) * (n - 2) / 6 + Q) :
-    wide m n i k l = (k + l) * B - (m / 3 : Nat) * (k * ((k : Int) - j) + l * ((l : Int) - j')) - k * l + (max (kappa j k) (kappa j' l) : Nat) - Q * ((m / 3 : Nat) * (m / 3 : Nat) + (m / 3 : Nat) - 1) := by
-  unfold wide
+theorem saving_form {m n i k l B j j' Q : Nat} (h1 : n / 3 - i = B) (h2 : (n - B + 1) / 2 = B + j) (h3 : (n - B) / 2 = B + j') (hQ : tri B + tri (B + j') + tri (B + j) = (n - 1) * (n - 2) / 6 + Q) :
+    saving m n i k l = (k + l) * B - (m / 3 : Nat) * (k * ((k : Int) - j) + l * ((l : Int) - j')) - k * l + (max (bonus j k) (bonus j' l) : Nat) - Q * ((m / 3 : Nat) * (m / 3 : Nat) + (m / 3 : Nat) - 1) := by
+  unfold saving
   simp only [tri_half, h1, h2, h3, Nat.add_sub_cancel_left]
   rw [hQ]
   push_cast
   generalize (((n - 1) * (n - 2) / 6 : Nat) : Int) = T
   grind
-theorem kappa_kap {e : Nat} (h : 1 ≤ e) (k : Nat) : kappa e k = kap e k := kappa_pos h k
-theorem wide_eq {m n i k l B j j' Q : Nat} (h1 : n / 3 - i = B) (h2 : (n - B + 1) / 2 = B + j) (h3 : (n - B) / 2 = B + j') (hj : 1 ≤ j) (hj' : 1 ≤ j')
-    (hQ : tri B + tri (B + j') + tri (B + j) = (n - 1) * (n - 2) / 6 + Q) : wide m n i k l = V (m / 3) B j j' k l - Q * ((m / 3 : Nat) * (m / 3 : Nat) + (m / 3 : Nat) - 1) := by
-  rw [wide_form h1 h2 h3 hQ, kappa_kap hj, kappa_kap hj']; rfl
-/-- **The upper bound**: for `m ≡ 1 (mod 3)` and all `7 ≤ m ≤ n` there are drawings with a smaller group that save `wide m n i k l` crossings. -/
-theorem wide_le {m n c i : Nat} (hm : m % 3 = 1) (h7 : 7 ≤ m) (hmn : m ≤ n) (i1 : 1 ≤ i) (i2 : i ≤ 2) (hc : IsBookCrossingNumber m n 3 c) (k l : Nat) :
-    c + wide m n i k l ≤ (((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) : Nat) : Int) := by
+theorem bonus_kap {e : Nat} (h : 1 ≤ e) (k : Nat) : bonus e k = kap e k := bonus_pos h k
+theorem saving_eq {m n i k l B j j' Q : Nat} (h1 : n / 3 - i = B) (h2 : (n - B + 1) / 2 = B + j) (h3 : (n - B) / 2 = B + j') (hj : 1 ≤ j) (hj' : 1 ≤ j')
+    (hQ : tri B + tri (B + j') + tri (B + j) = (n - 1) * (n - 2) / 6 + Q) : saving m n i k l = V (m / 3) B j j' k l - Q * ((m / 3 : Nat) * (m / 3 : Nat) + (m / 3 : Nat) - 1) := by
+  rw [saving_form h1 h2 h3 hQ, bonus_kap hj, bonus_kap hj']; rfl
+/-- **The upper bound**: for `m ≡ 1 (mod 3)` and all `7 ≤ m ≤ n` there are drawings with a smaller group that save `saving m n i k l` crossings. -/
+theorem saving_le {m n c i : Nat} (hm : m % 3 = 1) (h7 : 7 ≤ m) (hmn : m ≤ n) (i1 : 1 ≤ i) (i2 : i ≤ 2) (hc : IsBookCrossingNumber m n 3 c) (k l : Nat) :
+    c + saving m n i k l ≤ (((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) : Nat) : Int) := by
   obtain ⟨a, ha⟩ : ∃ a, a = m / 3 := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, b = n / 3 := ⟨_, rfl⟩
   have em : m = 3 * a + 1 := by omega
@@ -243,7 +240,7 @@ theorem wide_le {m n c i : Nat} (hm : m % 3 = 1) (h7 : 7 ≤ m) (hmn : m ≤ n) 
       exact ⟨k', l', k1, k2, l3, fun _ => l2, Int.le_trans g2 (Int.le_trans g3 g4)⟩
     · exact ⟨k', l1, k1, k2, g1, fun g => absurd g h, Int.le_trans g2 g3⟩
   obtain ⟨k', l', k1, k2, l1, l2, le⟩ := key
-  rw [wide_eq h1 h2 h3 hj hj' hQ, ← ha]
+  rw [saving_eq h1 h2 h3 hj hj' hQ, ← ha]
   subst em
   have h := drawing_le (Q := Q) a2 hn (by omega) k1 k2 l1 (hQ'.imp id fun g => ⟨l2 g.1, g.2⟩) hc
   have u : (((3 * a + 1 - 1) * (3 * a + 1 - 2) / 6 * ((n - 1) * (n - 2) / 6) : Nat) : Int) = (3 * tri a + a) * (((n - 1) * (n - 2) / 6 : Nat) : Int) := by
@@ -255,29 +252,27 @@ theorem wide_le {m n c i : Nat} (hm : m % 3 = 1) (h7 : 7 ≤ m) (hmn : m ≤ n) 
   omega
 
 /-- The case `i = 0` is the formula with `w`. -/
-theorem wide_zero (m n k l : Nat) (hn : 3 ≤ n) : wide m n 0 k l = w m n k l := by
+theorem saving_zero (m n k l : Nat) (hn : 3 ≤ n) : saving m n 0 k l = w m n k l := by
   obtain ⟨b, hb⟩ : ∃ b, b = n / 3 := ⟨_, rfl⟩
   have t := tri_thirds b (n % 3) (by omega) (by omega)
   rw [show 3 * b + n % 3 = n by omega] at t
-  have c0 : ∀ k, kappa 0 k = bonus 0 k := fun k => rfl
-  have c1 : ∀ k, kappa 1 k = bonus 1 k := fun k => rfl
   have t1 := tri_shift b 1
   rw [show tri 1 = 0 from rfl] at t1
-  unfold wide w
+  unfold saving w
   simp only [tri_half, Nat.sub_zero]
   rw [t, ← hb]
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with r | r | r
-  · rw [show (n - b + 1) / 2 = b by omega, show (n - b) / 2 = b by omega, r, ite_eq_left rfl, Nat.sub_self, c0, c0]
+  · rw [show (n - b + 1) / 2 = b by omega, show (n - b) / 2 = b by omega, r, ite_eq_left rfl, Nat.sub_self]
     have e : ((tri b + tri b + tri b : Nat) : Int) - ((3 * tri b + 0 * b : Nat) : Int) = 0 := by omega
     rw [e, Int.mul_zero]
     generalize ((max (bonus 0 k) (bonus 0 l) : Nat) : Int) = x
     grind
-  · rw [show (n - b + 1) / 2 = b + 1 by omega, show (n - b) / 2 = b by omega, r, ite_eq_right (by decide), ite_eq_left rfl, Nat.sub_self, Nat.add_sub_cancel_left, c0, c1]
+  · rw [show (n - b + 1) / 2 = b + 1 by omega, show (n - b) / 2 = b by omega, r, ite_eq_right (by decide), ite_eq_left rfl, Nat.sub_self, Nat.add_sub_cancel_left]
     have e : ((tri b + tri b + tri (b + 1) : Nat) : Int) - ((3 * tri b + 1 * b : Nat) : Int) = 0 := by omega
     rw [e, Int.mul_zero]
     generalize ((max (bonus 1 k) (bonus 0 l) : Nat) : Int) = x
     grind
-  · rw [show (n - b + 1) / 2 = b + 1 by omega, show (n - b) / 2 = b + 1 by omega, r, ite_eq_right (by decide), ite_eq_right (by decide), Nat.add_sub_cancel_left, c1, c1]
+  · rw [show (n - b + 1) / 2 = b + 1 by omega, show (n - b) / 2 = b + 1 by omega, r, ite_eq_right (by decide), ite_eq_right (by decide), Nat.add_sub_cancel_left]
     have e : ((tri b + tri (b + 1) + tri (b + 1) : Nat) : Int) - ((3 * tri b + 2 * b : Nat) : Int) = 0 := by omega
     rw [e, Int.mul_zero]
     generalize ((max (bonus 1 k) (bonus 1 l) : Nat) : Int) = x

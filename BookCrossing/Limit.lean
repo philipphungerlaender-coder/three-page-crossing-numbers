@@ -2,19 +2,6 @@ import BookCrossing.Defs
 /-! Existence of the crossing number, and the passage from explicit bounds to the limit. -/
 namespace BookCrossing
 
-/-- If there is a drawing at all, some drawing is best possible. -/
-theorem exists_crossingNumber {m n k : Nat} (D : BookDrawing m n k) : ∃ c, IsBookCrossingNumber m n k c := by
-  have key : ∀ c, ∀ D : BookDrawing m n k, crossings D = c → ∃ c, IsBookCrossingNumber m n k c := by
-    intro c
-    induction c using Nat.strongRecOn with
-    | ind c ih =>
-      intro D hD
-      by_cases h : ∃ D' : BookDrawing m n k, crossings D' < c
-      · obtain ⟨D', hD'⟩ := h
-        exact ih _ hD' D' rfl
-      · exact ⟨c, ⟨D, hD⟩, fun D' => Nat.le_of_not_lt fun hlt => h ⟨D', hlt⟩⟩
-  exact key _ D rfl
-
 theorem one_le_mul_den (ε : Rat) (hε : 0 < ε) : 1 ≤ ε * ε.den := by
   have hd : 0 < ε.den := ε.den_pos
   have hnum : 0 < ε.num := by

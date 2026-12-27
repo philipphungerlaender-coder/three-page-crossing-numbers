@@ -33,9 +33,10 @@
     "BookCrossing.crossing_number_Kmn_exact",
     "BookCrossing.crossing_number_Kmn_threshold",
     "BookCrossing.crossing_number_Kmn_error",
-    "BookCrossing.crossing_number_one_mod_three_wide",
+    "BookCrossing.crossing_number_one_mod_three_all",
     "BookCrossing.crossing_number_one_mod_three_order",
     "BookCrossing.limit_Kmn",
+    "BookCrossing.almost_optimal_Kmn",
     "BookCrossing.crossings_balanced"
   ],
   "permitted_axioms": [

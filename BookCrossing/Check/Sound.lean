@@ -8,9 +8,6 @@ open BookCrossing.Num (W W_pos Wm upd pack join ones expand pack_add pack_smul p
 def sumG {ι : Type} (F : ι → Nat) : List ι → Nat
   | [] => 0
   | a :: L => F a + sumG F L
-theorem sumG_add {ι : Type} (F G : ι → Nat) : ∀ L, sumG (fun φ => F φ + G φ) L = sumG F L + sumG G L
-  | [] => rfl
-  | φ :: L => by simp only [sumG, sumG_add F G L]; omega
 theorem pack_sumG {ι : Type} (b d : Nat) (F : ι → (Nat → Nat) → Nat) : ∀ L, pack b d (fun f => sumG (fun φ => F φ f) L) = sumG (fun φ => pack b d (F φ)) L
   | [] => by simp only [sumG]; rw [pack_const]; simp
   | φ :: L => by simp only [sumG]; rw [pack_add, pack_sumG b d F L]
@@ -192,7 +189,6 @@ theorem D_local (g h : Nat) (f : Nat → Nat) : Local C.m (C.D g h f) := by
   simp only [D, dL, dS, dT, hA, ha, hc]
 end Cert
 
-/-! ### The two positive semidefinite forms -/
 namespace Fn
 def val (φ : Fn) (m g : Nat) (f : Nat → Nat) : Int := (φ.A m g f : Int) - 3 * (φ.o : Int)
 def dif (φ : Fn) (m g : Nat) (f : Nat → Nat) (p q : Nat) : Int := (φ.a m g f p : Int) - (φ.a m g f q : Int)
@@ -361,23 +357,6 @@ theorem row_sound {E : Nat} (hc : C.cap E = true) (g h : Nat) (f : Nat → Nat) 
     omega
   · exact Or.inr h1
 
-/-- soundness of the plain check -/
-theorem check_sound (hc : C.cap 0 = true) (hT : ∀ φ, φ ∈ C.Lt → ∀ q g, φ.lit q g = φ.lit 0 g) {g h : Nat} (hk : C.check g h = true) (f f' : Nat → Nat)
-    (hf : ∀ i, i < C.m → f i < 3) (hf' : ∀ i, i < C.m → f' i < 3) : (C.lam : Int) + C.P g f h f' ≤ C.M * (cnt C.m g h f f' : Int) := by
-  have h0 := all3_sound _ C.m _ _ _ hk f hf
-  have ht : ∀ q, C.tT g h 0 = C.tT g h q := by
-    intro q
-    have : (C.Lt.map fun φ => φ.lit 0 g) = C.Lt.map fun φ => φ.lit q g := List.map_congr_left fun φ hφ => (hT φ hφ q g).symm
-    simp only [tT, this]
-  rw [C.leaf_eq g h f 0 0 (by decide) rfl, C.leaf_eq g h f 1 0 (by decide) (ht 1), C.leaf_eq g h f 2 0 (by decide) (ht 2)] at h0
-  have h1 := C.row_sound hc g h f hf (fun _ => 0) (fun _ => 0) (fun _ _ _ => rfl) (fun _ _ _ => rfl) (fun _ => Nat.le_refl _) (fun _ => Nat.pow_pos (by decide)) (by
-    have z : pack (C.c + 1) C.m (fun _ => 0) = 0 := by rw [pack_const]; simp
-    rw [z]
-    have e : ∀ n : Nat, Nat.lor (Nat.add n 0) 0 = n := fun n => Nat.or_zero n
-    rw [e]; exact h0) f' hf'
-  rcases h1 with h1 | h1
-  · simpa using h1
-  · exact absurd h1 (Nat.not_le_of_lt (Nat.pow_pos (by decide)))
 end Cert
 
 end BookCrossing.Check

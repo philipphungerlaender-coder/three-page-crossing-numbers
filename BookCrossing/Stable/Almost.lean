@@ -311,40 +311,4 @@ theorem rare_not_normal : Rare fun C => NormalC C = false := by
   · exact Or.inl ⟨hd, h⟩
   · exact Or.inr hd
 
-theorem sel3_eq {α : Type} (a b c : α) (s : Fin 3) : sel3 a b c s = e3 a b c s.val := by
-  match s with
-  | 0 => rfl
-  | 1 => rfl
-  | 2 => rfl
-theorem sel4_eq {α : Type} (a b c d : α) (s : Fin 4) : sel4 a b c d s = e4 a b c d s.val := by
-  match s with
-  | 0 => rfl
-  | 1 => rfl
-  | 2 => rfl
-  | 3 => rfl
-theorem abnormal_eq {m n : Nat} (D : BookDrawing m n 3) : (abnormal D : Int) = cnt D fun C => NormalC C = false := by
-  have h : ∀ i0 i1 i2 j0 j1 j2 j3, (((if normalAt D (sel3 i0 i1 i2) (sel4 j0 j1 j2 j3) then 0 else 1 : Nat)) : Int) = ind (NormalC (pull D (e3 i0 i1 i2) (e4 j0 j1 j2 j3)) = false) := by
-    intro i0 i1 i2 j0 j1 j2 j3
-    have e : normalAt D (sel3 i0 i1 i2) (sel4 j0 j1 j2 j3) = NormalC (pull D (e3 i0 i1 i2) (e4 j0 j1 j2 j3)) := by
-      unfold normalAt NormalC pull
-      simp only [sel3_eq, sel4_eq]
-    rw [e]
-    cases NormalC (pull D (e3 i0 i1 i2) (e4 j0 j1 j2 j3))
-    · rw [ind_true rfl]; rfl
-    · rw [ind_false (fun k => Bool.noConfusion k)]; rfl
-  unfold abnormal cnt SS S4 S3
-  simp only [sumFin, sum_eq_lsum, h]
-
-/-- If a drawing of `K_{m,n}` has at most as many crossings as the construction and `m`, `n` are large, then almost all parts `K_{3,4}` are normal. -/
-theorem almost_all_normal (K : Nat) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3,
-    crossings D ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) → K * abnormal D ≤ m ^ 3 * n ^ 4 := by
-  obtain ⟨N, hN⟩ := rare_not_normal K
-  refine ⟨N, fun m n hm hn D hD => ?_⟩
-  have h := hN m n hm hn D hD
-  rw [← abnormal_eq] at h
-  have e : tot m n = ((m ^ 3 * n ^ 4 : Nat) : Int) := by
-    unfold tot
-    rw [Int.natCast_mul, Int.natCast_pow, Int.natCast_pow]; grind
-  rw [e] at h
-  exact_mod_cast h
 end BookCrossing.Stable

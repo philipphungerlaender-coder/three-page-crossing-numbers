@@ -104,7 +104,6 @@ theorem S4_sym3_out {α β : Type} (J : List β) (F : α → α → α → β �
   simp only [sym3, S4_add]
 
 /-! ## Sums of squares -/
-theorem lsum_mul2 {β : Type} (u v : β → Int) (L : List β) : lsum (fun a => lsum (fun b => u a * v b) L) L = lsum u L * lsum v L := lsum_mul u v L
 theorem gram {β ρ : Type} (T : List ρ) (u : ρ → β → Int) (L : List β) : 0 ≤ lsum (fun a => lsum (fun b => lsum (fun R => u R a * u R b) T) L) L := by
   induction T with
   | nil =>

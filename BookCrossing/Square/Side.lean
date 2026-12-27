@@ -1,16 +1,89 @@
-import BookCrossing.Square.Zone
+import BookCrossing.Square.Word
+import BookCrossing.Wide.Zone
 import BookCrossing.Ratio.Kappa
 /-!
 # The cells at one corner
 
-A vertex `t` of `A_{c+2}` after `p` is late if at least `k` vertices without a wrong edge to `B_c` are before it. The words of late vertices pay for all their cells. The other vertices without a wrong edge to `B_c` are kept (`kept`), there are at most `k` of them (`Cor.kept_few`),
-and `Cor.kept_sum` is an exact bound for what their cells in `zone` save.
+From now on we have `b ≤ 3 a²`, and there are no pairs of vertices in the wrong order (`Cor3`). A vertex `t` of `A_{c+2}` after `p` is late if at least `k` vertices without a wrong edge to `B_c` are before it. The words of late vertices pay for all their cells.
+The other vertices without a wrong edge to `B_c` are kept (`kept`), there are at most `k` of them, and `Cor3.kept_sum` is an exact bound for what their cells in `zone` save.
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Ratio
 
 section
+variable {n m : Nat} {J : Fin n → Nat} {Rb : Fin n → Fin n → Bool}
+/-- **The cells of two vertices** `s` before `t` -/
+theorem two_rows (hb : Ord J Rb) {z : Fin n → Bool} {j : Nat} (hz : ∀ v, z v = true → J v = j) {f : Fin n → Fin m → Nat} (hf : ∀ v s, f v s < 3) (s t : Fin m) :
+    2 * (rowc z f 2 s * rowc z f 2 t) ≤ ZZ Rb z f s t + rowc z f 2 t * rowc z f 2 t + rowc z f 2 t + rowc z f 2 t * rowc z f 1 t := by
+  have out : ∀ (c : Nat) (t : Fin m) (v : Fin n), J v ≠ j → bi (z v && Nat.beq (f v t) c) = 0 := fun c t v h => by
+    rw [show z v = false from Bool.eq_false_iff.2 fun e => h (hz v e)]; rfl
+  have g1 := hb.prod (fun v => bi (z v && Nat.beq (f v s) 2)) (fun v => bi (z v && Nat.beq (f v t) 2)) j (out 2 s) (out 2 t)
+  have g2 := hb.prod (fun v => bi (z v && Nat.beq (f v t) 2)) (fun v => bi (z v && Nat.beq (f v t) 2)) j (out 2 t) (out 2 t)
+  have g3 := hb.prod (fun v => bi (z v && Nat.beq (f v t) 2)) (fun v => bi (z v && Nat.beq (f v t) 1)) j (out 2 t) (out 1 t)
+  have e2 : (su fun v => bi (z v && Nat.beq (f v t) 2) * bi (z v && Nat.beq (f v t) 2)) = rowc z f 2 t := su_congr fun v => bi_sq _
+  have e1 : (su fun v => bi (z v && Nat.beq (f v s) 2) * bi (z v && Nat.beq (f v t) 2)) ≤ rowc z f 2 t := su_le fun v => by
+    have := Int.mul_le_mul_of_nonneg_right (bi_01 (z v && Nat.beq (f v s) 2)).2 (bi_nonneg (z v && Nat.beq (f v t) 2)); omega
+  have e3 : 0 ≤ (su fun v => bi (z v && Nat.beq (f v t) 2) * bi (z v && Nat.beq (f v t) 1)) := su_nonneg fun v => Int.mul_nonneg (bi_nonneg _) (bi_nonneg _)
+  rw [e2] at g2
+  have key : 2 * (su fun v => su fun w => bi (Rb v w) * (bi (z v && Nat.beq (f v s) 2) * bi (z w && Nat.beq (f w t) 2) + bi (z v && Nat.beq (f v t) 2) * bi (z w && Nat.beq (f w s) 2))) ≤
+      ZZ Rb z f s t + (su fun v => su fun w => bi (Rb v w) * (bi (z v && Nat.beq (f v t) 2) * bi (z w && Nat.beq (f w t) 2) + bi (z v && Nat.beq (f v t) 2) * bi (z w && Nat.beq (f w t) 2)))
+        + su fun v => su fun w => bi (Rb v w) * (bi (z v && Nat.beq (f v t) 2) * bi (z w && Nat.beq (f w t) 1) + bi (z v && Nat.beq (f v t) 1) * bi (z w && Nat.beq (f w t) 2)) := by
+    unfold ZZ
+    rw [← su_smul, ← su_add, ← su_add]
+    refine su_le fun v => ?_
+    rw [← su_smul, ← su_add, ← su_add]
+    refine su_le fun w => ?_
+    cases Rb v w
+    · simp only [Bool.false_and, bi_false (p := false) rfl, Int.zero_mul]; omega
+    · cases z v
+      · simp only [Bool.false_and, Bool.and_false, bi_false (p := false) rfl, Int.zero_mul]; omega
+      · cases z w
+        · simp only [Bool.false_and, Bool.and_false, bi_false (p := false) rfl, Int.zero_mul, Int.mul_zero]; omega
+        · have k := skw_local ⟨f v s, hf v s⟩ ⟨f v t, hf v t⟩ ⟨f w t, hf w t⟩
+          have u := Int.mul_le_mul_of_nonneg_left (bi_01 (Nat.beq (f w s) 2)).2 (bi_nonneg (Nat.beq (f v t) 2))
+          unfold twoc
+          simp only [Bool.true_and, bi_true (p := true) rfl, Int.one_mul]
+          dsimp only at k
+          grind
+  unfold rowc at *
+  rw [g1, g2, g3]
+  omega
+end
+
+section
 variable {m n L a b : Nat} {R : Int} {D : BookDrawing m n 3} {sb : Fin n → Nat} {sa : Fin m → Nat} {c : Nat} {μ τ β : Int} {p s : Fin m}
+/-- the same for `b ≤ 3 a²` -/
+theorem Drw.dev_b3 (h : Drw R L a b D sb sa) (r5 : (b : Int) ≤ 3 * (a * a)) : ∃ H : Int, 0 ≤ H ∧ 10000000000 * (H * H) ≤ b ∧ H = excess (gb sb) b + 2 ∧ ∀ j, j < 3 → -H ≤ dev (gb sb) b j ∧ dev (gb sb) b j ≤ H := by
+  have z := h.reg.sizes
+  have y0 := excess_nonneg (gb sb) b
+  have hY := h.hY
+  refine ⟨excess (gb sb) b + 2, by omega, ?_, rfl, fun j hj => ?_⟩
+  · -- the square
+    have a0 : 0 < (a : Int) * a := Int.mul_pos (by omega) (by omega)
+    have p := Int.mul_le_mul hY hY (Int.mul_nonneg (by decide) (Int.mul_nonneg (by omega) y0)) (by omega)
+    have q := Int.mul_le_mul_of_nonneg_right r5 (by omega : 0 ≤ (b : Int))
+    generalize excess (gb sb) b = y at *
+    have k : 300000000000 * (y * y) ≤ b := by
+      refine Int.le_of_mul_le_mul_left (a := (a : Int) * a) ?_ a0
+      have e2 : 1000000 * ((a : Int) * y) * (1000000 * (a * y)) = 1000000000000 * (a * a * (y * y)) := by grind
+      have e4 : (a : Int) * a * (300000000000 * (y * y)) = 300000000000 * (a * a * (y * y)) := Int.mul_left_comm _ _ _
+      have e6 : 3 * ((a : Int) * a) * b = 3 * (a * a * b) := Int.mul_assoc _ _ _
+      have e7 := Int.mul_nonneg (Int.le_of_lt a0) (mul_self_nonneg y)
+      omega
+    have sq := mul_self_nonneg (y - 2)
+    have e5 : (y - 2) * (y - 2) = y * y - 4 * y + 4 := by grind
+    have e6 : (y + 2) * (y + 2) = y * y + 4 * y + 4 := by grind
+    rw [e6]; omega
+  · have := dev_le (gb_lt sb) h.hn hj
+    have := h.hn2
+    omega
+/-- **The range `b ≤ 3 a²`.** There are no pairs of vertices in the wrong order. -/
+structure Cor3 {m n : Nat} (R : Int) (L a b : Nat) (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) (μ τ β : Int) (p s : Fin m) : Prop extends Cor R L a b D sb sa c μ τ β p s where
+  hI : ∀ q p, IV D sb sa q p = false
+  r5 : (b : Int) ≤ 3 * (a * a)
+/-- the mirror image exchanges the two corners -/
+theorem Cor3.mir (h : Cor3 R L a b D sb sa c μ τ β p s) : Cor3 R L a b (Stable.mir D) (fun v => 6 - sb v) (fun s => 6 - sa s) (2 - c) τ μ β s p :=
+  ⟨h.toCor.mir, fun q p => by rw [mir_IV h.near]; exact h.hI q p, h.r5⟩
 /-- the vertex `s` has no wrong edge to the right neighbour -/
 def cln (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (s : Fin m) : Bool := decide (yr (gb sb) (ga sa) (off D sb sa) s = 0)
 /-- the number of such vertices before `t` -/
@@ -24,17 +97,26 @@ theorem kc_nonneg (k : Int) (v : Fin n) : 0 ≤ kc D sb sa p k v := su_nonneg fu
 /-- the vertices of `zone` with a cell in these rows, and the other vertices of `B_{c+2}` with such a cell -/
 def zc (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) (p : Fin m) (k : Int) (v : Fin n) : Bool := zone D sb sa c v && decide (1 ≤ kc D sb sa p k v)
 def zb (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) (p : Fin m) (k : Int) (v : Fin n) : Bool := (Nat.beq (gb sb v) (pl c 2) && !zone D sb sa c v) && decide (1 ≤ kc D sb sa p k v)
-/-- the additional crossings of two vertices of `B_{c+2}` -/
-def SRW (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (v w : Fin n) : Int := su fun s => su fun t => bi (SR D sb sa v w s t) + bi (SR2 D sb sa v w s t)
-theorem SRW_nonneg (v w : Fin n) : 0 ≤ SRW D sb sa v w := su_nonneg fun _ => su_nonneg fun _ => Int.add_nonneg (bi_nonneg _) (bi_nonneg _)
-/-- what the pairs of vertices in `z` cost -/
-def PZ (a : Nat) (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (z : Fin n → Bool) : Int := su fun v => su fun w => bi (LB D sb v w && (z v && z w)) * (XB D sb sa a v w + 4 * SRW D sb sa v w)
 
 theorem kept_iff {k : Int} {t : Fin m} : kept D sb sa p k t = true ↔ LA D sa p t = true ∧ cb D sb sa t < k ∧ yr (gb sb) (ga sa) (off D sb sa) t = 0 := by
   unfold kept cln; simp only [Bool.and_eq_true, decide_eq_true_eq]
 theorem zc_iff {k : Int} {v : Fin n} : zc D sb sa c p k v = true ↔ zone D sb sa c v = true ∧ 1 ≤ kc D sb sa p k v := by
   unfold zc; simp only [Bool.and_eq_true, decide_eq_true_eq]
-theorem Cor.grp_after (h : Cor R L a b D sb sa c μ τ β p s) {t : Fin m} (r : LA D sa p t = true) : ga sa t = pl c 2 := ((ord_a (D := D) h.near.ra).grp p t r).symm.trans h.hp
+/-- the other vertices of `A_{c+2}` come after `p` -/
+theorem Cor.after (h : Cor R L a b D sb sa c μ τ β p s) (t : Fin m) : LA D sa p t = (!decide (p = t) && Nat.beq (ga sa t) (pl c 2)) := by
+  have oa := ord_a (D := D) h.near.ra
+  by_cases it : ga sa t = pl c 2
+  · rcases oa.tot p t (h.hp.trans it.symm) with e | e | e
+    · subst e; rw [oa.irr, decide_eq_true rfl]; rfl
+    · have g : p ≠ t := fun g => by rw [g, oa.irr] at e; exact Bool.noConfusion e
+      rw [e, decide_eq_false g, it, Nat.beq_refl]; rfl
+    · have := ex_su (P := fun y => LA D sa y p) e
+      have := h.lp
+      unfold lf at this; omega
+  · rw [beq_ne it, Bool.and_false]
+    cases e : LA D sa p t
+    · rfl
+    · exact absurd ((oa.grp p t e).symm.trans h.hp) it
 /-- more vertices are before a later vertex -/
 theorem Cor.cb_mono (h : Cor R L a b D sb sa c μ τ β p s) {s t : Fin m} (r : LA D sa s t = true) : cb D sb sa s ≤ cb D sb sa t := su_le fun u => bi_le fun q => by
   have q := Bool.and_eq_true_iff.1 q
@@ -44,22 +126,6 @@ theorem Cor.XA_cln (h : Cor R L a b D sb sa c μ τ β p s) {s t : Fin m} (r : L
     wt3 (-β - (sig' (gb sb) (ga sa) (off D sb sa) t + sig (gb sb) (ga sa) (off D sb sa) t) + 0) (-μ - (0 + 0) + sig' (gb sb) (ga sa) (off D sb sa) t) (-τ + 0 + sig (gb sb) (ga sa) (off D sb sa) t) := by
   have z := no_edges_a.1 hs
   rw [h.XA2 r js, z.1, z.2]
-/-- the first word pays for the cells of `t` in any case -/
-theorem Cor.XA_low (h : Cor R L a b D sb sa c μ τ β p s) {s t : Fin m} (r : LA D sa s t = true) (js : ga sa s = pl c 2) :
-    2 * (pos (sig (gb sb) (ga sa) (off D sb sa) t - τ) * (pos (sig (gb sb) (ga sa) (off D sb sa) t - τ) + 1)) ≤ XA D sb sa b s t := by
-  rw [h.XA2 r js]
-  have k := pos_part (e := -τ) (x := mu (gb sb) (ga sa) (off D sb sa) s) (y := sig (gb sb) (ga sa) (off D sb sa) t) (edges_a s).1
-  have e : -τ + sig (gb sb) (ga sa) (off D sb sa) t = sig (gb sb) (ga sa) (off D sb sa) t - τ := by omega
-  rw [e] at k
-  have n1 := mul_succ_nonneg (-β - (sig' (gb sb) (ga sa) (off D sb sa) t + sig (gb sb) (ga sa) (off D sb sa) t) + mu' (gb sb) (ga sa) (off D sb sa) s)
-  have n2 := mul_succ_nonneg (-μ - (mu (gb sb) (ga sa) (off D sb sa) s + mu' (gb sb) (ga sa) (off D sb sa) s) + sig' (gb sb) (ga sa) (off D sb sa) t)
-  unfold wt3; omega
-
-/-- the cells in `z` are some of the wrong edges -/
-theorem rowc_le {z : Fin n → Bool} {j : Nat} (hz : ∀ v, z v = true → gb sb v = j) {t : Fin m} (it : ga sa t = j) :
-    rowc z (off D sb sa) 2 t ≤ sig (gb sb) (ga sa) (off D sb sa) t ∧ rowc z (off D sb sa) 1 t ≤ sig' (gb sb) (ga sa) (off D sb sa) t := by
-  refine ⟨su_le fun v => bi_le fun q => ?_, su_le fun v => bi_le fun q => ?_⟩ <;>
-    (have q := Bool.and_eq_true_iff.1 q; exact Bool.and_eq_true_iff.2 ⟨beq_iff.2 ((hz v q.1).trans it.symm), q.2⟩)
 
 /-! ## Numbers -/
 /-- the numbers if `p` has no wrong edge to `B_c` -/
@@ -100,12 +166,12 @@ theorem dirty_row {ν X h : Int} (h0 : 0 ≤ ν) (hX : 0 ≤ X) (hh : 0 ≤ h) (
 def oth (D : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat) (c : Nat) (p : Fin m) (k i : Int) (t : Fin m) : Int :=
   pos (sig (gb sb) (ga sa) (off D sb sa) t - i) - pos (rowc (zc D sb sa c p k) (off D sb sa) 2 t - i)
 /-- **What all cells save** in the first rows without a wrong edge to `B_c`. The sum over `oth` belongs to the cells that are not in `zone`. -/
-theorem Cor.kept_sum (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * b) (hτ : 1000 * (pos τ * pos τ) ≤ b) {K e : Nat} (hK : (K : Int) = k) (he : (e : Int) = pos (β - τ)) {S : Int}
+theorem Cor3.kept_sum (h : Cor3 R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 ≤ k) (kb : 100 * (k * k) ≤ 67 * b) (hτ : 1000 * (pos τ * pos τ) ≤ b) {K e : Nat} (hK : (K : Int) = k) (he : (e : Int) = pos (β - τ)) {S : Int}
     (hS : S = su fun t => bi (kept D sb sa p k t) * rowc (zc D sb sa c p k) (off D sb sa) 2 t) :
     4 * (k * su fun t => bi (kept D sb sa p k t) * sig (gb sb) (ga sa) (off D sb sa) t) + 2 * (vq μ τ β * su fun t => bi (kept D sb sa p k t) * cb D sb sa t) ≤
       (su fun t => bi (kept D sb sa p k t) * AA b D sb sa t) + PZ a D sb sa (zc D sb sa c p k) + 4 * (k * pos (τ - β) * su fun t => bi (kept D sb sa p k t))
         + 4 * (su fun t => bi (kept D sb sa p k t) * ((k - cb D sb sa t) * oth D sb sa c p k (pos (τ - β)) t))
-        + (bi (cln D sb sa p) * (bi (decide (1 ≤ S)) * (4 * (kappa e K : Nat))) + bi (!cln D sb sa p) * (2 * b)) := by
+        + (bi (cln D sb sa p) * (bi (decide (1 ≤ S)) * (4 * (bonus e K : Nat))) + bi (!cln D sb sa p) * (2 * b)) := by
   have hN := h.near
   have ob := ord_b (D := D) hN.rb
   have oa := ord_a (D := D) hN.ra
@@ -171,35 +237,8 @@ theorem Cor.kept_sum (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 
       have k0 := pair_num (μ := μ) (u := sig (gb sb) (ga sa) (off D sb sa) t - rowc z (off D sb sa) 2 t) t01 (rowc_nonneg _ _ _ _) (rowc_nonneg _ _ _ _) (by omega) (by omega : _ ≤ sig (gb sb) (ga sa) (off D sb sa) t) rl.2 (ZZ_nonneg _ _ _ _) (two_rows ob zj fl s t)
       rw [show rowc z (off D sb sa) 2 t + (sig (gb sb) (ga sa) (off D sb sa) t - rowc z (off D sb sa) 2 t) = sig (gb sb) (ga sa) (off D sb sa) t by omega] at k0
       exact k0
-  have a3 : 4 * (su fun s => su fun t => bi (LA D sa s t && (KP s && KP t)) * ZZ (LB D sb) z (off D sb sa) s t) ≤ PZ a D sb sa z := by
-    refine Int.le_trans (Int.mul_le_mul_of_nonneg_left (rows_cost (Rb := LB D sb) oa zj fl ki) (by decide)) ?_
-    unfold PZ
-    rw [← su_smul]
-    refine su_le fun v => ?_
-    rw [← su_smul]
-    refine su_le fun w => ?_
-    rw [Int.mul_left_comm]
-    refine bi_mul_le fun r => ?_
-    simp only [Bool.and_eq_true] at r
-    have zv := (zc_iff.1 (by rw [← hz]; exact r.2.1)).1
-    have zw := (zc_iff.1 (by rw [← hz]; exact r.2.2)).1
-    have jv := (zone_iff.1 zv).1
-    have e1 : ∀ x, edb (gb sb) (ga sa) (off D sb sa) (pl c 2) (pl c 2) x v = su fun t => bi (Nat.beq (ga sa t) (gb sb v) && Nat.beq (off D sb sa v t) x) := fun x => su_congr fun t => by
-      unfold ed; rw [jv, Nat.beq_refl, Bool.true_and]
-    have e2 : (su fun s => su fun t => bi (LA D sa s t && Nat.beq (ga sa s) (pl c 2)) * skw (off D sb sa v s) (off D sb sa v t) (off D sb sa w t)) ≤ SRW D sb sa v w := by
-      unfold SRW
-      refine su_le fun s => su_le fun t => ?_
-      cases q : (LA D sa s t && Nat.beq (ga sa s) (pl c 2))
-      · rw [bi_false (p := false) rfl, Int.zero_mul]; exact Int.add_nonneg (bi_nonneg _) (bi_nonneg _)
-      · have q := Bool.and_eq_true_iff.1 q
-        unfold SR2
-        rw [h.sr_eq r.1 q.1 jv (beq_iff.1 q.2), bi_true (p := true) rfl, Int.one_mul]
-        exact Int.le_refl _
-    rw [h.XB_zone r.1 zv zw, e1, e1]
-    have e3 : (su fun t => bi (Nat.beq (ga sa t) (gb sb v) && Nat.beq (off D sb sa v t) 1)) = rho (gb sb) (ga sa) (off D sb sa) v := rfl
-    have e4 : (su fun t => bi (Nat.beq (ga sa t) (gb sb v) && Nat.beq (off D sb sa v t) 2)) = rho' (gb sb) (ga sa) (off D sb sa) v := rfl
-    rw [e3, e4]
-    omega
+  have a3 : 4 * (su fun s => su fun t => bi (LA D sa s t && (KP s && KP t)) * ZZ (LB D sb) z (off D sb sa) s t) ≤ PZ a D sb sa z :=
+    h.pz_ge (fun v r => ⟨(zc_iff.1 (by rw [← hz]; exact r)).1, h.hI v⟩) ki
   have a4 := rows_sq (Ra := LA D sa) oa ki ν
   have ν0 : ∀ t, 0 ≤ ν t := fun t => by rw [hν]; exact pos_nonneg _
   have nP : 0 ≤ su fun s => su fun t => bi (LA D sa s t && (KP s && KP t)) * (ν s * ν t) := su_nonneg fun s => su_nonneg fun t => Int.mul_nonneg (bi_nonneg _) (Int.mul_nonneg (ν0 s) (ν0 t))
@@ -281,7 +320,7 @@ theorem Cor.kept_sum (h : Cor R L a b D sb sa c μ τ β p s) {k : Int} (hk : 0 
       refine Int.le_trans (Int.le_of_eq ?_) this
       grind
     have N0 : 0 ≤ su fun t => bi (KP t) * ν t := su_nonneg fun t => Int.mul_nonneg (bi_nonneg _) (ν0 t)
-    have a7 := kappa_ge hw (k := K) N0
+    have a7 := Ratio.bonus_ge hw (k := K) N0
     rw [hK] at a7
     rw [Int.mul_sub]
     by_cases g : 1 ≤ S

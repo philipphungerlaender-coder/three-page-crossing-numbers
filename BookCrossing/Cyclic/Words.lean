@@ -60,15 +60,6 @@ theorem P0_act (d : Nat) : ∀ (w : List Bool) {f f' : Nat → Nat}, (∀ i, i <
   | false :: w, f, f', hf, hf' => by
     refine (P0_act d w (f := fun i => swB (f i)) (f' := fun i => swB (f' i)) (fun i hi => swB_lt (hf i hi)) fun i hi => swB_lt (hf' i hi)).trans ?_
     unfold P0; rw [lsum_ext (formT_swB hf hf'), lsum_ext (formS_swB hf hf')]
-theorem its_full (R K : List CFn) : C.its R K 0 C.m = C.its R K 0 0 := by
-  unfold its; simp only [Nat.add_mod_right, Nat.add_zero]
-theorem P0_full (f f' : Nat → Nat) : C.P0 C.m f f' = C.P0 0 f f' := by
-  unfold P0 iT iS; rw [its_full, its_full]
-theorem val_congr (φ : CFn) {f g : Nat → Nat} (h : ∀ i, i < C.m → f i = g i) : C.val φ f = C.val φ g := vT_congr _ _ _ h
-theorem lin_congr {f g : Nat → Nat} (h : ∀ i, i < C.m → f i = g i) : ∀ (K : List CFn) (L : List Int), C.lin f K L = C.lin g K L
-  | [], L => by cases L <;> rfl
-  | φ :: K, [] => rfl
-  | φ :: K, a :: L => by simp only [lin]; rw [val_congr φ h, lin_congr h K L]
 /-! ### Values are invariant under permutations of the pages -/
 theorem val_swA (φ : CFn) {f : Nat → Nat} (hf : ∀ i, i < C.m → f i < 3) : C.val φ (fun i => swA (f i)) = C.val φ f := by
   unfold val vT

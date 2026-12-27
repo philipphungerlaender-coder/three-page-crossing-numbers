@@ -15,7 +15,7 @@ If there is something left over, we need it for the exact values:
 * two vertices of one group and two vertices of a neighbouring group give an additional term 1 if the page of the outer edge is different from the pages of the two other edges at its ends (`nR`, `nL`), and 2 if these two edges are on the same page,
 * an edge `w p` between opposite groups gives an additional term 1 together with every edge `v t` with `f = 2`, if `v` is left of `w` in the same group and `t` is in the right neighbour, and the same for the mirror image.
 
-The last two items are collected in `exS`. With all these terms, the inequality is an equation if no pair is in the wrong order and there are no two disjoint wrong edges between opposite groups.
+The last two items are collected in `exS`. With all these terms, both sides are equal if no pair is in the wrong order and no edge between opposite groups is wrong, and they differ by at most 1 if no pair is in the wrong order and there are no two disjoint wrong edges between opposite groups.
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag

@@ -435,12 +435,19 @@ end BookCrossing.Struct
 
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Struct
-/-- **The structure of the whole drawing.** Every drawing with at most as many crossings as the construction is close to the normal drawing on the whole. -/
+/-- **The structure of the whole drawing.** Every drawing with at most `(1 + 1 / N) m² n² / 36` crossings is close to the normal drawing on the whole. -/
+theorem exists_regular_sparse (L : Nat) : ∃ N : Nat, ∀ m n a b : Nat, N ≤ a → N ≤ b → m ≤ 3 * a → 3 * a ≤ m + 2 → n ≤ 3 * b → 3 * b ≤ n + 2 → ∀ D : BookDrawing m n 3, Sparse N D →
+    ∃ (D' : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat), Turned D D' ∧ Regular L a b D' sb sa := by
+  obtain ⟨N, hN⟩ := exists_frame (100 + 6 * L) (1000 + 9 * L) (by omega)
+  refine ⟨N + 2 * L + 1, fun m n a b ha hb hm hm2 hn hn2 D hD => ?_⟩
+  obtain ⟨D', T, W, t, bad, badY, e, F, ht, hA, hB, mA, mB, c1, c2, c3⟩ := hN m n (by omega) (by omega) D (hD.mono (by omega))
+  exact ⟨D', _, _, e, regular_of_frame hm hm2 hn hn2 (by omega) (by omega) F ht (by omega) (Nat.le_refl _) (Nat.le_refl _) hA hB mA mB c1 c2 c3⟩
+/-- This holds in particular for every drawing with at most as many crossings as the construction. -/
 theorem exists_regular (L : Nat) : ∃ N : Nat, ∀ m n a b : Nat, N ≤ a → N ≤ b → m ≤ 3 * a → 3 * a ≤ m + 2 → n ≤ 3 * b → 3 * b ≤ n + 2 → ∀ D : BookDrawing m n 3,
     crossings D ≤ (m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6) →
     ∃ (D' : BookDrawing m n 3) (sb : Fin n → Nat) (sa : Fin m → Nat), crossings D' = crossings D ∧ Regular L a b D' sb sa := by
-  obtain ⟨N, hN⟩ := exists_frame (100 + 6 * L) (1000 + 9 * L) (by omega)
-  refine ⟨N + 2 * L + 1, fun m n a b ha hb hm hm2 hn hn2 D hD => ?_⟩
-  obtain ⟨D', T, W, t, bad, badY, e, F, ht, hA, hB, mA, mB, c1, c2, c3⟩ := hN m n (by omega) (by omega) D hD
-  exact ⟨D', _, _, e, regular_of_frame hm hm2 hn hn2 (by omega) (by omega) F ht (by omega) (Nat.le_refl _) (Nat.le_refl _) hA hB mA mB c1 c2 c3⟩
+  obtain ⟨N, hN⟩ := exists_regular_sparse L
+  refine ⟨N, fun m n a b ha hb hm hm2 hn hn2 D hD => ?_⟩
+  obtain ⟨D', sb, sa, e, h⟩ := hN m n a b ha hb hm hm2 hn hn2 D (sparse_of_U N hD)
+  exact ⟨D', sb, sa, e.crossings, h⟩
 end BookCrossing.Stable

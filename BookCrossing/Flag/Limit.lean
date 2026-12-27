@@ -115,5 +115,4 @@ theorem limit_Kmn (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ m n : Nat, N ≤ 
     generalize (c : Rat) = w at *
     grind
 
-theorem exists_crossing_number (m n : Nat) : ∃ c, IsBookCrossingNumber m n 3 c := exists_crossingNumber (drawing m n)
 end BookCrossing

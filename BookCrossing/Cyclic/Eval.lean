@@ -66,9 +66,6 @@ noncomputable def leafE (d q q1 q2 x u w : Nat) : Nat :=
   Nat.add (xp C.b C.m q (Nat.add x (Nat.add (Nat.mul 2 (Nat.sub (C.tot d) u)) w))) (Nat.add (xp C.b C.m q1 (Nat.add u w)) (xp C.b C.m q2 (Nat.add u w)))
 noncomputable def leaf (d q q1 q2 : Nat) : T Nat C.m :=
   Cert.leaf.zipR (fun x uw => C.leafE d q q1 q2 x uw.1 uw.2) C.m (C.tabX d) (Cert.leaf.zipR (fun u w => (u, w)) C.m (C.tabS d) (C.tabT d))
-/-- check for the distance `d` and all partitions at the first vertex whose last three values are `x`, `y`, `z` -/
-noncomputable def check (d x y z : Nat) : Bool :=
-  all3 (fun a b c => okN C.top (Nat.add a (Nat.add b (Nat.add c (C.stat d))))) C.k (sub3 0 x y z (C.leaf d 0 1 2)) (sub3 1 x y z (C.leaf d 1 0 2)) (sub3 2 x y z (C.leaf d 2 0 1))
 
 /-- the digits stay below `2 ^ (c + 1)` -/
 def cap (d : Nat) : Bool :=

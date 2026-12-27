@@ -19,11 +19,6 @@ theorem nsum_cast (F : List Nat → Nat) : ∀ L, ((nsum F L : Nat) : Int) = lsu
     show ((F R + nsum F L : Nat) : Int) = _
     rw [Int.natCast_add, nsum_cast F L]; rfl
 theorem st_const (e c c' : Nat) (r : Int) : st e c (fun _ => r) = st e c' fun _ => r := rfl
-theorem st_sub (e c : Nat) (g h : Nat → Int) : st e c (fun x => g x - h x) = st e c g - st e c h := by
-  have h1 := st_add e c g fun x => (-1) * h x
-  rw [st_smul] at h1
-  have h2 : (fun x => g x - h x) = fun x => g x + (-1) * h x := by funext x; omega
-  rw [h2, h1]; omega
 
 theorem one3_eq (e0 e1 e2 : Nat) (f : Nat → Nat) : ((one3 e0 e1 e2 : Nat) : Int) = PS [e0, e1, e2] (fun _ => 1) f := by
   simp only [PS, one3, stN_cast]
@@ -141,24 +136,6 @@ theorem pv4_mul (T : List (List Nat)) (p : Nat → Nat) (g g' e0 e1 e2 e3 e4 e5 
   exact PS_mul [e0, e1, e2, e3] [e4, e5, e6, e7] (fun f => v4 p (ent R g) (f e0) (f e1) (f e2) (f e3)) (fun f => v4 p (ent R g') (f e4) (f e5) (f e6) (f e7)) f d1
     (indep4 e0 e1 e2 e3 _ (d1 _ (by simp)) (d1 _ (by simp)) (d1 _ (by simp)) (d1 _ (by simp)) fun a b c d => v4 p (ent R g) a b c d)
     (indep4 e4 e5 e6 e7 _ (d2 _ (by simp)) (d2 _ (by simp)) (d2 _ (by simp)) (d2 _ (by simp)) fun a b c d => v4 p (ent R g') a b c d)
-
-/-- one variable in front; the inner sum may use the values `v` of the variables in `M` -/
-theorem PS_front (e : Nat) (L M : List Nat) (hL : e ∉ L) (hM : e ∉ M) (v : Nat → Nat) (F : Nat → (Nat → Nat) → Int) (K : Nat → Int)
-    (hK : ∀ c f, (∀ i, i ∈ M → f i = v i) → PS L (F c) f = K c) :
-    ∀ f, (∀ i, i ∈ e :: M → f i = v i) → PS (e :: L) (fun g => F (g e) g) f = st e (v e) K := by
-  intro f hf
-  simp only [PS]
-  rw [hf e (List.mem_cons_self)]
-  refine st_congr fun x => ?_
-  rw [PS_fix e L F _ hL, upd_self]
-  apply hK
-  intro i hi
-  have : i ≠ e := fun c => hM (c ▸ hi)
-  rw [upd_ne this]
-  exact hf i (List.mem_cons_of_mem _ hi)
-theorem cast_add_sub (a b a' b' : Nat) : ((Nat.add a b : Nat) : Int) - ((Nat.add a' b' : Nat) : Int) = ((a : Int) - a') + ((b : Int) - b') := by
-  show ((a + b : Nat) : Int) - ((a' + b' : Nat) : Int) = _
-  rw [Int.natCast_add, Int.natCast_add]; omega
 
 theorem PS_oneL (K : (Nat → Nat) → Int) (r : Nat) : ∀ (L : List Nat) (f : Nat → Nat), (∀ g, (∀ e, e ∉ L → g e = f e) → K g = r) → PS L K f = oneL L r
   | [], f, h => h f fun _ _ => rfl

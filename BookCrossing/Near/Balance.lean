@@ -142,15 +142,7 @@ theorem unbalanced_le (E : Nat) : (cn (fun x => ¬ BalA D E x) : Int) * (n * n) 
   omega
 end
 
-theorem U_le (m n : Nat) : 36 * U m n ≤ m * m * (n * n) := by
-  have h : ∀ m : Nat, 6 * ((m - 1) * (m - 2) / 6) ≤ m * m := fun m =>
-    Nat.le_trans (Nat.mul_div_le _ _) (Nat.mul_le_mul (Nat.sub_le _ _) (Nat.sub_le _ _))
-  have h1 := Nat.mul_le_mul (h m) (h n)
-  unfold U
-  have e : 6 * ((m - 1) * (m - 2) / 6) * (6 * ((n - 1) * (n - 2) / 6)) = 36 * ((m - 1) * (m - 2) / 6 * ((n - 1) * (n - 2) / 6)) := by grind
-  omega
-
-theorem few_unbalanced_aux {m n : Nat} (D : BookDrawing m n 3) (E : Nat) (hc : crossings D ≤ U m n) (h1 : 4800000 * (E * E * (E * E)) ≤ m) (h2 : 4800000 * (E * E * (E * E)) ≤ n) (hm : 0 < m) (hn : 0 < n) :
+theorem few_unbalanced_aux {N m n : Nat} (D : BookDrawing m n 3) (E : Nat) (hc : Sparse N D) (h0 : 7200000 * (E * E * (E * E)) ≤ N) (h1 : 7200000 * (E * E * (E * E)) ≤ m) (h2 : 7200000 * (E * E * (E * E)) ≤ n) (hN : 0 < N) (hm : 0 < m) (hn : 0 < n) :
     100 * cn (fun x => ¬ BalA D E x) ≤ m := by
   refine Classical.byContradiction fun hk => ?_
   have hk' : m + 1 ≤ 100 * cn (fun x => ¬ BalA D E x) := by omega
@@ -158,61 +150,78 @@ theorem few_unbalanced_aux {m n : Nat} (D : BookDrawing m n 3) (E : Nat) (hc : c
   have a2 := lower_bound_square D
   have a3 := sa_le D
   have a4 : sb D ≤ n * (m * m) := by rw [sb_eq]; exact sa_le (other D)
-  have a5 : 36 * (crossings D : Int) ≤ m * m * (n * n) := by
-    have := Nat.le_trans (Nat.mul_le_mul_left 36 hc) (U_le m n)
-    exact_mod_cast this
+  have a5 : 36 * (N : Int) * crossings D ≤ (N + 1) * (m * m * (n * n)) := by exact_mod_cast hc
   generalize cn (fun x => ¬ BalA D E x) = k at *
   generalize (crossings D : Int) = c at *
   generalize sa D = s at *
   generalize sb D = s' at *
   -- the square
-  have hN : (0 : Int) < n := by exact_mod_cast hn
+  have hN' : (0 : Int) < n := by exact_mod_cast hn
   have hM : (0 : Int) < m := by exact_mod_cast hm
-  have b1 : 1080 * ((n : Int) * n * (4 * c + (s + s' - m * n))) ≤ 120 * (m * m * (n * n * (n * n))) + 1080 * (n * n * (m * n * (m + n))) := by
+  have hG : (0 : Int) < N := by exact_mod_cast hN
+  have e0 : ((E * E * (E * E) : Nat) : Int) = (E : Int) * E * (E * E) := by simp only [Int.natCast_mul]
+  have h0' : 7200000 * ((E : Int) * E * (E * E)) ≤ N := by rw [← e0]; omega
+  have h1' : 7200000 * ((E : Int) * E * (E * E)) ≤ m := by rw [← e0]; omega
+  have h2' : 7200000 * ((E : Int) * E * (E * E)) ≤ n := by rw [← e0]; omega
+  have hk2 : (m : Int) + 1 ≤ 100 * k := by exact_mod_cast hk'
+  have nn := Int.mul_nonneg (Int.le_of_lt hN') (Int.le_of_lt hN')
+  generalize (N : Int) = g at *
+  have b1 : 1080 * (g * ((n : Int) * n * (4 * c + (s + s' - m * n)))) ≤ 120 * (g * (m * m * (n * n * (n * n)))) + 120 * (m * m * (n * n * (n * n))) + 1080 * (g * (n * n * (m * n * (m + n)))) := by
     have c1 : 4 * c + (s + s' - m * n) ≤ 4 * c + (m * n * (m + n)) := by
       have d1 : (m : Int) * n * (m + n) = m * (n * n) + n * (m * m) := by grind
       have d2 : (0 : Int) ≤ m * n := Int.mul_nonneg (by omega) (by omega)
       omega
-    have c2 := Int.mul_le_mul_of_nonneg_left c1 (Int.mul_nonneg (by omega : (0 : Int) ≤ n) (by omega : (0 : Int) ≤ n))
-    have c3 := Int.mul_le_mul_of_nonneg_left a5 (Int.mul_nonneg (by omega : (0 : Int) ≤ n) (by omega : (0 : Int) ≤ n))
-    have d1 : (n : Int) * n * (4 * c + m * n * (m + n)) = 4 * (n * n * c) + n * n * (m * n * (m + n)) := by grind
-    have d2 : (n : Int) * n * (36 * c) = 36 * (n * n * c) := by grind
-    have d3 : (n : Int) * n * (m * m * (n * n)) = m * m * (n * n * (n * n)) := by grind
+    have c2 := Int.mul_le_mul_of_nonneg_left (Int.mul_le_mul_of_nonneg_left c1 nn) (Int.le_of_lt hG)
+    have c3 := Int.mul_le_mul_of_nonneg_left a5 nn
+    have d1 : g * ((n : Int) * n * (4 * c + m * n * (m + n))) = 4 * (g * (n * n * c)) + g * (n * n * (m * n * (m + n))) := by grind
+    have d2 : (n : Int) * n * (36 * g * c) = 36 * (g * (n * n * c)) := by grind
+    have d3 : (n : Int) * n * ((g + 1) * (m * m * (n * n))) = g * (m * m * (n * n * (n * n))) + m * m * (n * n * (n * n)) := by grind
+    rw [d1] at c2
+    rw [d2, d3] at c3
     omega
-  have b2 : (3 * s - m * (n * n)) * (3 * s - m * (n * n)) ≤ 60 * (n * n * (m * n * (m + n))) := by omega
+  have a2' := Int.mul_le_mul_of_nonneg_left a2 (Int.le_of_lt hG)
+  have f1 : ∀ x y z : Int, g * (120 * x + 18 * y) = 120 * (g * x) + 18 * (g * y) ∧ g * (1080 * z) = 1080 * (g * z) := fun x y z => ⟨by grind, by grind⟩
+  rw [(f1 _ _ 0).1, (f1 0 0 _).2] at a2'
+  have b2 : 3 * (g * ((3 * s - m * (n * n)) * (3 * s - m * (n * n)))) ≤ 180 * (g * (n * n * (m * n * (m + n)))) + 20 * (m * m * (n * n * (n * n))) := by omega
   generalize 3 * s - m * (n * n) = X at *
-  have b3 : (0 : Int) ≤ k * (n * n) := Int.mul_nonneg (by omega) (Int.mul_nonneg (by omega) (by omega))
+  have b3 : (0 : Int) ≤ k * (n * n) := Int.mul_nonneg (by omega) nn
   have b4 : ((k : Int) * (n * n)) * (k * (n * n)) ≤ (2 * (E * E) * X) * (2 * (E * E) * X) := Int.mul_le_mul a1 a1 b3 (Int.le_trans b3 a1)
   have b5 : (2 * ((E : Int) * E) * X) * (2 * (E * E) * X) = 4 * (E * E * (E * E)) * (X * X) := by grind
   have hE : (0 : Int) ≤ E * E * (E * E) := Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (Int.mul_nonneg (by omega) (by omega))
   have b6 := Int.mul_le_mul_of_nonneg_left b2 (by omega : (0 : Int) ≤ 4 * (E * E * (E * E)))
-  have e0 : ((E * E * (E * E) : Nat) : Int) = (E : Int) * E * (E * E) := by simp only [Int.natCast_mul]
-  have h1' : 4800000 * ((E : Int) * E * (E * E)) ≤ m := by rw [← e0]; omega
-  have h2' : 4800000 * ((E : Int) * E * (E * E)) ≤ n := by rw [← e0]; omega
-  have hk2 : (m : Int) + 1 ≤ 100 * k := by exact_mod_cast hk'
+  rw [b5] at b4
+  have b4' := Int.mul_le_mul_of_nonneg_left b4 (by omega : 0 ≤ 3 * g)
   generalize (E : Int) * E * (E * E) = e at *
   -- divide by `n ^ 3`
-  have b7 : (n * n * n : Int) * (k * k * n) ≤ (n * n * n) * (240 * e * (m * (m + n))) := by
-    have d1 : (n * n * n : Int) * (k * k * n) = (k * (n * n)) * (k * (n * n)) := by grind
-    have d2 : (n * n * n : Int) * (240 * e * (m * (m + n))) = 4 * e * (60 * (n * n * (m * n * (m + n)))) := by grind
-    rw [d1, d2]; omega
-  have b8 : (k * k * n : Int) ≤ 240 * e * (m * (m + n)) := Int.le_of_mul_le_mul_left b7 (Int.mul_pos (Int.mul_pos hN hN) hN)
+  have b7 : (n * n * n : Int) * (3 * (g * (k * k * n))) ≤ (n * n * n) * (720 * e * (g * (m * (m + n))) + 80 * e * (m * m * n)) := by
+    have d1 : (n * n * n : Int) * (3 * (g * (k * k * n))) = 3 * g * (k * (n * n) * (k * (n * n))) := by grind
+    have d2 : (n * n * n : Int) * (720 * e * (g * (m * (m + n))) + 80 * e * (m * m * n)) = 4 * e * (180 * (g * (n * n * (m * n * (m + n)))) + 20 * (m * m * (n * n * (n * n)))) := by grind
+    have d3 : 3 * g * (4 * e * (X * X)) = 4 * e * (3 * (g * (X * X))) := by grind
+    rw [d3] at b4'
+    rw [d1, d2]; exact Int.le_trans b4' b6
+  have b8 : 3 * (g * (k * k * n)) ≤ 720 * e * (g * (m * (m + n))) + 80 * e * (m * m * n) := Int.le_of_mul_le_mul_left b7 (Int.mul_pos (Int.mul_pos hN' hN') hN')
   have b9 : (m : Int) * m < (100 * k) * (100 * k) := Int.mul_lt_mul' (by omega) (by omega) (by omega) (by omega)
-  have b10 := Int.mul_lt_mul_of_pos_right b9 hN
-  have d1 : (100 * (k : Int)) * (100 * k) * n = 10000 * (k * k * n) := by grind
-  have b11 : (m : Int) * (m * n) < m * (2400000 * e * (m + n)) := by
-    have d2 : (m : Int) * (2400000 * e * (m + n)) = 10000 * (240 * e * (m * (m + n))) := by grind
-    have d3 : (m : Int) * (m * n) = m * m * n := by grind
+  have b10 := Int.mul_lt_mul_of_pos_left (Int.mul_lt_mul_of_pos_right b9 hN') hG
+  have b11 : (m : Int) * (3 * (g * (m * n))) < m * (7200000 * e * (g * (m + n)) + 800000 * e * (m * n)) := by
+    have d1 : g * ((100 * (k : Int)) * (100 * k) * n) = 10000 * (g * (k * k * n)) := by grind
+    have d2 : (m : Int) * (7200000 * e * (g * (m + n)) + 800000 * e * (m * n)) = 10000 * (720 * e * (g * (m * (m + n))) + 80 * e * (m * m * n)) := by grind
+    have d3 : (m : Int) * (3 * (g * (m * n))) = 3 * (g * (m * m * n)) := by grind
     omega
-  have b12 : (m : Int) * n < 2400000 * e * (m + n) := Int.lt_of_mul_lt_mul_left b11 (by omega)
-  have b13 := Int.mul_le_mul_of_nonneg_right h1' (by omega : (0 : Int) ≤ n)
-  have b14 := Int.mul_le_mul_of_nonneg_left h2' (by omega : (0 : Int) ≤ m)
-  have d4 : 2 * (2400000 * e * ((m : Int) + n)) = 4800000 * e * n + m * (4800000 * e) := by grind
+  have b12 : 3 * (g * ((m : Int) * n)) < 7200000 * e * (g * (m + n)) + 800000 * e * (m * n) := Int.lt_of_mul_lt_mul_left b11 (by omega)
+  have mn := Int.mul_nonneg (Int.le_of_lt hM) (Int.le_of_lt hN')
+  have b13 := Int.mul_le_mul_of_nonneg_left (Int.mul_le_mul_of_nonneg_right h1' (Int.le_of_lt hN')) (Int.le_of_lt hG)
+  have b14 := Int.mul_le_mul_of_nonneg_left (Int.mul_le_mul_of_nonneg_left h2' (Int.le_of_lt hM)) (Int.le_of_lt hG)
+  have b15 := Int.mul_le_mul_of_nonneg_right h0' mn
+  have d4 : 7200000 * e * (g * ((m : Int) + n)) = g * (7200000 * e * n) + g * (m * (7200000 * e)) := by grind
+  have d5 : 7200000 * e * ((m : Int) * n) = 7200000 * (e * (m * n)) := Int.mul_assoc _ _ _
+  have d6 : 800000 * e * ((m : Int) * n) = 800000 * (e * (m * n)) := Int.mul_assoc _ _ _
+  rw [d5] at b15
+  rw [d4, d6] at b12
+  have d7 := Int.mul_nonneg hE mn
   omega
 
 /-- almost all vertices of a good drawing use the pages equally often -/
-theorem few_unbalanced (E : Nat) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, crossings D ≤ U m n → 100 * cn (fun x => ¬ BalA D E x) ≤ m ∧ 100 * cn (fun y => ¬ BalB D E y) ≤ n := by
-  refine ⟨4800000 * (E * E * (E * E)) + 1, fun m n hm hn D hD => ⟨few_unbalanced_aux D E hD (by omega) (by omega) (by omega) (by omega), ?_⟩⟩
-  have h := few_unbalanced_aux (other D) E (by rw [crossings_other]; unfold U at hD ⊢; rw [Nat.mul_comm]; exact hD) (by omega) (by omega) (by omega) (by omega)
-  exact h
+theorem few_unbalanced (E : Nat) : ∃ N : Nat, ∀ m n : Nat, N ≤ m → N ≤ n → ∀ D : BookDrawing m n 3, Sparse N D → 100 * cn (fun x => ¬ BalA D E x) ≤ m ∧ 100 * cn (fun y => ¬ BalB D E y) ≤ n := by
+  refine ⟨7200000 * (E * E * (E * E)) + 1, fun m n hm hn D hD => ⟨few_unbalanced_aux D E hD (Nat.le_succ _) (by omega) (by omega) (Nat.succ_pos _) (by omega) (by omega), ?_⟩⟩
+  exact few_unbalanced_aux (other D) E (by unfold Sparse at hD ⊢; rw [crossings_other, Nat.mul_comm (n * n)]; exact hD) (Nat.le_succ _) (by omega) (by omega) (Nat.succ_pos _) (by omega) (by omega)
 end BookCrossing.Struct

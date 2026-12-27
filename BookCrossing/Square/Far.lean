@@ -1,261 +1,117 @@
-import BookCrossing.Square.Sharp
-import BookCrossing.Ratio.Wider
+import BookCrossing.Square.Sizes
+import BookCrossing.Ratio.Table
 /-!
 # All sizes of the groups of the second part, for `n` up to `7 m² / 8`
 
-The best sizes are those of the formula `Ratio.wide` with `i ≤ 2` (`Best`). `sizes_far` compares all other sizes with one of these, with a margin that is a fixed multiple of `a²`; `Tgt` gives the numbers `G` and `Q` of the best sizes.
+The best sizes are those of the formula `saving` with `i ≤ 2` (`Best`). `sizes_far` compares all other sizes with one of these, with a margin that is a fixed multiple of `b`.
 -/
 namespace BookCrossing.Stable
 open BookCrossing BookCrossing.Num BookCrossing.Flag BookCrossing.Ratio
 
-/-- the number `G` of edges that a vertex of the first part saves, and the number `Q` of additional pairs, for the best sizes -/
-def Tgt (d G Q : Int) : Prop := (d = 0 ∧ ((G = 0 ∧ Q = 0) ∨ (G = 3 ∧ Q = 1) ∨ (G = 6 ∧ Q = 3))) ∨ (d = 1 ∧ ((G = 2 ∧ Q = 0) ∨ (G = 5 ∧ Q = 2) ∨ (G = 8 ∧ Q = 5))) ∨ (d = 2 ∧ ((G = 1 ∧ Q = 0) ∨ (G = 4 ∧ Q = 1) ∨ (G = 7 ∧ Q = 4)))
-/-- the best sizes -/
-def Best (d μ τ β : Int) : Prop :=
-  (d = 0 ∧ ((μ = 0 ∧ τ = 0 ∧ β = 0) ∨ (μ = 0 ∧ τ = -1 ∧ β = 1) ∨ (μ = -1 ∧ τ = 0 ∧ β = 1) ∨ (μ = -1 ∧ τ = -1 ∧ β = 2))) ∨
-  (d = 1 ∧ ((μ = 0 ∧ τ = 0 ∧ β = 1) ∨ (μ = 0 ∧ τ = -1 ∧ β = 2) ∨ (μ = -1 ∧ τ = 0 ∧ β = 2) ∨ (μ = -1 ∧ τ = -1 ∧ β = 3))) ∨
-  (d = 2 ∧ ((μ = 0 ∧ τ = 1 ∧ β = 1) ∨ (μ = 1 ∧ τ = 0 ∧ β = 1) ∨ (μ = 0 ∧ τ = 0 ∧ β = 2) ∨ (μ = 0 ∧ τ = -1 ∧ β = 3) ∨ (μ = -1 ∧ τ = 0 ∧ β = 3)))
+/-- the sizes in the formula with `i`, where the two larger groups may be exchanged -/
+def Row (d i : Nat) (μ τ β : Int) : Prop := β = short d i ∧ ((β - τ = gap2 d i ∧ β - μ = gap1 d i) ∨ (β - τ = gap1 d i ∧ β - μ = gap2 d i))
+def Best (d : Nat) (μ τ β : Int) : Prop := Row d 0 μ τ β ∨ Row d 1 μ τ β ∨ Row d 2 μ τ β
 /-- 1 if one of the two corners has groups without a difference -/
 def flat (μ τ β : Int) : Int := if τ < β ∧ μ < β then 0 else 1
-/-- the margin at the two ends of the range of `b / a²` -/
-def Mar (N g G Q H : Int) : Prop := 900 + N + g ≤ 1000 * (4 * (G - g) + (4 * N - 16 * Q)) - 1340 * H ∧ 900 + N + g ≤ 1000 * (21 * (G - g) + (4 * N - 16 * Q)) - 7035 * H
+/-- The difference between the sizes with the numbers `N`, `g`, `H` and the sizes in the formula with `i`, minus the margin. Here `b / Y` stands for `b / a²`. -/
+def diff (d i : Nat) (N g H b Y : Int) : Int := b * (8000 * ((gap2 d i + gap1 d i : Nat) - g) - 2680 * H - 300) + Y * (4000 * N - 16000 * more d i - N - g)
+/-- For `b ≤ Y / 2` the formula with `i = 0` is better, and for `Y / 2 ≤ b ≤ 21 Y / 8` one of the three formulas. -/
+def Mar (d : Nat) (N g H : Int) : Prop := (0 ≤ diff d 0 N g H 0 1 ∧ 0 ≤ diff d 0 N g H 1 2) ∧
+  ((0 ≤ diff d 0 N g H 1 2 ∧ 0 ≤ diff d 0 N g H 21 8) ∨ (0 ≤ diff d 1 N g H 1 2 ∧ 0 ≤ diff d 1 N g H 21 8) ∨ (0 ≤ diff d 2 N g H 1 2 ∧ 0 ≤ diff d 2 N g H 21 8))
+instance (d i : Nat) (μ τ β : Int) : Decidable (Row d i μ τ β) := by unfold Row; infer_instance
+instance (d : Nat) (μ τ β : Int) : Decidable (Best d μ τ β) := by unfold Best; infer_instance
+instance (d : Nat) (N g H : Int) : Decidable (Mar d N g H) := by unfold Mar; infer_instance
 
-/-! The smallest group is much smaller than the others. -/
-theorem big_0 {μ τ β : Int} (hd : μ + τ + β = 0) (g : τ ≤ β) (g' : μ ≤ β) (f : 3 ≤ β) : Mar (2 * vq μ τ β + bm β) (pos (β - τ) + pos (β - μ)) 6 3 (flat μ τ β) := by
-  have b0 := bm_nonneg β
-  have t1 := tangent μ
-  have t2 := tangent τ
-  have n1 := tangent β 3
-  have n2 := t1 (-2)
-  have n3 := t2 (-2)
-  have n4 := t1 3
-  have n5 := t2 3
-  have n6 := t1 (-6)
-  have n7 := t2 (-6)
-  have p1 : pos (β - τ) = β - τ := by unfold pos; omega
-  have p2 : pos (β - μ) = β - μ := by unfold pos; omega
-  unfold vq flat Mar
-  rw [ite_eq_left ⟨g, g'⟩, p1, p2]
-  generalize μ * (μ - 1) = x at *
-  generalize τ * (τ - 1) = y at *
-  generalize β * (β - 1) = z at *
-  rcases (by omega : τ = β ∨ μ = β ∨ (τ < β ∧ μ < β)) with e | e | e
-  · rw [ite_eq_right (by omega)]; omega
-  · rw [ite_eq_right (by omega)]; omega
-  · rw [ite_eq_left e]; omega
-theorem big_1 {μ τ β : Int} (hd : μ + τ + β = 1) (g : τ ≤ β) (g' : μ ≤ β) (f : 4 ≤ β) : Mar (2 * vq μ τ β + bm β) (pos (β - τ) + pos (β - μ)) 8 5 (flat μ τ β) := by
-  have b0 := bm_nonneg β
-  have t1 := tangent μ
-  have t2 := tangent τ
-  have n1 := tangent β 4
-  have n2 := t1 (-2)
-  have n3 := t2 (-2)
-  have n4 := t1 4
-  have n5 := t2 4
-  have n6 := t1 (-6)
-  have n7 := t2 (-6)
-  have p1 : pos (β - τ) = β - τ := by unfold pos; omega
-  have p2 : pos (β - μ) = β - μ := by unfold pos; omega
-  unfold vq flat Mar
-  rw [ite_eq_left ⟨g, g'⟩, p1, p2]
-  generalize μ * (μ - 1) = x at *
-  generalize τ * (τ - 1) = y at *
-  generalize β * (β - 1) = z at *
-  rcases (by omega : τ = β ∨ μ = β ∨ (τ < β ∧ μ < β)) with e | e | e
-  · rw [ite_eq_right (by omega)]; omega
-  · rw [ite_eq_right (by omega)]; omega
-  · rw [ite_eq_left e]; omega
-theorem big_2 {μ τ β : Int} (hd : μ + τ + β = 2) (g : τ ≤ β) (g' : μ ≤ β) (f : 4 ≤ β) : Mar (2 * vq μ τ β + bm β) (pos (β - τ) + pos (β - μ)) 7 4 (flat μ τ β) := by
-  have b0 := bm_nonneg β
-  have t1 := tangent μ
-  have t2 := tangent τ
-  have n1 := tangent β 4
-  have n2 := t1 (-2)
-  have n3 := t2 (-2)
-  have n4 := t1 4
-  have n5 := t2 4
-  have n6 := t1 (-6)
-  have n7 := t2 (-6)
-  have p1 : pos (β - τ) = β - τ := by unfold pos; omega
-  have p2 : pos (β - μ) = β - μ := by unfold pos; omega
-  unfold vq flat Mar
-  rw [ite_eq_left ⟨g, g'⟩, p1, p2]
-  generalize μ * (μ - 1) = x at *
-  generalize τ * (τ - 1) = y at *
-  generalize β * (β - 1) = z at *
-  rcases (by omega : τ = β ∨ μ = β ∨ (τ < β ∧ μ < β)) with e | e | e
-  · rw [ite_eq_right (by omega)]; omega
-  · rw [ite_eq_right (by omega)]; omega
-  · rw [ite_eq_left e]; omega
-/-! The smallest group has almost the best size. -/
-instance (N g G Q H : Int) : Decidable (Mar N g G Q H) := by unfold Mar; infer_instance
-theorem small_00 {μ τ : Int} (hd : μ + τ + 0 = 0) (g : τ ≤ 0) (g' : μ ≤ 0) : Best 0 μ τ 0 ∨ Mar (2 * vq μ τ 0 + bm 0) (pos (0 - τ) + pos (0 - μ)) 0 0 (flat μ τ 0) := by
-  obtain ⟨rfl, rfl⟩ : (τ = 0 ∧ μ = 0) := by omega
-  exact Or.inl (by unfold Best; omega)
-theorem small_01 {μ τ : Int} (hd : μ + τ + 1 = 0) (g : τ ≤ 1) (g' : μ ≤ 1) : Best 0 μ τ 1 ∨ Mar (2 * vq μ τ 1 + bm 1) (pos (1 - τ) + pos (1 - μ)) 3 1 (flat μ τ 1) := by
-  rcases (by omega : (τ = -2 ∧ μ = 1) ∨ (τ = -1 ∧ μ = 0) ∨ (τ = 0 ∧ μ = -1) ∨ (τ = 1 ∧ μ = -2)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inr (by decide)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inr (by decide)
-theorem small_02 {μ τ : Int} (hd : μ + τ + 2 = 0) (g : τ ≤ 2) (g' : μ ≤ 2) : Best 0 μ τ 2 ∨ Mar (2 * vq μ τ 2 + bm 2) (pos (2 - τ) + pos (2 - μ)) 6 3 (flat μ τ 2) := by
-  rcases (by omega : (τ = -4 ∧ μ = 2) ∨ (τ = -3 ∧ μ = 1) ∨ (τ = -2 ∧ μ = 0) ∨ (τ = -1 ∧ μ = -1) ∨ (τ = 0 ∧ μ = -2) ∨ (τ = 1 ∧ μ = -3) ∨ (τ = 2 ∧ μ = -4)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-theorem small_10 {μ τ : Int} (hd : μ + τ + 1 = 1) (g : τ ≤ 1) (g' : μ ≤ 1) : Best 1 μ τ 1 ∨ Mar (2 * vq μ τ 1 + bm 1) (pos (1 - τ) + pos (1 - μ)) 2 0 (flat μ τ 1) := by
-  rcases (by omega : (τ = -1 ∧ μ = 1) ∨ (τ = 0 ∧ μ = 0) ∨ (τ = 1 ∧ μ = -1)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inr (by decide)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inr (by decide)
-theorem small_11 {μ τ : Int} (hd : μ + τ + 2 = 1) (g : τ ≤ 2) (g' : μ ≤ 2) : Best 1 μ τ 2 ∨ Mar (2 * vq μ τ 2 + bm 2) (pos (2 - τ) + pos (2 - μ)) 5 2 (flat μ τ 2) := by
-  rcases (by omega : (τ = -3 ∧ μ = 2) ∨ (τ = -2 ∧ μ = 1) ∨ (τ = -1 ∧ μ = 0) ∨ (τ = 0 ∧ μ = -1) ∨ (τ = 1 ∧ μ = -2) ∨ (τ = 2 ∧ μ = -3)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-theorem small_12 {μ τ : Int} (hd : μ + τ + 3 = 1) (g : τ ≤ 3) (g' : μ ≤ 3) : Best 1 μ τ 3 ∨ Mar (2 * vq μ τ 3 + bm 3) (pos (3 - τ) + pos (3 - μ)) 8 5 (flat μ τ 3) := by
-  rcases (by omega : (τ = -5 ∧ μ = 3) ∨ (τ = -4 ∧ μ = 2) ∨ (τ = -3 ∧ μ = 1) ∨ (τ = -2 ∧ μ = 0) ∨ (τ = -1 ∧ μ = -1) ∨ (τ = 0 ∧ μ = -2) ∨ (τ = 1 ∧ μ = -3) ∨ (τ = 2 ∧ μ = -4) ∨ (τ = 3 ∧ μ = -5)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-theorem small_20 {μ τ : Int} (hd : μ + τ + 1 = 2) (g : τ ≤ 1) (g' : μ ≤ 1) : Best 2 μ τ 1 ∨ Mar (2 * vq μ τ 1 + bm 1) (pos (1 - τ) + pos (1 - μ)) 1 0 (flat μ τ 1) := by
-  rcases (by omega : (τ = 0 ∧ μ = 1) ∨ (τ = 1 ∧ μ = 0)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inl (by unfold Best; omega)
-theorem small_21 {μ τ : Int} (hd : μ + τ + 2 = 2) (g : τ ≤ 2) (g' : μ ≤ 2) : Best 2 μ τ 2 ∨ Mar (2 * vq μ τ 2 + bm 2) (pos (2 - τ) + pos (2 - μ)) 4 1 (flat μ τ 2) := by
-  rcases (by omega : (τ = -2 ∧ μ = 2) ∨ (τ = -1 ∧ μ = 1) ∨ (τ = 0 ∧ μ = 0) ∨ (τ = 1 ∧ μ = -1) ∨ (τ = 2 ∧ μ = -2)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-theorem small_22 {μ τ : Int} (hd : μ + τ + 3 = 2) (g : τ ≤ 3) (g' : μ ≤ 3) : Best 2 μ τ 3 ∨ Mar (2 * vq μ τ 3 + bm 3) (pos (3 - τ) + pos (3 - μ)) 7 4 (flat μ τ 3) := by
-  rcases (by omega : (τ = -4 ∧ μ = 3) ∨ (τ = -3 ∧ μ = 2) ∨ (τ = -2 ∧ μ = 1) ∨ (τ = -1 ∧ μ = 0) ∨ (τ = 0 ∧ μ = -1) ∨ (τ = 1 ∧ μ = -2) ∨ (τ = 2 ∧ μ = -3) ∨ (τ = 3 ∧ μ = -4)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inl (by unfold Best; omega)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-  · exact Or.inr (by decide)
-
+/-- the sizes with `0 ≤ β ≤ 3` -/
+theorem sizes_small : ∀ d, d < 3 → ∀ B : Nat, B < 4 → ∀ t : Nat, t < 10 → d + t ≤ 3 * B → Best d ((d : Int) - B - (B - t)) (B - t) B ∨
+    Mar d (2 * vq ((d : Int) - B - (B - t)) (B - t) B + bm B) (pos (B - (B - t)) + pos (B - ((d : Int) - B - (B - t)))) (flat ((d : Int) - B - (B - t)) (B - t) B) := by decide +kernel
 /-- **All other sizes** -/
-theorem sizes_far {μ τ β d : Int} (hd : μ + τ + β = d) (d0 : 0 ≤ d ∧ d ≤ 2) :
-    Best d μ τ β ∨ ∃ G Q : Int, Tgt d G Q ∧ Mar (2 * vq μ τ β + bm β) (pos (β - τ) + pos (β - μ)) G Q (flat μ τ β) := by
-  have b0 := bm_nonneg β
-  have t1 := tangent μ
-  have t2 := tangent τ
-  have t3 := tangent β
-  by_cases g : τ ≤ β <;> by_cases g' : μ ≤ β
-  · -- `B_{c+2}` is the smallest group
-    rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl
-    · rcases (by omega : β = 0 ∨ β = 1 ∨ β = 2 ∨ 3 ≤ β) with f | f | f | f
-      · subst f
-        exact (small_00 hd g g').imp id fun e => ⟨0, 0, by unfold Tgt; omega, e⟩
-      · subst f
-        exact (small_01 hd g g').imp id fun e => ⟨3, 1, by unfold Tgt; omega, e⟩
-      · subst f
-        exact (small_02 hd g g').imp id fun e => ⟨6, 3, by unfold Tgt; omega, e⟩
-      · exact Or.inr ⟨6, 3, by unfold Tgt; omega, big_0 hd g g' f⟩
-    · rcases (by omega : β = 1 ∨ β = 2 ∨ β = 3 ∨ 4 ≤ β) with f | f | f | f
-      · subst f
-        exact (small_10 hd g g').imp id fun e => ⟨2, 0, by unfold Tgt; omega, e⟩
-      · subst f
-        exact (small_11 hd g g').imp id fun e => ⟨5, 2, by unfold Tgt; omega, e⟩
-      · subst f
-        exact (small_12 hd g g').imp id fun e => ⟨8, 5, by unfold Tgt; omega, e⟩
-      · exact Or.inr ⟨8, 5, by unfold Tgt; omega, big_1 hd g g' f⟩
-    · rcases (by omega : β = 1 ∨ β = 2 ∨ β = 3 ∨ 4 ≤ β) with f | f | f | f
-      · subst f
-        exact (small_20 hd g g').imp id fun e => ⟨1, 0, by unfold Tgt; omega, e⟩
-      · subst f
-        exact (small_21 hd g g').imp id fun e => ⟨4, 1, by unfold Tgt; omega, e⟩
-      · subst f
-        exact (small_22 hd g g').imp id fun e => ⟨7, 4, by unfold Tgt; omega, e⟩
-      · exact Or.inr ⟨7, 4, by unfold Tgt; omega, big_2 hd g g' f⟩
-  · -- `B_c` is smaller
-    right
-    have n1 := t2 (-1)
-    have n2 := t2 (-2)
-    have n3 := t2 (-3)
-    have n4 := t2 (-4)
-    have n0 := mul_pred_nonneg τ
-    unfold vq flat Mar Tgt
-    rw [ite_eq_right (fun e => g' e.2), ite_eq_left g, ite_eq_right (by omega)]
-    have p1 : pos (β - τ) = β - τ := by unfold pos; omega
-    have p2 : pos (β - μ) = 0 := by unfold pos; omega
-    rw [p1, p2]
-    generalize τ * (τ - 1) = y at *
-    rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl
-    · rcases (by omega : β = τ ∨ τ + 1 ≤ β) with f | f
-      · exact ⟨0, 0, by omega, by omega⟩
-      · exact ⟨3, 1, by omega, by omega⟩
-    · exact ⟨2, 0, by omega, by omega⟩
-    · rcases (by omega : β = τ ∨ (β = τ + 1 ∧ τ ≤ -1) ∨ τ + 2 ≤ β) with f | f | f
-      · exact ⟨1, 0, by omega, by omega⟩
-      · exact ⟨1, 0, by omega, by omega⟩
-      · exact ⟨4, 1, by omega, by omega⟩
-  · -- `B_{c+1}` is smaller
-    right
-    have n1 := t1 (-1)
-    have n2 := t1 (-2)
-    have n3 := t1 (-3)
-    have n4 := t1 (-4)
-    have n0 := mul_pred_nonneg μ
-    unfold vq flat Mar Tgt
-    rw [ite_eq_right (fun e => g e.1), ite_eq_right g, ite_eq_left g', ite_eq_right (by omega)]
-    have p1 : pos (β - τ) = 0 := by unfold pos; omega
-    have p2 : pos (β - μ) = β - μ := by unfold pos; omega
-    rw [p1, p2]
-    generalize μ * (μ - 1) = y at *
-    rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl
-    · rcases (by omega : β = μ ∨ μ + 1 ≤ β) with f | f
-      · exact ⟨0, 0, by omega, by omega⟩
-      · exact ⟨3, 1, by omega, by omega⟩
-    · exact ⟨2, 0, by omega, by omega⟩
-    · rcases (by omega : β = μ ∨ (β = μ + 1 ∧ μ ≤ -1) ∨ μ + 2 ≤ β) with f | f | f
-      · exact ⟨1, 0, by omega, by omega⟩
-      · exact ⟨1, 0, by omega, by omega⟩
-      · exact ⟨4, 1, by omega, by omega⟩
-  · -- both other groups are smaller
-    right
+theorem sizes_far {d : Nat} {μ τ β : Int} (hd : d ≤ 2) (sm : μ + τ + β = d) : Best d μ τ β ∨ Mar d (2 * vq μ τ β + bm β) (pos (β - τ) + pos (β - μ)) (flat μ τ β) := by
+  by_cases f : τ ≤ β ∧ μ ≤ β ∧ β ≤ 3
+  · obtain ⟨B, rfl⟩ : ∃ B : Nat, β = B := ⟨β.toNat, by omega⟩
+    obtain ⟨t, rfl⟩ : ∃ t : Nat, τ = B - t := ⟨(B - τ).toNat, by omega⟩
+    obtain rfl : μ = (d : Int) - B - (B - t) := by omega
+    exact sizes_small d (by omega) B (by omega) t (by omega) (by omega)
+  · right
+    have b0 := bm_nonneg β
     have b1 : β ≤ -1 → 2 ≤ bm β := fun e => by
       have := Int.mul_le_mul (by unfold pos; omega : 1 ≤ pos (-β)) (by unfold pos; omega : 2 ≤ pos (-β) + 1) (by decide) (pos_nonneg _)
       unfold bm; omega
-    unfold vq flat Mar Tgt
-    rw [ite_eq_right (fun e => g e.1), ite_eq_right g, ite_eq_right g', ite_eq_right (by omega)]
-    have p1 : pos (β - τ) = 0 := by unfold pos; omega
-    have p2 : pos (β - μ) = 0 := by unfold pos; omega
-    rw [p1, p2]
-    rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl
-    · exact ⟨0, 0, by omega, by omega⟩
-    · exact ⟨2, 0, by omega, by omega⟩
-    · exact ⟨1, 0, by omega, by omega⟩
+    have t0 : ∀ x : Int, 0 ≤ x * (x - 1) ∧ -2 * x ≤ x * (x - 1) ∧ -4 * x - 2 ≤ x * (x - 1) ∧ -6 * x - 6 ≤ x * (x - 1) ∧ -8 * x - 12 ≤ x * (x - 1) ∧ -12 * x - 30 ≤ x * (x - 1) ∧ 6 * x - 12 ≤ x * (x - 1) ∧ 8 * x - 20 ≤ x * (x - 1) := fun x => by
+      have t := tangent x
+      have := t 0
+      have := t (-1)
+      have := t (-2)
+      have := t (-3)
+      have := t (-4)
+      have := t (-6)
+      have := t 3
+      have := t 4
+      omega
+    have t1 := t0 μ
+    have t2 := t0 τ
+    have t3 := t0 β
+    clear t0
+    have fl : flat μ τ β = 0 ∧ τ < β ∧ μ < β ∨ flat μ τ β = 1 ∧ ¬(τ < β ∧ μ < β) := by
+      unfold flat; split
+      · exact Or.inl ⟨rfl, by omega⟩
+      · exact Or.inr ⟨rfl, by omega⟩
+    generalize flat μ τ β = H at *
+    unfold Mar diff vq
+    generalize μ * (μ - 1) = x at *
+    generalize τ * (τ - 1) = y at *
+    generalize β * (β - 1) = z at *
+    generalize bm β = w at *
+    have p0 : ∀ x : Int, 0 ≤ x → pos x = x := fun x h => pos_of_nonneg h
+    have p1 : ∀ x : Int, x ≤ 0 → pos x = 0 := fun x h => pos_of_neg h
+    by_cases g : τ ≤ β <;> by_cases g' : μ ≤ β
+    · rw [ite_eq_left ⟨g, g'⟩, p0 _ (by omega), p0 _ (by omega)]
+      rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl <;> simp only [gap2, gap1, more] <;> refine ⟨⟨?_, ?_⟩, Or.inr (Or.inr ⟨?_, ?_⟩)⟩ <;> omega
+    · rw [ite_eq_right (fun e => g' e.2), ite_eq_left g, p0 _ (by omega), p1 _ (by omega)]
+      rcases (by omega : d = 0 ∨ d = 1 ∨ (d = 2 ∧ β = τ) ∨ (d = 2 ∧ ¬β = τ)) with rfl | rfl | ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> simp only [gap2, gap1, more]
+      · refine ⟨⟨?_, ?_⟩, Or.inr (Or.inl ⟨?_, ?_⟩)⟩ <;> omega
+      · refine ⟨⟨?_, ?_⟩, Or.inl ⟨?_, ?_⟩⟩ <;> omega
+      · refine ⟨⟨?_, ?_⟩, Or.inl ⟨?_, ?_⟩⟩ <;> omega
+      · refine ⟨⟨?_, ?_⟩, Or.inr (Or.inl ⟨?_, ?_⟩)⟩ <;> omega
+    · rw [ite_eq_right (fun e => g e.1), ite_eq_right g, ite_eq_left g', p1 _ (by omega), p0 _ (by omega)]
+      rcases (by omega : d = 0 ∨ d = 1 ∨ (d = 2 ∧ β = μ) ∨ (d = 2 ∧ ¬β = μ)) with rfl | rfl | ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> simp only [gap2, gap1, more]
+      · refine ⟨⟨?_, ?_⟩, Or.inr (Or.inl ⟨?_, ?_⟩)⟩ <;> omega
+      · refine ⟨⟨?_, ?_⟩, Or.inl ⟨?_, ?_⟩⟩ <;> omega
+      · refine ⟨⟨?_, ?_⟩, Or.inl ⟨?_, ?_⟩⟩ <;> omega
+      · refine ⟨⟨?_, ?_⟩, Or.inr (Or.inl ⟨?_, ?_⟩)⟩ <;> omega
+    · rw [ite_eq_right (fun e => g e.1), ite_eq_right g, ite_eq_right g', p1 _ (by omega), p1 _ (by omega)]
+      rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl <;> simp only [gap2, gap1, more] <;> refine ⟨⟨?_, ?_⟩, Or.inl ⟨?_, ?_⟩⟩ <;> omega
 
 /-! ## Numbers -/
-/-- the margin inside the range `Y / 2 ≤ b ≤ 21 Y / 8` -/
-theorem mix_num {N g G Q H b Y : Int} (r1 : Y ≤ 2 * b) (r2 : 8 * b ≤ 21 * Y) (h : Mar N g G Q H) : Y * (900 + N + g) ≤ 8000 * (b * (G - g)) + 1000 * ((4 * N - 16 * Q) * Y) - 2680 * (H * b) := by
-  obtain ⟨h1, h2⟩ := h
-  have k1 := Int.mul_le_mul_of_nonneg_left h1 (by omega : 0 ≤ 21 * Y - 8 * b)
-  have k2 := Int.mul_le_mul_of_nonneg_left h2 (by omega : 0 ≤ 4 * (2 * b - Y))
-  have e1 : (21 * Y - 8 * b) * (900 + N + g) + 4 * (2 * b - Y) * (900 + N + g) = 17 * (Y * (900 + N + g)) := by grind
-  have e2 : (21 * Y - 8 * b) * (1000 * (4 * (G - g) + (4 * N - 16 * Q)) - 1340 * H) + 4 * (2 * b - Y) * (1000 * (21 * (G - g) + (4 * N - 16 * Q)) - 7035 * H) =
-      17 * (8000 * (b * (G - g)) + 1000 * ((4 * N - 16 * Q) * Y) - 2680 * (H * b)) := by grind
-  omega
+/-- one of the three formulas is better for every `b ≤ 21 Y / 8` -/
+theorem Mar.mix {d : Nat} {N g H b Y : Int} (h : Mar d N g H) (hb : 0 ≤ b) (h8 : 8 * b ≤ 21 * Y) : ∃ i, i ≤ 2 ∧ 0 ≤ diff d i N g H b Y := by
+  have two : ∀ i s t p q p' q', 0 ≤ s → 0 ≤ t → 0 ≤ diff d i N g H p q → 0 ≤ diff d i N g H p' q' → 0 ≤ diff d i N g H (s * p + t * p') (s * q + t * q') := fun i s t p q p' q' s0 t0 h1 h2 => by
+    have e : diff d i N g H (s * p + t * p') (s * q + t * q') = s * diff d i N g H p q + t * diff d i N g H p' q' := by unfold diff; grind
+    rw [e]; exact Int.add_nonneg (Int.mul_nonneg s0 h1) (Int.mul_nonneg t0 h2)
+  have pos1 : ∀ i, 0 ≤ diff d i N g H (34 * b) (34 * Y) → 0 ≤ diff d i N g H b Y := fun i h => by
+    have e : diff d i N g H (34 * b) (34 * Y) = 34 * diff d i N g H b Y := by unfold diff; grind
+    omega
+  by_cases f : 2 * b ≤ Y
+  · have k := two 0 (34 * (Y - 2 * b)) (34 * b) 0 1 1 2 (by omega) (by omega) h.1.1 h.1.2
+    rw [show 34 * (Y - 2 * b) * 0 + 34 * b * 1 = 34 * b by omega, show 34 * (Y - 2 * b) * 1 + 34 * b * 2 = 34 * Y by omega] at k
+    exact ⟨0, by decide, pos1 0 k⟩
+  · have hi : ∀ i, i ≤ 2 → 0 ≤ diff d i N g H 1 2 ∧ 0 ≤ diff d i N g H 21 8 → ∃ i, i ≤ 2 ∧ 0 ≤ diff d i N g H b Y := fun i i2 h => by
+      have k := two i (21 * Y - 8 * b) (2 * b - Y) 1 2 21 8 (by omega) (by omega) h.1 h.2
+      rw [show (21 * Y - 8 * b) * 1 + (2 * b - Y) * 21 = 34 * b by omega, show (21 * Y - 8 * b) * 2 + (2 * b - Y) * 8 = 34 * Y by omega] at k
+      exact ⟨i, i2, pos1 i k⟩
+    exact h.2.elim (hi 0 (by decide)) fun h => h.elim (hi 1 (by decide)) (hi 2 (by decide))
+/-- for large `b` the formula with `i = 1` is better than the one with `i = 0` -/
+theorem diff_one {d : Nat} {N g H b Y : Int} (hd : d ≤ 2) (hY : 0 ≤ Y) (big : 4 * Y ≤ 3 * b) (h : 0 ≤ diff d 0 N g H b Y) : 0 ≤ diff d 1 N g H b Y := by
+  have e : ∀ q : Nat, q ≤ 2 → 0 ≤ b * (8000 * (((gap2 d 0 + gap1 d 0 : Nat) : Int) + 3 - g) - 2680 * H - 300) + Y * (4000 * N - 16000 * q - N - g) := fun q hq => by
+    have k := Int.mul_nonneg (by omega : (0 : Int) ≤ 2 - q) hY
+    unfold diff at h
+    simp only [more] at h
+    grind
+  unfold diff
+  rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2) with rfl | rfl | rfl
+  · exact e 1 (by decide)
+  · exact e 2 (by decide)
+  · exact e 1 (by decide)
 /-- the comparison of the drawing with the formula for `q` special edges at both corners -/
 theorem far_sum {T C W cr mx a b k l q u u' β δ P E G Q H Z : Int} (hk : 0 ≤ k) (hl : 0 ≤ l) (hu : 0 ≤ u) (hu' : 0 ≤ u') (hG : 0 ≤ G)
     (m1 : T + 4 * ((a - 1) * (k * k + l * l)) - 4 * ((k + l) * b) - 4 * ((a - 1) * (k * u + l * u')) + 4 * ((k + l) * β) + 4 * (k * l) + P ≤ 4 * C + cr + 4 * mx + 4 * E)
@@ -285,20 +141,22 @@ theorem far_sum {T C W cr mx a b k l q u u' β δ P E G Q H Z : Int} (hk : 0 ≤
   rw [e9]
   omega
 /-- **All other sizes** need more crossings than the formula. -/
-theorem other_sizes_num {T C W cr mx a b k l q u u' β δ P E G Q H Z N x J : Int} (hk : 0 ≤ k) (hl : 0 ≤ l) (hq : 0 ≤ q) (hu : 0 ≤ u) (hu' : 0 ≤ u') (hG : 0 ≤ G ∧ G ≤ 8) (hN : 0 ≤ N) (hx : 100000 ≤ x) (ha : 1000000 ≤ a) (δ0 : 0 ≤ δ) (hH : H = 0 ∨ H = 1)
+theorem other_sizes_num {T C W cr mx a b k l q u u' β δ P E G Q H Z N x J : Int} (hk : 0 ≤ k) (hl : 0 ≤ l) (hq : 0 ≤ q) (hu : 0 ≤ u) (hu' : 0 ≤ u') (hG : 0 ≤ G ∧ G ≤ 8) (hN : 0 ≤ N) (hx : 100000 ≤ x) (a0 : 1 ≤ a) (ab : 100000 * a ≤ b) (δ0 : 0 ≤ δ) (hH : H = 0 ∨ H = 1)
     (m1 : T + 4 * ((a - 1) * (k * k + l * l)) - 4 * ((k + l) * b) - 4 * ((a - 1) * (k * u + l * u')) + 4 * ((k + l) * β) + 4 * (k * l) + P ≤ 4 * C + cr + 4 * mx + 4 * E)
     (m2 : 4 * C + W < T) (m3 : 8 * (q * b) - 8 * ((a - 1) * (q * q)) + 4 * (G * ((a - 1) * q)) - 3 * (q * q) - 32 * q - 4 - 4 * (Q * (a * a)) ≤ W)
     (quad : -(8 * a) ≤ 4 * (a * (k * k + l * l)) - 4 * ((k + l) * b) + 8 * (q * b) - 8 * (a * (q * q))) (h1 : 2 * (a * k) ≤ b + δ) (h2 : 2 * (a * l) ≤ b + δ) (h3 : b ≤ 2 * (a * q) + 2 * a)
     (near : Z ≤ q * q + 3 * δ + 3 * a) (hM : k * k + l * l - k * l ≤ Z) (hmx : 4 * mx ≤ Z + H * Z) (Zb : 100 * Z ≤ 67 * b)
-    (hP : N * ((x - 6) * (a * a)) ≤ x * P) (key : a * a * (900 + N + (u + u')) ≤ 8000 * (b * (G - (u + u'))) + 1000 * ((4 * N - 16 * Q) * (a * a)) - 2680 * (H * b))
+    (hP : N * ((x - 6) * (a * a)) ≤ x * P) (key : 0 ≤ b * (8000 * (G - (u + u')) - 2680 * H - 300) + a * a * (4000 * N - 16000 * Q - N - (u + u')))
     (r2 : 8 * b ≤ 21 * (a * a)) (hE : E ≤ k + l) (ka : k ≤ 2 * a) (la : l ≤ 2 * a) (qa : q ≤ 2 * a) (xδ : x * δ ≤ b) (xc : x * cr ≤ b) (hβ : -J ≤ β) (J0 : 0 ≤ J) (xJ : x * (a * J) ≤ b) : False := by
   have s := far_sum hk hl hu hu' hG.1 m1 m2 m3 quad h1 h2 h3 near hM hmx
   obtain ⟨g, hg⟩ : ∃ g, g = u + u' := ⟨_, rfl⟩
   rw [← hg] at s key
   have g0 : 0 ≤ g := by omega
   obtain ⟨Y, hY⟩ : ∃ Y, Y = a * a := ⟨_, rfl⟩
-  have Ya : 1000000 * a ≤ Y := by rw [hY]; exact Int.mul_le_mul_of_nonneg_right ha (by omega)
+  have Y0 : 0 ≤ Y := by rw [hY]; exact mul_self_nonneg a
   rw [← hY] at s key hP r2
+  have e0 : b * (8000 * (G - g) - 2680 * H - 300) + Y * (4000 * N - 16000 * Q - N - g) = 8000 * (b * (G - g)) - 2680 * (H * b) - 300 * b + 4000 * (N * Y) - 16000 * (Q * Y) - N * Y - g * Y := by grind
+  rw [e0] at key
   -- the term with `H`
   have hz : 4000 * (H * Z) ≤ 2680 * (H * b) := by
     rcases hH with rfl | rfl <;> omega
@@ -318,30 +176,26 @@ theorem other_sizes_num {T C W cr mx a b k l q u u' β δ P E G Q H Z N x J : In
     · exact Or.inr f
     · exact Or.inl (Int.le_trans (Int.mul_le_mul_of_nonneg_right hx f) hy)
   have aJ := Int.mul_nonneg (by omega : 0 ≤ a) J0
-  have small : 40 * err ≤ 9 * Y := by
+  have small : 40 * err ≤ 3 * b := by
     have i1 := xx _ xδ
     have i2 := xx _ xc
     have i3 := xx _ xJ
     rw [herr]
     omega
   -- everything times `x`
-  have NY := Int.mul_nonneg hN (by omega : 0 ≤ Y)
-  have gY := Int.mul_nonneg g0 (by omega : 0 ≤ Y)
-  have s2 : 4000 * P - 8000 * (δ * g) + Y * (900 + N + g) - 4000 * (N * Y) < 900 * Y := by
-    have e1 : (4 * N - 16 * Q) * Y = 4 * (N * Y) - 16 * (Q * Y) := by grind
-    rw [e1] at key
-    omega
+  have NY := Int.mul_nonneg hN (Y0)
+  have gY := Int.mul_nonneg g0 (Y0)
+  have s2 : 4000 * P - 8000 * (δ * g) + N * Y + g * Y - 4000 * (N * Y) < 0 := by omega
   have s3 := Int.mul_lt_mul_of_pos_left s2 (by omega : 0 < x)
-  have e2 : x * (4000 * P - 8000 * (δ * g) + Y * (900 + N + g) - 4000 * (N * Y)) = 4000 * (x * P) - 8000 * (x * δ * g) + (900 * (x * Y) + x * (N * Y) + x * (g * Y)) - 4000 * (x * (N * Y)) := by grind
+  have e2 : x * (4000 * P - 8000 * (δ * g) + N * Y + g * Y - 4000 * (N * Y)) = 4000 * (x * P) - 8000 * (x * δ * g) + x * (N * Y) + x * (g * Y) - 4000 * (x * (N * Y)) := by grind
   have e3 : N * ((x - 6) * Y) = x * (N * Y) - 6 * (N * Y) := by grind
-  have e4 : x * (900 * Y) = 900 * (x * Y) := Int.mul_left_comm _ _ _
   have s4 := Int.mul_le_mul_of_nonneg_right xδ g0
   have s5 := Int.mul_le_mul_of_nonneg_right r2 g0
   have s6 := Int.mul_le_mul_of_nonneg_right hx NY
   have s7 := Int.mul_le_mul_of_nonneg_right hx gY
   have e5 : 8 * b * g = 8 * (b * g) := Int.mul_assoc _ _ _
   have e6 : 21 * Y * g = 21 * (g * Y) := by grind
-  rw [e2, e4] at s3
+  rw [e2, Int.mul_zero] at s3
   rw [e3] at hP
   rw [e5, e6] at s5
   omega

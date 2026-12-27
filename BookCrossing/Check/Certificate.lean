@@ -110,9 +110,6 @@ where
   zipR {α β γ : Type} (F : α → β → γ) (d : Nat) : T α d → T β d → T γ d :=
     Nat.rec (motive := fun d => T α d → T β d → T γ d) (fun a b => F a b) (fun _ ih a b => (ih a.1 b.1, ih a.2 b.2)) d
 
-/-- plain check: all page functions in the gaps `g` and `h`; tables of the first kind do not depend on the page -/
-noncomputable def check (C : Cert) (g h : Nat) : Bool :=
-  all3 (fun x y z => okN C.top (Nat.add x.1 (Nat.add y.1 (Nat.add z.1 (C.stat h))))) C.m (C.leaf g h 0 0) (C.leaf g h 1 0) (C.leaf g h 2 0)
 end Cert
 
 end BookCrossing.Check

@@ -1,35 +1,26 @@
 import BookCrossing.Ratio.Final
 import BookCrossing.Quad.Sizes
 /-!
-# What further wrong edges save at a corner, for groups of any sizes
+# What further wrong edges save at a corner
 
-`kappa e k` is the number for a corner with `k` wrong edges to one vertex, if the sizes of the two groups at this corner differ by `e`. For `e ≤ 1` it is the number `bonus e k`.
+`bonus e k` is the number for a corner with `k` wrong edges to one vertex, if the sizes of the two groups at this corner differ by `e`.
 -/
 namespace BookCrossing.Ratio
 open BookCrossing BookCrossing.Num
 
-/-- `k (k - 1) / 2` for `e = 0`, and `⌊(k - e) ^ 2 / 4⌋` for `1 ≤ e ≤ k` -/
-def kappa (e k : Nat) : Nat := if e = 0 then k * (k - 1) / 2 else (k - e) * (k - e) / 4
-
-theorem kappa_zero (k : Nat) : kappa 0 k = bonus 0 k := rfl
-theorem kappa_one (k : Nat) : kappa 1 k = bonus 1 k := rfl
-theorem kappa_pos {e : Nat} (h : 1 ≤ e) (k : Nat) : kappa e k = (k - e) * (k - e) / 4 := by unfold kappa; rw [ite_eq_right (by omega)]
-/-- larger differences of the sizes save less -/
-theorem kappa_anti {e k : Nat} (h : 1 ≤ e) : kappa e k ≤ bonus 1 k := by
-  rw [kappa_pos h]
-  exact Nat.div_le_div_right (Nat.mul_le_mul (by omega) (by omega))
-theorem kappa_half (e k : Nat) : 2 * kappa e k ≤ k * k := by
+theorem bonus_pos {e : Nat} (h : 1 ≤ e) (k : Nat) : bonus e k = (k - e) * (k - e) / 4 := by unfold bonus; rw [ite_eq_right (by omega)]
+theorem bonus_half (e k : Nat) : 2 * bonus e k ≤ k * k := by
   rcases Nat.eq_zero_or_pos e with rfl | h
   · have := Nat.mul_le_mul_left k (Nat.sub_le k 1)
     show 2 * (k * (k - 1) / 2) ≤ _
     omega
   · have := Nat.mul_le_mul (Nat.sub_le k e) (Nat.sub_le k e)
-    rw [kappa_pos h]
+    rw [bonus_pos h]
     omega
 /-- what `N` cells save at a corner with `k` wrong edges -/
-theorem kappa_ge {θ ω : Int} {e k : Nat} (h : (θ = 0 ∧ ω = 1 ∧ e = 0) ∨ (θ = 1 ∧ ω = 2 * e ∧ 1 ≤ e)) {N : Int} (hN : 0 ≤ N) : 4 * ((k : Int) * N) ≤ 2 * ((1 + θ) * (N * N) + ω * N) + 4 * (kappa e k : Nat) := by
+theorem bonus_ge {θ ω : Int} {e k : Nat} (h : (θ = 0 ∧ ω = 1 ∧ e = 0) ∨ (θ = 1 ∧ ω = 2 * e ∧ 1 ≤ e)) {N : Int} (hN : 0 ≤ N) : 4 * ((k : Int) * N) ≤ 2 * ((1 + θ) * (N * N) + ω * N) + 4 * (bonus e k : Nat) := by
   rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, h⟩
-  · have h1 : 2 * kappa 0 k + k = k * k := by
+  · have h1 : 2 * bonus 0 k + k = k * k := by
       show 2 * (k * (k - 1) / 2) + k = _
       rcases k with _ | j
       · rfl
@@ -40,10 +31,10 @@ theorem kappa_ge {θ ω : Int} {e k : Nat} (h : (θ = 0 ∧ ω = 1 ∧ e = 0) �
           · rw [Nat.mul_mod, Nat.add_mod, g]
         have h2 : (j + 1) * (j + 1) = (j + 1) * j + (j + 1) := Nat.mul_add_one _ _
         omega
-    have h2 : 2 * (kappa 0 k : Int) + k = k * k := by exact_mod_cast h1
+    have h2 : 2 * (bonus 0 k : Int) + k = k * k := by exact_mod_cast h1
     have h3 := Stable.mul_succ_nonneg (N - k)
     grind
-  · rw [kappa_pos h]
+  · rw [bonus_pos h]
     by_cases g : e ≤ k
     · obtain ⟨x, rfl⟩ : ∃ x, k = e + x := ⟨k - e, by omega⟩
       rw [Nat.add_sub_cancel_left]

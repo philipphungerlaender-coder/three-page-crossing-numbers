@@ -11,4 +11,6 @@ import BookCrossing.Flag.Limit
 import BookCrossing.Flag.Balanced
 import BookCrossing.Large
 import BookCrossing.Error
+import BookCrossing.Stability
+import BookCrossing.Wide.Main
 import BookCrossing.OnePage.Numbers
