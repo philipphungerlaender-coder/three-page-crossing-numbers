@@ -20,9 +20,6 @@ section
 variable {m n : Nat} (K : Circ m n) (pg : Nat → Nat → Nat) (k : Nat)
 /-- the page of the edge between two positions, and `k` if there is no edge -/
 def colK (u v : Nat) : Nat := if kind K u = kind K v then k else if kind K u = 1 then pg (K.c u) (K.d v) else pg (K.c v) (K.d u)
-theorem colK_symm (u v : Nat) : colK K pg k u v = colK K pg k v u := by
-  unfold colK
-  rcases bit_cases (kind_le K u) with h1 | h1 <;> rcases bit_cases (kind_le K v) with h2 | h2 <;> rw [h1, h2] <;> rfl
 theorem colK_lt (hpg : ∀ a b, pg a b < k) (u v : Nat) : colK K pg k u v < k ↔ kind K u ≠ kind K v := by
   unfold colK
   by_cases h : kind K u = kind K v

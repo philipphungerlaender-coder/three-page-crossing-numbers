@@ -84,9 +84,15 @@ After every call of `nlsa.py`, `nlsb.py` and `nlsc.py` the last line of the outp
 
 ## m = 8 (directory `m8`)
 
-The programs for the two certificates and for the vectors are in `m8/suche`, the ones for the short list in `m8/genau`. The steps are described in [`m8/README.md`](m8/README.md).
+The programs for the certificates on all types and for the vectors are in `m8/suche`, the ones for lists of 8 to 38 types in `m8/listen`, and the ones for the short list in `m8/genau`. The steps are described in [`m8/README.md`](m8/README.md).
 
-`m8/pruefe_k8.py` is independent of these programs. It reads the Lean files in `BookCrossing/K8`, recomputes the numbers of crossings from the positions of the vertices and tests all inequalities for all pairs of types in exact integers. It also checks the good triples, the crossings of every type with them, the vectors for lists with one type outside of the short list, the table of bounds for lists without a good triple, and the final step for all n ≥ 39 (about 40 seconds, only NumPy). `m8/genau/pruefe_genau.py` checks the finite computations for the short list: the 145 types that remain, the three products, the 27 quadratic forms and the searches (about 10 seconds, only NumPy).
+Three programs are independent of these. They read the Lean files in `BookCrossing/K8`, recompute the numbers of crossings from the positions of the vertices and test everything in exact integers (only NumPy).
+
+- `m8/pruefe_k8.py` (about 40 seconds) tests all inequalities of the two certificates for lists of at most 7 or at least 39 types, for all pairs of types. It also checks the good triples, the crossings of every type with them, the vectors for lists with one type outside of the short list, the table of bounds for lists without a good triple, the final step for all n ≥ 24 and the bound for n = 23.
+- `m8/listen/pruefe_listen.py` (about 40 seconds) tests the bounds for lists of 8 to 38 types: the certificate for all types, the twelve certificates for the set of 1302 page functions, the short list for every root, the case distinctions and all local certificates.
+- `m8/genau/pruefe_genau.py` (about 10 seconds) checks the finite computations for the short list: the 145 types that remain, the three products, the 27 quadratic forms and the searches.
+
+`m8/zeichnung8.py` counts the crossings of the drawings of K_{8,n}, also of two drawings for n = 23 with 535 crossings. One of them is the drawing in Section 3 of the paper, which the formal proof uses.
 
 ## m = 4, 7, 10, 13, … (directory `one`)
 
@@ -105,6 +111,10 @@ The programs are in `mn/programs`. The steps are described in [`mn/README.md`](m
 The programs that were used to find `BookCrossing/OnePage/Data4.lean` to `Data8.lean` and the steps are described in [`one_page/README.md`](one_page/README.md).
 
 `one_page/pruefe_eine_seite.py` is independent of these programs. It reads the five files, recomputes the crossings from the positions of the vertices and tests all 655 360 cases for each number of pages in exact integers (about 15 seconds, only NumPy).
+
+## Every number of pages (directory `order`)
+
+Theorem 8 does not need a certificate. `order/pruefe_satz_8a.py`, `order/pruefe_satz_8c.py` and `order/pruefe_satz_8d.py` test the steps of the printed proofs in exact arithmetic (a few seconds, no library needed). See [`order/README.md`](order/README.md).
 
 ## Four pages and small fixed m (directory `four_pages`)
 

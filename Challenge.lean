@@ -12,7 +12,7 @@ Three pages:
 
 * `K_{6,n}`: the crossing number is `3 ⌊(n - 1) (n - 2) / 6⌋` for `n ≤ 3`, `n = 12`, `n = 15` and all `n ≥ 18`, and smaller by `1` or `2` for the other twelve values of `n`.
 * `K_{9,n}`: the crossing number is `9 ⌊(n - 1) (n - 2) / 6⌋` for all `n ≥ 15`, and at most `10` smaller for all `n`.
-* `K_{8,n}`: for all `n ≥ 39` the crossing number is `7 ⌊(n - 1) (n - 2) / 6⌋` minus `1`, `3` or `2` for `n ≡ 0, 1, 2` modulo `3`, and it is at most this number for all `n ≥ 4`.
+* `K_{8,n}`: for all `n ≥ 24` the crossing number is `7 ⌊(n - 1) (n - 2) / 6⌋` minus `1`, `3` or `2` for `n ≡ 0, 1, 2` modulo `3`, and it is at most this number for all `n ≥ 4`.
 * `K_{5,n}` and `K_{7,n}`: for all large `n` the crossing number is `K5.formula n` and `K7.formula n` (defined below), and it is at most this number for all `n`.
   It is asymptotically `71 / 228 * n ^ 2` and `1581 / 1964 * n ^ 2`.
 * `K_{m,n}` with `m = 4, 7, 10, 13, ...`: the general upper bound `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋` is not optimal for large `n`, not even asymptotically.
@@ -35,12 +35,17 @@ More pages:
 
 * For every number `k` of pages the crossing number is at most `m (m - 1) n (n - 1) / (4 k ^ 2)`.
 * For `k = 4, 5, 6, 7, 8` pages the crossing number is at least `c m ^ 2 n ^ 2 - m n (m + n - 1) / 4` with `c = 0.0153, 0.00934, 0.0061, 0.00422, 0.00307`.
-* For every number `k ≥ 2` of pages this holds with `c = (8 k + 3) / (48 k ^ 3)`. So for large `m` and `n` the drawing of de Klerk, Pasechnik and Salazar has less than `3 / 2` times as many crossings as necessary, for every `k`.
+* For every number `k ≥ 2` of pages it is at least `(8 k + 3) / (48 k ^ 3) m ^ 2 n ^ 2 - m n max(m, n) / k`.
+  So for every `k` the drawing of de Klerk, Pasechnik and Salazar has less than twice as many crossings as necessary for all `m, n ≥ 24 k`, and less than `3 / 2` times as many for all `m, n ≥ 16 k ^ 2`.
+* There are constants `D` and `C` such that for every number `k ≥ 2` of pages and all `m, n ≥ C k` it is at least `(1 + 1 / D) m ^ 2 n ^ 2 / (6 k ^ 2)`.
+  So the factor `3 / 2` can be replaced by a smaller number that does not depend on `k`.
 
 A given order of the vertices:
 
 * For every number `k ≥ 2` of pages the drawing of de Klerk, Pasechnik and Salazar has the smallest number of crossings among all `k`-page drawings of `K_{m,n}` with the same cyclic order of the vertices.
-* If `k` divides `m` and `n`, then no `k`-page drawing whose order of the vertices is invariant under a rotation by `(m + n) / k` positions has fewer crossings than this drawing.
+* Let `k` divide `m` and `n`, let the order of the vertices be invariant under a rotation by `(m + n) / k` positions, and let `t` be the number of sets of two vertices of each part that alternate on the circle.
+  Then `t ≥ t₀ = (k ^ 2 - 1) m ^ 2 n ^ 2 / (12 k ^ 2)`, with equality if and only if the order is the same as in the drawing of de Klerk, Pasechnik and Salazar.
+  Every `k`-page drawing with the given order has at least `(1 - 2 / k) (t - t₀)` crossings more than their drawing. If the order is also invariant under a reflection, then there is a drawing with exactly this number of crossings.
 * If the vertices of the two parts of `K_{n,n}` alternate, then the smallest number of crossings is `alternatingNumber n k ⌊n / k⌋ / 6` (defined below).
 * For two pages the crossing number is the Zarankiewicz number `⌊m / 2⌋ ⌊(m - 1) / 2⌋ ⌊n / 2⌋ ⌊(n - 1) / 2⌋`.
 
@@ -138,6 +143,19 @@ def ClassOrder {m n k : Nat} (D : BookDrawing m n k) (α : Fin m → Fin k) (β 
 def Periodic {m n k : Nat} (D : BookDrawing m n k) : Prop :=
   ∀ i j, (sumFin m fun l => if Before (D.a i) (D.a l) (D.a j) then 1 else 0) = m / k → (sumFin n fun p => if Before (D.a i) (D.b p) (D.a j) then 1 else 0) = n / k
 
+/-- the number of sets of two a-vertices `a i`, `a j` and two b-vertices `b p`, `b q` that alternate on the circle -/
+def alternations {m n k : Nat} (D : BookDrawing m n k) : Nat :=
+  sumFin m fun i => sumFin m fun j => sumFin n fun p => sumFin n fun q => if i < j ∧ p < q ∧ Alternate (D.a i) (D.a j) (D.b p) (D.b q) then 1 else 0
+
+/-- The order of the vertices is invariant under a reflection of the circle: There are two a-vertices `i₀` and `j₀` (not necessarily different) such that we find the same sequence of a-vertices and b-vertices if we walk around the circle from `i₀` on in one direction and from `j₀` on in the other direction. So if an arc from `i₀` to an a-vertex and an arc from an a-vertex to `j₀` contain the same number of a-vertices, then they contain the same number of b-vertices. -/
+def Mirrored {m n k : Nat} (D : BookDrawing m n k) : Prop :=
+  ∃ i₀ j₀, ∀ i j, (sumFin m fun l => if Before (D.a i₀) (D.a l) (D.a i) then 1 else 0) = (sumFin m fun l => if Before (D.a j) (D.a l) (D.a j₀) then 1 else 0) →
+    (sumFin n fun p => if Before (D.a i₀) (D.b p) (D.a i) then 1 else 0) = sumFin n fun p => if Before (D.a j) (D.b p) (D.a j₀) then 1 else 0
+
+/-- `12 k` times the number `(m / k) (m - k) (n / k) (n - k) / 4 + (1 - 2 / k) (t - t₀)` with `t₀ = (k² - 1) m² n² / (12 k²)`, if `k` divides `m` and `n`. This is the smallest number of crossings of a `k`-page drawing if the order of the vertices is invariant under a rotation by `(m + n) / k` positions and under a reflection, and `t` sets alternate. -/
+def periodicNumber (m n k t : Nat) : Int :=
+  3 * k * (m / k * (m - k) * (n / k * (n - k)) : Nat) + (k - 2) * (12 * t - (k ^ 2 - 1) * (m / k * n : Nat) ^ 2)
+
 /-- The vertices of the two parts alternate: between two vertices of the same part there is always a vertex of the other part. -/
 def Alternating {m n k : Nat} (D : BookDrawing m n k) : Prop :=
   (∀ i j, D.a i < D.a j → ∃ p, D.a i < D.b p ∧ D.b p < D.a j) ∧ ∀ p q, D.b p < D.b q → ∃ i, D.b p < D.a i ∧ D.a i < D.b q
@@ -178,9 +196,9 @@ theorem K7.crossing_number_K7n_large : ∃ N : Nat, ∀ n c : Nat, N ≤ n → I
 theorem K7.limit_K7n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 7 n 3 c →
     1581 / 1964 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 1581 / 1964 + ε := sorry
 
-/-- The 3-page crossing number `c` of `K_{8,n}` satisfies `(7 n² - 21 n - 73) / 6 ≤ c ≤ 7 ⌊(n - 1) (n - 2) / 6⌋`. -/
+/-- The 3-page crossing number `c` of `K_{8,n}` satisfies `(7 n² - 21 n - 70) / 6 ≤ c ≤ 7 ⌊(n - 1) (n - 2) / 6⌋`. -/
 theorem K8.crossing_number_K8n (n c : Nat) (h : IsBookCrossingNumber 8 n 3 c) :
-    7 * (n * n) ≤ 6 * c + 21 * n + 73 ∧ c ≤ 7 * ((n - 1) * (n - 2) / 6) := sorry
+    7 * (n * n) ≤ 6 * c + 21 * n + 70 ∧ c ≤ 7 * ((n - 1) * (n - 2) / 6) := sorry
 
 /-- `c / n²` converges to `7 / 6`. -/
 theorem K8.limit_K8n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 8 n 3 c →
@@ -191,9 +209,12 @@ by at least 1 if `n ≡ 0`, by at least 3 if `n ≡ 1`, and by at least 2 if `n 
 theorem K8.crossing_number_K8n_upper (n c : Nat) (hn : 4 ≤ n) (h : IsBookCrossingNumber 8 n 3 c) :
     c + (if n % 3 = 0 then 1 else if n % 3 = 1 then 3 else 2) ≤ 7 * ((n - 1) * (n - 2) / 6) := sorry
 
-/-- For `n ≥ 39` the 3-page crossing number `c` of `K_{8,n}` is `7 ⌊(n - 1) (n - 2) / 6⌋ - r` with `r = 1` if `n ≡ 0`, `r = 3` if `n ≡ 1`, and `r = 2` if `n ≡ 2` modulo 3. -/
-theorem K8.crossing_number_K8n_exact (n c : Nat) (hn : 39 ≤ n) (h : IsBookCrossingNumber 8 n 3 c) :
+/-- For `n ≥ 24` the 3-page crossing number `c` of `K_{8,n}` is `7 ⌊(n - 1) (n - 2) / 6⌋ - r` with `r = 1` if `n ≡ 0`, `r = 3` if `n ≡ 1`, and `r = 2` if `n ≡ 2` modulo 3. -/
+theorem K8.crossing_number_K8n_exact (n c : Nat) (hn : 24 ≤ n) (h : IsBookCrossingNumber 8 n 3 c) :
     c + (if n % 3 = 0 then 1 else if n % 3 = 1 then 3 else 2) = 7 * ((n - 1) * (n - 2) / 6) := sorry
+
+/-- The 3-page crossing number of `K_{8,23}` is 535. The formula in `K8.crossing_number_K8n_exact` would give 537, so the condition `24 ≤ n` is best possible. -/
+theorem K8.crossing_number_K8_23 : IsBookCrossingNumber 8 23 3 535 := sorry
 
 /-- The 3-page crossing number `c` of `K_{9,n}` satisfies `(3 n² - 9 n - 14) / 2 ≤ c ≤ 9 ⌊(n - 1) (n - 2) / 6⌋`. -/
 theorem K9.crossing_number_K9n (n c : Nat) (h : IsBookCrossingNumber 9 n 3 c) :
@@ -323,13 +344,22 @@ theorem crossing_number_pages_ratio (m n k r c : Nat) (hk : (k, r) ∈ [(4, 103)
     (hm : 200 ≤ m) (hn : 200 ≤ n) (h : IsBookCrossingNumber m n k c) :
     100 * (m / k * (m + m % k - k) * (n / k * (n + n % k - k))) ≤ r * (4 * c) := sorry
 
-/-- For every number `k ≥ 2` of pages the crossing number is at least `(8 k + 3) / (48 k³) m² n² - m n (m + n - 1) / 4`. -/
+/-- For every number `k ≥ 2` of pages the crossing number is at least `(8 k + 3) / (48 k³) m² n² - m n max(m, n) / k`. -/
 theorem crossing_number_pages_lower (m n k c : Nat) (hk : 2 ≤ k) (h : IsBookCrossingNumber m n k c) :
-    (8 * k + 3) * (m * m * (n * n)) + 12 * (k * k * k) * (m * n) ≤ 12 * (k * k * k) * (4 * c + m * n * (m + n)) := sorry
+    (8 * k + 3) * (m * m * (n * n)) ≤ 48 * (k * k * k) * c + 48 * (k * k) * (m * n * max m n) := sorry
 
-/-- For every number `k ≥ 2` of pages and all `m, n ≥ 8 k³` this number `s t` is less than `3 / 2` times the crossing number. -/
-theorem crossing_number_pages_three_halves (m n k c : Nat) (hk : 2 ≤ k) (hm : 8 * (k * k * k) ≤ m) (hn : 8 * (k * k * k) ≤ n) (h : IsBookCrossingNumber m n k c) :
+/-- For every number `k ≥ 2` of pages and all `m, n ≥ 24 k` this number `s t` is less than twice the crossing number. -/
+theorem crossing_number_pages_double (m n k c : Nat) (hk : 2 ≤ k) (hm : 24 * k ≤ m) (hn : 24 * k ≤ n) (h : IsBookCrossingNumber m n k c) :
+    m / k * (m + m % k - k) * (n / k * (n + n % k - k)) < 2 * (4 * c) := sorry
+
+/-- For every number `k ≥ 2` of pages and all `m, n ≥ 16 k²` it is less than `3 / 2` times the crossing number. -/
+theorem crossing_number_pages_three_halves (m n k c : Nat) (hk : 2 ≤ k) (hm : 16 * (k * k) ≤ m) (hn : 16 * (k * k) ≤ n) (h : IsBookCrossingNumber m n k c) :
     2 * (m / k * (m + m % k - k) * (n / k * (n + n % k - k))) < 3 * (4 * c) := sorry
+
+/-- There are constants `D` and `C` such that for every number `k ≥ 2` of pages and all `m, n ≥ C k` the crossing number is at least `(1 + 1 / D) m² n² / (6 k²)`.
+The drawing of de Klerk, Pasechnik and Salazar has at most `m² n² / (4 k²)` crossings, so it has at most `3 / 2 · D / (D + 1)` times as many crossings as necessary. -/
+theorem crossing_number_pages_gap : ∃ D C : Nat, 0 < D ∧ ∀ m n k c : Nat, 2 ≤ k → C * k ≤ m → C * k ≤ n → IsBookCrossingNumber m n k c →
+    (D + 1) * (m * m * (n * n)) ≤ 6 * D * (k * k) * c := sorry
 
 /-- The drawing of de Klerk, Pasechnik and Salazar is optimal for its order of the vertices. Let `α` and `β` divide the vertices of the two parts into `k ≥ 2` classes whose sizes differ by at most one.
 In this drawing the classes follow each other in the order `A₀, B₀, A₁, B₁, …`, the page of every edge is the sum of its two classes modulo `k`, and four times the number of crossings is the number below.
@@ -339,10 +369,18 @@ theorem crossing_number_class_order (m n k : Nat) (hk : 2 ≤ k) (α : Fin m →
     (∃ D : BookDrawing m n k, ClassOrder D α β ∧ (∀ i p, (D.page i p).val = ((α i).val + (β p).val) % k) ∧ 4 * crossings D = m / k * (m + m % k - k) * (n / k * (n + n % k - k))) ∧
       ∀ D : BookDrawing m n k, ClassOrder D α β → m / k * (m + m % k - k) * (n / k * (n + n % k - k)) ≤ 4 * crossings D := sorry
 
-/-- Suppose that `k ≥ 2` divides `m` and `n`. Then the drawing of de Klerk, Pasechnik and Salazar has `(m / k) (m - k) (n / k) (n - k) / 4` crossings (see `crossing_number_class_order`), and
-no `k`-page drawing whose order of the vertices is invariant under a rotation by `(m + n) / k` positions has fewer crossings. -/
+/-- Suppose that `k ≥ 2` divides `m` and `n`, and that the order of the vertices is invariant under a rotation by `(m + n) / k` positions. Then at least `(k² - 1) m² n² / (12 k²)` sets of two a-vertices and two b-vertices alternate,
+and equality holds if and only if the order of the vertices is the same as in the drawing of de Klerk, Pasechnik and Salazar. -/
+theorem alternations_periodic (m n k : Nat) (hk : 2 ≤ k) (hm : k ∣ m) (hn : k ∣ n) (hm0 : 0 < m) (hn0 : 0 < n) (D : BookDrawing m n k) (h : Periodic D) :
+    (k ^ 2 - 1) * (m / k * n) ^ 2 ≤ 12 * alternations D ∧ ((k ^ 2 - 1) * (m / k * n) ^ 2 = 12 * alternations D ↔
+      ∃ (α : Fin m → Fin k) (β : Fin n → Fin k), ClassOrder D α β ∧ (∀ c, classSize α c = m / k) ∧ ∀ c, classSize β c = n / k) := sorry
+
+/-- Suppose that `k ≥ 2` divides `m` and `n`, and that the order of the vertices is invariant under a rotation by `(m + n) / k` positions. Let `t` be the number of sets of two a-vertices and two b-vertices that alternate.
+Then a `k`-page drawing with this order has at least `periodicNumber m n k t / (12 k)` crossings. If the order is also invariant under a reflection, then there is a drawing with exactly this number of crossings.
+For the drawing of de Klerk, Pasechnik and Salazar this number is `(m / k) (m - k) (n / k) (n - k) / 4`, and it is larger for every larger `t` if `k ≥ 3`. -/
 theorem crossing_number_periodic (m n k : Nat) (hk : 2 ≤ k) (hm : k ∣ m) (hn : k ∣ n) (D : BookDrawing m n k) (h : Periodic D) :
-    m / k * (m - k) * (n / k * (n - k)) ≤ 4 * crossings D := sorry
+    periodicNumber m n k (alternations D) ≤ 12 * k * crossings D ∧
+      (Mirrored D → ∃ D' : BookDrawing m n k, D'.a = D.a ∧ D'.b = D.b ∧ 12 * k * (crossings D' : Int) = periodicNumber m n k (alternations D)) := sorry
 
 /-- If the vertices of the two parts of `K_{n,n}` alternate, then the smallest number of crossings of a `k`-page drawing is `alternatingNumber n k ⌊n / k⌋ / 6`, for every `k ≥ 2`. -/
 theorem crossing_number_alternating (n k : Nat) (hk : 2 ≤ k) :

@@ -104,41 +104,72 @@ theorem short_le_Phi {t : Nat} (ht : 1 ≤ t) (hL : 4 * t ≤ m + n) : 5 * ((sho
   omega
 end
 
+/-- A polynomial inequality for the combination of the two lower bounds, with `k = j + 2`, `t = s + 1` and `N = 4 k t - k + e`. -/
+theorem final_poly (j s e f : Int) (hj : 0 ≤ j) (hs : 0 ≤ s) (he : 0 ≤ e) (hf : 0 ≤ f) (h : f = 4 * (j + 2) - e) (N : Int) (hN : N = 4 * (j + 2) * (s + 1) - (j + 2) + e) :
+    (5 * j + 12) * ((8 * (j + 2) + 3) * (N * N * (N * N)) - 48 * ((j + 2) * (j + 2)) * (N * N * N)) ≤
+      2 * ((j + 2) * (j + 2) * (j + 2)) * (5 * j * (12 * ((4 * s + 3) * (4 * s + 4) * (N * N)) + 3 * (j + 2) * ((4 * s + 3) * (4 * s + 4) * (4 * s + 5) * (4 * s + 6)) - 8 * (j + 2) * N * ((4 * s + 3) * (4 * s + 4) * (4 * s + 5))) +
+        144 * (18 * ((s + 1) * (s + 1)) * (N * N) - (j + 2) * (9 * ((s + 1) * (s + 1)) * (2 * (3 * s + 4) * N - (3 * s + 4) * (3 * s + 4))))) := by
+  refine Int.le_of_sub_nonneg ?_
+  have e1 : 2 * ((j + 2) * (j + 2) * (j + 2)) * (5 * j * (12 * ((4 * s + 3) * (4 * s + 4) * (N * N)) + 3 * (j + 2) * ((4 * s + 3) * (4 * s + 4) * (4 * s + 5) * (4 * s + 6)) - 8 * (j + 2) * N * ((4 * s + 3) * (4 * s + 4) * (4 * s + 5))) +
+        144 * (18 * ((s + 1) * (s + 1)) * (N * N) - (j + 2) * (9 * ((s + 1) * (s + 1)) * (2 * (3 * s + 4) * N - (3 * s + 4) * (3 * s + 4))))) -
+      (5 * j + 12) * ((8 * (j + 2) + 3) * (N * N * (N * N)) - 48 * ((j + 2) * (j + 2)) * (N * N * N)) =
+      (j + 2) * (j + 2) * (j + 2) * (j + 2) * (7680*(j*j*(s*s*s)) + 14720*(j*j*(s*s)) + 9120*(j*j*s) + 1800*(j*j) + 27840*(j*(s*s*s)) + 68416*(j*(s*s)) + 37248*(j*s) + 5409*j + 6432*(s*s*s*s) + 53952*(s*s*s) + 147744*(s*s) + 98496*s + 23004) +
+      4 * ((j + 2) * (j + 2) * (j + 2)) * (e * (960*(j*j*(s*s)) + 2080*(j*j*s) + 1340*(j*j) + 2928*(j*(s*s)) + 8396*(j*s) + 5737*j + 576*(s*s) + 6576*s + 5244)) +
+      192 * ((j + 2) * (j + 2) * (j + 2)) * (f * (s * s * s * (13 * j + 34))) +
+      2 * ((j + 2) * (j + 2)) * (e * f * (960*(j*j*(s*s)) + 1040*(j*j*s) + 80*(j*j) + 4656*(j*(s*s)) + 4984*(j*s) + 373*j + 5760*(s*s) + 6432*s + 780)) +
+      16 * (j + 2) * (e * f * (e * ((5 * j + 12) * (8*(j*s) + 5*j + 19*s + 13)))) +
+      e * f * (e * e * ((5 * j + 12) * (8 * j + 19))) := by
+    subst h; subst hN; grind
+  rw [e1]
+  have jj := Int.mul_nonneg hj hj
+  have ss := Int.mul_nonneg hs hs
+  have s3 := Int.mul_nonneg ss hs
+  have s4 := Int.mul_nonneg s3 hs
+  have m1 := Int.mul_nonneg jj s3
+  have m2 := Int.mul_nonneg jj ss
+  have m3 := Int.mul_nonneg jj hs
+  have m4 := Int.mul_nonneg hj s3
+  have m5 := Int.mul_nonneg hj ss
+  have m6 := Int.mul_nonneg hj hs
+  have hk : 0 ≤ j + 2 := by omega
+  have k2 := Int.mul_nonneg hk hk
+  have k3 := Int.mul_nonneg k2 hk
+  have k4 := Int.mul_nonneg k3 hk
+  have ef := Int.mul_nonneg he hf
+  have t1 := Int.mul_nonneg k4 (show 0 ≤ 7680*(j*j*(s*s*s)) + 14720*(j*j*(s*s)) + 9120*(j*j*s) + 1800*(j*j) + 27840*(j*(s*s*s)) + 68416*(j*(s*s)) + 37248*(j*s) + 5409*j + 6432*(s*s*s*s) + 53952*(s*s*s) + 147744*(s*s) + 98496*s + 23004 by omega)
+  have t2 := Int.mul_nonneg (Int.mul_nonneg (show (0 : Int) ≤ 4 by omega) k3) (Int.mul_nonneg he (show 0 ≤ 960*(j*j*(s*s)) + 2080*(j*j*s) + 1340*(j*j) + 2928*(j*(s*s)) + 8396*(j*s) + 5737*j + 576*(s*s) + 6576*s + 5244 by omega))
+  have t3 := Int.mul_nonneg (Int.mul_nonneg (show (0 : Int) ≤ 192 by omega) k3) (Int.mul_nonneg hf (Int.mul_nonneg s3 (show 0 ≤ 13 * j + 34 by omega)))
+  have t4 := Int.mul_nonneg (Int.mul_nonneg (show (0 : Int) ≤ 2 by omega) k2) (Int.mul_nonneg ef (show 0 ≤ 960*(j*j*(s*s)) + 1040*(j*j*s) + 80*(j*j) + 4656*(j*(s*s)) + 4984*(j*s) + 373*j + 5760*(s*s) + 6432*s + 780 by omega))
+  have t5 := Int.mul_nonneg (Int.mul_nonneg (show (0 : Int) ≤ 16 by omega) hk) (Int.mul_nonneg ef (Int.mul_nonneg he (Int.mul_nonneg (show 0 ≤ 5 * j + 12 by omega) (show 0 ≤ 8*(j*s) + 5*j + 19*s + 13 by omega))))
+  have t6 := Int.mul_nonneg ef (Int.mul_nonneg (Int.mul_nonneg he he) (Int.mul_nonneg (show 0 ≤ 5 * j + 12 by omega) (show 0 ≤ 8 * j + 19 by omega)))
+  exact Int.add_nonneg (Int.add_nonneg (Int.add_nonneg (Int.add_nonneg (Int.add_nonneg t1 t2) t3) t4) t5) t6
+
 /-- the combination of the two lower bounds: `5 (k - 2)` times the first one and `12` times the second one -/
-theorem final_circle (j s : Nat) (T S Φ : Int)
-    (a : (12 * ((4 * s + 3) * (4 * s + 3 + 1) * (4 * (j + 2) * (s + 1) * (4 * (j + 2) * (s + 1)))) + 3 * (j + 2) * ((4 * s + 3) * (4 * s + 3 + 1) * (4 * s + 3 + 2) * (4 * s + 3 + 3)) : Int) ≤
-      24 * T + 12 * S + 4 * (j + 2) * (4 * (j + 2) * (s + 1) + 4 * (j + 2) * (s + 1)) * ((4 * s + 3) * (4 * s + 3 + 1) * (4 * s + 3 + 2)))
-    (b : 2 * (3 * (s + 1) * (3 * s + 2 + 1)) * (4 * (j + 2) * (s + 1) * (4 * (j + 2) * (s + 1))) + (j + 2) * Φ ≤
-      2 * T + (j + 2) * (3 * (s + 1) * (3 * s + 2 + 1) * (4 * (j + 2) * (s + 1) * (3 * s + 2 + 2) + (4 * (j + 2) * (s + 1) - (3 * s + 2 + 2)) * (3 * (s + 1) + 1))) + 2 * Φ)
+theorem final_circle (j s e : Nat) (he : e ≤ 4 * (j + 2)) (N T S Φ : Int) (hN : N = 4 * (j + 2) * (s + 1) - (j + 2) + e)
+    (a : 12 * ((4 * s + 3) * (4 * s + 3 + 1) * (N * N)) + 3 * (j + 2) * ((4 * s + 3) * (4 * s + 3 + 1) * (4 * s + 3 + 2) * (4 * s + 3 + 3)) ≤
+      24 * T + 12 * S + 4 * (j + 2) * (N + N) * ((4 * s + 3) * (4 * s + 3 + 1) * (4 * s + 3 + 2)))
+    (b : 2 * (3 * (s + 1) * (3 * s + 2 + 1)) * (N * N) + (j + 2) * Φ ≤ 2 * T + (j + 2) * (3 * (s + 1) * (3 * s + 2 + 1) * (N * (3 * s + 2 + 2) + (N - (3 * s + 2 + 2)) * (3 * (s + 1) + 1))) + 2 * Φ)
     (c : 5 * S ≤ 12 * Φ) :
-    16 * ((j + 2) * (8 * (j + 2) + 3)) * ((s + 1) * (s + 1) * ((s + 1) * (s + 1))) + 12 * ((j + 2) * (j + 2) * ((s + 1) * (s + 1))) ≤ 3 * T + 96 * ((j + 2) * (j + 2) * (j + 2) * ((s + 1) * (s + 1) * (s + 1))) := by
+    (8 * (j + 2) + 3) * (N * N * (N * N)) ≤ 48 * ((j + 2) * (j + 2) * (j + 2)) * T + 48 * ((j + 2) * (j + 2)) * (N * N * N) := by
+  have h0 := final_poly j s e (4 * (j + 2) - e) (Int.natCast_nonneg j) (Int.natCast_nonneg s) (Int.natCast_nonneg e) (by omega) rfl N hN
   have h1 := Int.mul_nonneg (show (0 : Int) ≤ 5 * j by omega) (Int.sub_nonneg.2 a)
   have h2 := Int.mul_nonneg (show (0 : Int) ≤ 12 * j by omega) (Int.sub_nonneg.2 c)
-  have j0 : (0 : Int) ≤ j := Int.natCast_nonneg _
-  have s0 : (0 : Int) ≤ s := Int.natCast_nonneg _
-  have m1 := Int.mul_nonneg j0 j0
-  have m2 := Int.mul_nonneg m1 j0
-  have m3 := Int.mul_nonneg s0 s0
-  have m4 := Int.mul_nonneg m2 m3
-  have m5 := Int.mul_nonneg m2 s0
-  have m6 := Int.mul_nonneg m1 m3
-  have m7 := Int.mul_nonneg m1 s0
-  have m8 := Int.mul_nonneg j0 m3
-  have m9 := Int.mul_nonneg j0 s0
-  have m10 := Int.mul_nonneg m3 s0
-  have h3 : (0 : Int) ≤ 8 * (j + 2) * (s + 1) * (480 * (j * j * j * (s * s)) + 960 * (j * j * j * s) + 480 * (j * j * j) + 2592 * (j * j * (s * s)) + 5204 * (j * j * s) + 2612 * (j * j) + 4512 * (j * (s * s)) +
-    8890 * (j * s) + 4363 * j + 402 * (s * s * s) + 4194 * (s * s) + 7056 * s + 3264) := Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
-  have h4 : (0 : Int) < 8 * (5 * j + 12) := by omega
-  refine Int.le_of_sub_nonneg (Int.nonneg_of_mul_nonneg_right ?_ h4)
-  have h5 := Int.sub_nonneg.2 b
-  clear a b c h4 j0 s0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10
+  have h3 := Int.mul_nonneg (show (0 : Int) ≤ 144 by omega) (Int.sub_nonneg.2 b)
+  have k3 : (0 : Int) ≤ 2 * ((j + 2) * (j + 2) * (j + 2)) := Int.mul_nonneg (by omega) (Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega))
+  have h4 := Int.mul_nonneg k3 (Int.add_nonneg (Int.add_nonneg h1 h2) h3)
+  have h5 : (0 : Int) < 5 * j + 12 := by omega
+  refine Int.le_of_sub_nonneg (Int.nonneg_of_mul_nonneg_right ?_ h5)
+  have h6 := Int.add_nonneg (Int.sub_nonneg.2 h0) h4
+  clear a b c h0 h1 h2 h3 h4 h5 k3 hN
   grind
-/-- The lower bound for `K_{N,N}` with `N = 4 k t`. -/
-theorem circle_bound {N k t : Nat} (K : Circ N N) (pg : Nat → Nat → Nat) (hpg : ∀ a b, pg a b < k) (hk : 2 ≤ k) (ht : 1 ≤ t) (hN : N = 4 * k * t) :
-    16 * (k * (8 * k + 3)) * (t * t * (t * t)) + 12 * (k * k * (t * t)) ≤ 3 * TG (colK K pg k) k (N + N) + 96 * (k * k * k * (t * t * t)) := by
+/-- The lower bound for `K_{N,N}`, where `t` is an integer close to `N / (4 k)`. -/
+theorem circle_bound {N k t e : Nat} (K : Circ N N) (pg : Nat → Nat → Nat) (hpg : ∀ a b, pg a b < k) (hk : 2 ≤ k) (ht : 1 ≤ t) (hN : N + k = 4 * k * t + e) (he : e ≤ 4 * k) :
+    (8 * k + 3) * (N * N * (N * N)) ≤ 48 * (k * k * k) * TG (colK K pg k) k (N + N) + 48 * (k * k) * (N * N * N) := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
   obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
-  have hN' : 8 * (s + 1) ≤ N := by rw [hN]; exact Nat.mul_le_mul_right (s + 1) (by omega)
+  have hN' : 8 * s + 6 ≤ N := by
+    have : 4 * (j + 2) * (s + 1) = 4 * (j * s) + 4 * j + 8 * s + 8 := by grind
+    omega
   have a := first_lower K pg (j + 2) hpg (4 * s + 3) (by omega)
   have b := k_pages K (p := 3 * (s + 1)) (d := 3 * s + 2) (by omega) (by omega) (j + 2) pg fun x y _ _ => hpg x y
   have c := short_le_Phi K (t := s + 1) (by omega) (by omega)
@@ -147,12 +178,11 @@ theorem circle_bound {N k t : Nat} (K : Circ N N) (pg : Nat → Nat → Nat) (hp
   generalize TG (colK K pg (j + 2)) (j + 2) (N + N) = T at *
   generalize short K (4 * s + 3 + 1) = S at *
   generalize Phi K (3 * (s + 1)) (3 * s + 2) = Φ at *
-  have hNi : (N : Int) = 4 * (j + 2) * (s + 1) := by rw [hN]; push_cast; rfl
-  have a' : (12 * ((4 * s + 3) * (4 * s + 3 + 1) * (N * N)) + 3 * (j + 2) * ((4 * s + 3) * (4 * s + 3 + 1) * (4 * s + 3 + 2) * (4 * s + 3 + 3)) : Int) ≤
-      24 * T + 12 * S + 4 * (j + 2) * (N + N) * ((4 * s + 3) * (4 * s + 3 + 1) * (4 * s + 3 + 2)) := by exact_mod_cast a
-  rw [hNi] at a' b
+  have hNi : (N : Int) = 4 * (j + 2) * (s + 1) - (j + 2) + e := by
+    have : (N : Int) + (j + 2) = 4 * (j + 2) * (s + 1) + e := by exact_mod_cast hN
+    omega
   refine Int.ofNat_le.1 ?_
   push_cast
   push_cast at b
-  exact final_circle j s T S Φ a' b c
+  exact final_circle j s e (by omega) N T S Φ hNi (by exact_mod_cast a) b c
 end BookCrossing.Every

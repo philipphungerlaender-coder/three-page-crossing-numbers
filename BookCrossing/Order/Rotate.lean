@@ -22,20 +22,26 @@ theorem exists_bound : ∀ {n : Nat} (f : Fin n → Nat), ∃ T, ∀ i, f i < T
     by_cases h : i = 0
     · subst h; omega
     · have := hT (i.pred h); simp only [Fin.succ_pred] at this; omega
-/-- For every position `t` there is a drawing with the same number of crossings in which the vertices follow each other along the spine as in the given drawing from the position `t` on. -/
-theorem exists_move (D : BookDrawing m n k) (t : Nat) : ∃ D' : BookDrawing m n k, crossings D' = crossings D ∧ ∀ i p, D'.a i < D'.b p ↔ Before t (D.a i) (D.b p) := by
+/-- For every position `t` there is a drawing with the same numbers of crossings and alternating sets in which the vertices follow each other along the spine as in the given drawing from the position `t` on. -/
+theorem exists_move (D : BookDrawing m n k) (t : Nat) : ∃ D' : BookDrawing m n k, crossings D' = crossings D ∧ alternations D' = alternations D ∧ ∀ i p, D'.a i < D'.b p ↔ Before t (D.a i) (D.b p) := by
   obtain ⟨T1, h1⟩ := exists_bound D.a
   obtain ⟨T2, h2⟩ := exists_bound D.b
   have ha : ∀ i, D.a i < T1 + T2 := fun i => by have := h1 i; omega
   have hb : ∀ p, D.b p < T1 + T2 := fun p => by have := h2 p; omega
   refine ⟨{ a := fun i => move t (T1 + T2) (D.a i), b := fun p => move t (T1 + T2) (D.b p), a_inj := fun i j h => D.a_inj i j (move_inj (ha i) (ha j) h)
-            b_inj := fun p q h => D.b_inj p q (move_inj (hb p) (hb q) h), ab := fun i p h => D.ab i p (move_inj (ha i) (hb p) h), page := D.page }, ?_, fun i p => move_lt (ha i) (hb p)⟩
-  unfold crossings
-  refine OnePage.sumFin_congr fun p => OnePage.sumFin_congr fun q => ?_
-  congr 1
-  refine OnePage.sumFin_congr fun i => OnePage.sumFin_congr fun j => ?_
-  have h := move_alternate (t := t) (ha i) (hb p) (ha j) (hb q)
-  by_cases h3 : D.page i p = D.page j q ∧ Alternate (D.a i) (D.b p) (D.a j) (D.b q)
-  · rw [ite_eq_left h3, ite_eq_left ⟨h3.1, h.2 h3.2⟩]
-  · rw [ite_eq_right h3, ite_eq_right fun h4 => h3 ⟨h4.1, h.1 h4.2⟩]
+            b_inj := fun p q h => D.b_inj p q (move_inj (hb p) (hb q) h), ab := fun i p h => D.ab i p (move_inj (ha i) (hb p) h), page := D.page }, ?_, ?_, fun i p => move_lt (ha i) (hb p)⟩
+  · unfold crossings
+    refine OnePage.sumFin_congr fun p => OnePage.sumFin_congr fun q => ?_
+    congr 1
+    refine OnePage.sumFin_congr fun i => OnePage.sumFin_congr fun j => ?_
+    have h := move_alternate (t := t) (ha i) (hb p) (ha j) (hb q)
+    by_cases h3 : D.page i p = D.page j q ∧ Alternate (D.a i) (D.b p) (D.a j) (D.b q)
+    · rw [ite_eq_left h3, ite_eq_left ⟨h3.1, h.2 h3.2⟩]
+    · rw [ite_eq_right h3, ite_eq_right fun h4 => h3 ⟨h4.1, h.1 h4.2⟩]
+  · unfold alternations
+    refine OnePage.sumFin_congr fun i => OnePage.sumFin_congr fun j => OnePage.sumFin_congr fun p => OnePage.sumFin_congr fun q => ?_
+    have h := move_alternate (t := t) (ha i) (ha j) (hb p) (hb q)
+    by_cases h3 : i < j ∧ p < q ∧ Alternate (D.a i) (D.a j) (D.b p) (D.b q)
+    · rw [ite_eq_left h3, ite_eq_left ⟨h3.1, h3.2.1, h.2 h3.2.2⟩]
+    · rw [ite_eq_right h3, ite_eq_right fun h4 => h3 ⟨h4.1, h4.2.1, h.1 h4.2.2⟩]
 end BookCrossing.Order

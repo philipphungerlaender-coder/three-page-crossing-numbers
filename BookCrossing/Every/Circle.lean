@@ -1,4 +1,4 @@
-import BookCrossing.Every.Copies
+import BookCrossing.Every.Pages
 import BookCrossing.Every.Distances
 import BookCrossing.Order.Pages
 /-! The vertices on a circle as a sequence of positions: sums over the vertices of one part, crossings and short arcs. -/

@@ -18,6 +18,19 @@ def ClassOrder {m n k : Nat} (D : BookDrawing m n k) (α : Fin m → Fin k) (β 
 def Periodic {m n k : Nat} (D : BookDrawing m n k) : Prop :=
   ∀ i j, (sumFin m fun l => if Before (D.a i) (D.a l) (D.a j) then 1 else 0) = m / k → (sumFin n fun p => if Before (D.a i) (D.b p) (D.a j) then 1 else 0) = n / k
 
+/-- the number of sets of two a-vertices `a i`, `a j` and two b-vertices `b p`, `b q` that alternate on the circle -/
+def alternations {m n k : Nat} (D : BookDrawing m n k) : Nat :=
+  sumFin m fun i => sumFin m fun j => sumFin n fun p => sumFin n fun q => if i < j ∧ p < q ∧ Alternate (D.a i) (D.a j) (D.b p) (D.b q) then 1 else 0
+
+/-- The order of the vertices is invariant under a reflection of the circle: There are two a-vertices `i₀` and `j₀` (not necessarily different) such that we find the same sequence of a-vertices and b-vertices if we walk around the circle from `i₀` on in one direction and from `j₀` on in the other direction. So if an arc from `i₀` to an a-vertex and an arc from an a-vertex to `j₀` contain the same number of a-vertices, then they contain the same number of b-vertices. -/
+def Mirrored {m n k : Nat} (D : BookDrawing m n k) : Prop :=
+  ∃ i₀ j₀, ∀ i j, (sumFin m fun l => if Before (D.a i₀) (D.a l) (D.a i) then 1 else 0) = (sumFin m fun l => if Before (D.a j) (D.a l) (D.a j₀) then 1 else 0) →
+    (sumFin n fun p => if Before (D.a i₀) (D.b p) (D.a i) then 1 else 0) = sumFin n fun p => if Before (D.a j) (D.b p) (D.a j₀) then 1 else 0
+
+/-- `12 k` times the number `(m / k) (m - k) (n / k) (n - k) / 4 + (1 - 2 / k) (t - t₀)` with `t₀ = (k² - 1) m² n² / (12 k²)`, if `k` divides `m` and `n`. This is the smallest number of crossings of a `k`-page drawing if the order of the vertices is invariant under a rotation by `(m + n) / k` positions and under a reflection, and `t` sets alternate. -/
+def periodicNumber (m n k t : Nat) : Int :=
+  3 * k * (m / k * (m - k) * (n / k * (n - k)) : Nat) + (k - 2) * (12 * t - (k ^ 2 - 1) * (m / k * n : Nat) ^ 2)
+
 /-- The vertices of the two parts alternate: between two vertices of the same part there is always a vertex of the other part. -/
 def Alternating {m n k : Nat} (D : BookDrawing m n k) : Prop :=
   (∀ i j, D.a i < D.a j → ∃ p, D.a i < D.b p ∧ D.b p < D.a j) ∧ ∀ p q, D.b p < D.b q → ∃ i, D.b p < D.a i ∧ D.a i < D.b q

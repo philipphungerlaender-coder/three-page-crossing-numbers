@@ -1,11 +1,11 @@
-"""Drawings of K_{m,n} for m = 3a + 1 with fewer than U(m,n) - g(m,n) crossings (last statement in Theorem 2(b) and first open question in the paper; only Python, about ten seconds).
+"""Drawings of K_{m,n} for m = 3a + 1 with fewer than U(m,n) - g(m,n) crossings (last statement in Theorem 2(b) and first open question in the paper; only Python, about 20 seconds).
 
 If the classes B_0, B_1, B_2 of the larger part have very different sizes, then it is better to change further edges between A_1 and its neighbours: the p-th vertex of B_0 from the
 border to A_1 (p = 0, 1, ...) has edges on page 0 to the last H0[p] vertices of A_1, and the p-th vertex of B_1 from the border to the first H1[p] vertices ("stairs", H0 and H1 do not increase).
 The other edges are as in the proof of Theorem 2(a). One class has floor(n/3) - i vertices, now also with i = 3. The drawings in the proof of Theorem 2(b) are the case H0 = [a - 1, v], H1 = [a - 1, u].
 
   1. a formula for the number of crossings, compared with a direct count for random drawings, and the formula with u and v in the proof of Theorem 2(b)
-  2. for m = 13, 16, 22 the least n of each remainder for which i = 3 is better than i <= 2, and a direct count for the smallest example K_{13,183}
+  2. for m = 10, 13, 16, 19, 22 the least n >= m of each remainder for which i = 3 is better than i <= 2, and a direct count of the crossings for the smallest of the three
   3. the same for m = 121, compared with 26/27 m^2, 17/18 m^2 and 40/33 m^2 (the limits for large m)"""
 import itertools, random
 
@@ -74,7 +74,7 @@ def best3(m, n):
                 else: X[1] -= d
     return saving(a, *S, k, l, *H), S, k, l, H
 def first(m, r, start):
-    n = int(start * m * m); n -= (n - r) % 3
+    n = max(int(start * m * m), m, 12); n += (r - n) % 3
     while best3(m, n)[0] <= g(m, n): n += 3
     return n
 
@@ -90,7 +90,8 @@ if __name__ == "__main__":
         new = a * (3 * a - 1) // 2 * t - (j + j2 - 3) * binom2(a - 1) + u * (u + 1) + v * (v + 1) + u * v - (j - 4) * p(u) - (j2 - 4) * p(v)
         assert count(drawing(a, B2, B0, B1, k, l, [a - 1, v], [a - 1, u])) == U(3 * a + 1, B0 + B1 + B2) + new - (k + l) * B2 + a * (k * (k - j) + l * (l - j2)) + k * l - max(kappa(j, k), kappa(j2, l))
     print("1. formulas confirmed for 200 random drawings with m = 7, 10 and 13 and for 200 random drawings with u and v and m = 7, 10, 13 and 16")
-    for m in (13, 16, 22): print(f"2. m = {m}: i = 3 is better than i <= 2 for the first time for n =", ", ".join(f"{n} ({n / m / m:.3f} m^2)" for n in (first(m, r, 0.9) for r in range(3))))
-    m, n = 13, 183; s, S, k, l, H = best3(m, n); c = count(drawing(m // 3, *S, k, l, *H)); assert c == U(m, n) - s
-    print(f"   K_{{{m},{n}}}: a drawing with {c} crossings, U - g = {U(m, n) - g(m, n)}, classes {S}, k = {k}, l = {l}, stairs {H}")
+    for m in (10, 13, 16, 19, 22):
+        N3 = [first(m, r, 0) for r in range(3)]; print(f"2. m = {m}: i = 3 is better than i <= 2 for the first time for n =", ", ".join(f"{n} ({n / m / m:.3f} m^2)" for n in N3))
+        n = min(N3); s, S, k, l, H = best3(m, n); c = count(drawing(m // 3, *S, k, l, *H)); assert c == U(m, n) - s
+        print(f"   K_{{{m},{n}}}: a drawing with {c} crossings, U - g = {U(m, n) - g(m, n)}, classes {S}, k = {k}, l = {l}, stairs {H}")
     m = 121; print(f"3. m = {m}:", ", ".join(f"n = {n} ({n / m / m:.3f} m^2, limit {w})" for n, w in ((first(m, r, x - 0.01), w) for r, x, w in ((0, 26 / 27, "26/27 = 0.963"), (1, 17 / 18, "17/18 = 0.944"), (2, 40 / 33, "40/33 = 1.212")))))

@@ -3,10 +3,10 @@ Liest die Lean-Dateien Data1.lean, Data2.lean, Cert.lean, Opt.lean, Short.lean, 
   (1) die 72 x 8 optimalen Typen bilden 48 disjunkte Cluster mit 3 + 6 + 3 Typen, Typen aus verschiedenen Teilen haben Kreuzungszahl 0
   (2) jeder Typ hat mit jedem Tripel des Grundclusters mindestens 7 Kreuzungen, 7 nur Typen der kurzen Liste, 8 nur diese und die Typen der Liste F1
   (3) fuer beide Zertifikate N (lambda + P(s,t) + mu Omega(s,t)) + e (q_s + q_t) <= N M C(s,t) fuer alle Paare von Typen und alle Tripel (N, e, lambda), dazu P(s,s) + mu Omega(s,s) <= q_s
-  (4) die Tabelle der Schranken fuer Listen ohne gutes Tripel in Low.lean
+  (4) die Tabelle der Schranken fuer Listen ohne gutes Tripel in Low.lean, und zwar fuer hoechstens 7 und fuer mindestens 39 Typen
   (5) die Vektoren in Vectors.lean und die Schranke fuer Listen mit einem Typ aus F1, deren uebrige Typen in der kurzen Liste stehen
-  (6) die Schlussrechnung bis zur Zahl in Main.lean
-Die Schranke fuer die kurze Liste (Ordner Exact) prueft genau/pruefe_genau.py."""
+  (6) die Schlussrechnung bis zur Zahl in Main.lean und die Schranke fuer n = 23
+Die Schranken fuer Listen mit 8 bis 38 Typen (Ordner Small) prueft listen/pruefe_listen.py, die Schranke fuer die kurze Liste (Ordner Exact) prueft genau/pruefe_genau.py."""
 import re, sys, time, itertools
 from fractions import Fraction as Q
 import numpy as np
@@ -42,7 +42,7 @@ QT = dict(re.findall(r"def (\w+) : Nat := (0x[0-9a-f]+)", D)); Z = []; K = lies(
 for name, b in re.findall(r"noncomputable def (\w+) : FC where\n((?:  .*\n)+)", K):
     f = {a: c.strip() for a, c in re.findall(r"  (\w+) := (.*)\n", b)}; v, w, M, mu, u = (int(f[a]) for a in ("v", "w", "M", "mu", "u")); assert int(f["k"]) == m - 3 and f["opt"] == "opt"; fam = [x.split() for x in f["fam"].strip("[]").split(", ")]; sup = [tuple(map(int, z)) for z in re.findall(r"\((\d+), (\d+), (\d+)\)", f["sup"])]
     U = {n: np.stack([feld(t, v, N3) for t in T[n]]) - 2 ** (v - 1) for n in {x[3] for x in fam}}; rev = dig[:, ::-1] @ pot; F_ = []
-    fam = [(a, n) for a, vv, bb, n in fam if int(vv) == v and int(bb) == int(f["c"]) + 1]; assert len(fam) == 16
+    fam = [(a, n) for a, vv, bb, n in fam if int(vv) == v and int(bb) == int(f["c"]) + 1]; assert len(fam) == 14
     for art, n in fam:                                                              # w1: die Funktion, w2: ihr Spiegelbild
         assert art in ("w1", "w2"); F_.append(U[n] if art == "w1" else np.stack([U[n][-g % m][rev] for g in range(m)]))
     qt = u * feld(QT[f["qt"].split()[-1]], w, N3); Z.append((name, M, mu, u * 2 ** w, qt, sup, np.stack(F_, 2)))
@@ -114,10 +114,10 @@ def grenze(n):
         c = min(max(a + b * x for a, b in G) for x in pkt) / (2 * M); L = 6 * c - 7 * n * n + 21 * n; L = -(-L.numerator // L.denominator); best = L if best is None else max(best, L)
     return best
 low = lies("Low"); tab = [int(x) for x in re.search(r"def tab : List Int := \[([^\]]*)\]", low).group(1).split(",")]; rest = int(re.search(r"tab.getD n \((-?\d+)\)", low).group(1)); LB = lambda n: tab[n] if n < len(tab) else rest
-G = [0] + [grenze(n) for n in range(1, 400)]; assert all(G[n] >= LB(n) for n in range(400))
+fern = [n for n in range(400) if n < 8 or n >= 39]; assert all((grenze(n) if n else 0) >= LB(n) for n in fern)
 # ab n = len(tab) genuegen die ersten beiden Ungleichungen des ersten Zertifikats: q herauskuerzen gibt 12 M c - 2 M (7 n^2 - 21 n) >= al n^2 + be n
 _, M, _, _, _, sup, _ = Z[0]; (_, e0, l0), (N1, e1, l1) = sup[:2]; assert e0 == 0 and e1 == 1 and 2 * (len(tab) - 1) >= N1; al_, be = 12 * l0 - 28 * M, 84 * M + 6 * (N1 * l1 - (2 + N1) * l0)
-assert al_ > 0 and all(al_ * n * n + be * n > 4 * M * (rest - 1) for n in range(len(tab), 400)) and 2 * al_ * 400 + be > 0; print("(4) Tabelle der Schranken: ok,", tab, "danach", rest)
+assert al_ > 0 and all(al_ * n * n + be * n > 4 * M * (rest - 1) for n in range(len(tab), 400)) and 2 * al_ * 400 + be > 0; print("(4) Tabelle der Schranken fuer n < 8 und n >= 39: ok,", tab, "danach", rest)
 
 # ---------- (5) Listen mit einem Typ aus F1 ----------
 K, o, rang, D_, Q_, B_ = map(int, re.search(r"def NK : NC := ⟨(\d+), (\d+), (\d+), (\d+), (\d+), (\d+), 0, 0, 0⟩", V_).groups()); namen = ["V0", "U0", "V1", "U1", "V2", "U2", "VA"]
@@ -147,4 +147,5 @@ r8 = lambda n: (0, 2, 8)[n % 3]; H = lies("Main"); n1 = int(re.search(r"theorem 
 #   sonst ein Typ aus F1 und k >= 1:                         E >= E(T0) + 6 k mit E(T0) >= -9 fuer j <= 38 und E(T0) >= LB(j) fuer j >= 39
 ab = lambda n1: all(LB(j) + 12 * max(0, -(-(n1 - j) // 3)) >= r8(j) - 11 for j in range(400)) and 6 - 9 >= 8 - 11 and all(LB(j) + 6 >= r8(j) - 11 for j in range(39, 400)); assert ab(n1)
 formel = lambda n: 7 * ((n - 1) * (n - 2) // 6) - {0: 1, 1: 3, 2: 2}[n % 3]; assert all(6 * formel(n) == 7 * n * n - 21 * n + r8(n) - 6 for n in range(4, 400))
-print(f"(6) genau fuer alle n >= {n1}" + ("" if ab(n1 - 1) else f", mit diesen Schranken nicht fuer n = {n1 - 1}") + f"; fuer alle n: 6 c >= 7 n^2 - 21 n - {kon}"); print(f"alles bestaetigt ({time.time() - t0:.0f} s)")
+a23 = "IsBookCrossingNumber 8 23 3 535" in H; assert a23 and 6 * 535 == 7 * 23 ** 2 - 21 * 23 + r8(23) - 18 and all(LB(23 - 3 * k) + 12 * k >= r8(23) - 23 for k in range(8))
+print(f"(6) genau fuer alle n >= {n1}" + ("" if ab(n1 - 1) else f", mit diesen Schranken nicht fuer n = {n1 - 1}") + f"; fuer n = 23 mindestens 535; fuer alle n: 6 c >= 7 n^2 - 21 n - {kon}"); print(f"alles bestaetigt ({time.time() - t0:.0f} s)")

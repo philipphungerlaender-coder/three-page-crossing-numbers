@@ -1,4 +1,4 @@
-import BookCrossing.Check.Periodic
+import BookCrossing.Check.Blocks
 /-! Drawings of `K_{8,n}` on three pages, for all `n ≥ 4`, with fewer crossings than the construction of de Klerk, Pasechnik and Salazar.
 Four vertices have special types, all others are divided among the three types of the construction (up to the edges to the neighbours of the gap). -/
 namespace BookCrossing.K8
@@ -109,4 +109,18 @@ theorem crossing_number_K8n_upper (n c : Nat) (hn : 4 ≤ n) (h : IsBookCrossing
     c + (if n % 3 = 0 then 1 else if n % 3 = 1 then 3 else 2) ≤ 7 * ((n - 1) * (n - 2) / 6) := by
   obtain ⟨D, hD⟩ := better n hn
   rw [← hD]; exact Nat.add_le_add_right (h.2 D) _
+
+/-- the types of a drawing of `K_{8,23}`: eight vertices between the fourth and the fifth vertex of the first part, and fifteen vertices behind its last vertex -/
+def plan23 : Plan 8 where
+  c := 9
+  gap x := if x = 0 then 4 else 8
+  pg x i := ([[1, 1, 1, 2, 2, 0, 0, 0], [0, 0, 0, 0, 2, 2, 2, 1], [0, 0, 0, 2, 2, 2, 2, 1], [0, 0, 0, 2, 2, 2, 1, 1], [0, 0, 2, 2, 2, 2, 1, 1], [0, 0, 2, 2, 2, 1, 1, 1], [0, 2, 2, 2, 2, 1, 1, 1], [0, 2, 2, 2, 1, 1, 1, 1], [1, 2, 2, 2, 1, 1, 1, 1]].getD x []).getD i 0
+  W := [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 7, 8]
+/-- a drawing of `K_{8,23}` with 535 crossings, two fewer than in `better` -/
+theorem drawing23 : ∃ D : BookDrawing 8 23 3, crossings D = 535 := by
+  refine ⟨plan23.drawing 23, ?_⟩
+  have h : plan23.Ok := ⟨by decide, by decide, by decide⟩
+  have h1 : (crossings (plan23.drawing 23) : Int) = pairs plan23.Co plan23.W := Plan.crossings_eq (by decide) h
+  have h2 : pairs plan23.Co plan23.W = 535 := by decide +kernel
+  omega
 end BookCrossing.K8
