@@ -159,7 +159,7 @@ To trust the results, it is enough to read `Challenge.lean`: about 110 lines of 
 
 ## Use of AI
 
-This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus 5.6 at the effort level Max as the main model. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs and certificates, the formal proofs, the literature search and the text. See the section "Tool and computational resource disclosure" of the paper.
+The author initiated and directed this work, and he decided which questions were pursued and which results are in the paper. The large language model Claude Opus 5.6 (Anthropic) developed most of the mathematical arguments, wrote the programs and the Lean proof, computed the certificates, searched the literature and drafted the text. The other arguments come mainly from earlier work, which is cited in the paper. Smaller parts were done with Claude Opus 5.5. In separate sessions Claude Fable 5.2 (Anthropic) checked earlier versions and a draft. The author assumes responsibility for all content. Details are in the section "Tool and computational resource disclosure" of the paper.
 
 ## License
 

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use these results, please cite the paper."
 title: "Book crossing numbers of complete bipartite graphs"
-type: article
+type: software
 authors:
   - family-names: Hungerländer
     given-names: Philipp
@@ -9,8 +9,9 @@ authors:
     affiliation: "University of Klagenfurt; Anexia Holding GmbH"
 doi: 10.5281/zenodo.25609297
 date-released: 2026-12-28
-version: "14"
-license: CC-BY-4.0
+version: "15"
+license: Apache-2.0
+repository-code: "https://github.com/philipphungerlaender-coder/three-page-crossing-numbers"
 keywords:
   - book crossing number
   - k-page crossing number
@@ -19,3 +20,16 @@ keywords:
   - flag algebras
   - Lean 4
   - formal proof
+preferred-citation:
+  type: article
+  title: "Book crossing numbers of complete bipartite graphs"
+  authors:
+    - family-names: Hungerländer
+      given-names: Philipp
+      orcid: "https://orcid.org/0000-0002-9596-1298"
+      affiliation: "University of Klagenfurt; Anexia Holding GmbH"
+  year: 2026
+  journal: "Zenodo"
+  doi: 10.5281/zenodo.25609297
+  url: "https://doi.org/10.5281/zenodo.25609297"
+  license: CC-BY-4.0
