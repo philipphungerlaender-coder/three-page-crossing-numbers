@@ -1,13 +1,15 @@
 """Second check of the finite computations behind the values of nu_3(K_{5,n}) and nu_3(K_{7,n}), without Lean (NumPy, exact integers, about ten seconds).
 
-Reads K5/Data2*.lean, K7/Data2*.lean and K7/Value.lean and tests for m = 5 and m = 7 (Sections 3 and 6 of the paper; t = 0|00112 or 2|2001112, L = 71/114 or 1581/982):
+Reads K5/Data1.lean, K5/Data2*.lean, K7/Data2*.lean and K7/Value.lean and tests for m = 5 and m = 7 (Sections 3 and 10 of the paper; t = 0|00112 or 2|2001112, L = 71/114 or 1581/982):
   1. the matrix C of the six types and the weights w; crossings are computed from the positions of the vertices on the line
   2. the least values f_m(n) of c(x) for x >= 0 with sum n: R(x) >= -28 and R(x) != -16 for m = 5, the 423 residues for m = 7, and a vector x that attains f_m(n) for every residue of n
   3. the numbers of crossings of the drawings for n <= 40 from the definition
-  4. for m = 5, inequality (12) of the paper: C(s,t') - L + (v(s) u(t') + u(s) v(t')) / 2 >= P(s,t') for all compatible types (for m = 7 see ../m7/pruefe_k7.py)
+  4. for m = 5, the inequality in the proof of Case 2: C(s,t') - L + (v(s) u(t') + u(s) v(t')) / 2 >= P(s,t') for all compatible types (for m = 7 see ../m7/pruefe_k7.py)
   5. the types s for which the difference d(s,s) of the two sides is 0, and the sets F = {y : d(y,s) = 0} for these types: they are the types of the images of the solution that contain t
-  6. the least value of x'Cx on the types that belong to more than one image
+     The pairs (y, z) of a type y of such an image x and a type z with (C x)_z = L, in both orders, are the pairs with equality (compared for m = 5, counted for m = 7)
+  6. C - 1 (m = 5) and C - 2 (m = 7) are positive semidefinite on the types that belong to more than one image (elimination with exact fractions)
   7. the map from F to the six types that never increases a cost
+  8. for m = 5, the inequality in Case 1: M (C(s,s') - L) >= P(s,s') for all types s, s' that are not images of t (for m = 7 see ../m7/pruefe_k7.py)
 Call: python3 pruefe_werte.py [directory BookCrossing]"""
 import itertools, math, os, re, sys, time
 from fractions import Fraction
@@ -22,6 +24,16 @@ def report(text, ok):
     global FINE
     FINE &= bool(ok)
     print(("ok      " if ok else "ERROR   ") + text, f"({time.time() - START:.0f} s)", flush=True)
+
+
+def semidefinite(A):
+    """Is the symmetric integer matrix A positive semidefinite? Symmetric elimination with exact fractions"""
+    A = [[Fraction(int(x)) for x in row] for row in A]
+    while A:
+        d, first = A[0][0], A[0][1:]
+        if d < 0 or d == 0 and any(first): return False
+        A = [[x - (first[i] * first[j] / d if d else 0) for j, x in enumerate(row[1:])] for i, row in enumerate(A[1:])]
+    return True
 
 
 def read(name): return open(os.path.join(DIR, name), encoding="utf-8").read()
@@ -117,6 +129,28 @@ def certificate(m):
     return M, weights, values, [[y % 2 ** w - u0 for y in fields(int(x, 16), w + extra, 3 ** m)] for x in numbers.split(", ")], kap, int(den), int(num), u0
 
 
+def first_case(T, t):
+    """Case 1: least value of M (C(s,s') - L) - P(s,s') over all types s, s' that are not images of t; also M, M L, the number of these types and the numbers of functions"""
+    m = T.m; text = read(f"K{m}/Data1.lean"); images = set()
+    M, ML = map(int, re.search(r"def C1 : Cert := ⟨%d, \d+, (\d+), (\d+), Lt1, Ls1⟩" % m, text).groups())
+    for turn, flip, p in itertools.product(range(m), (False, True), itertools.permutations(range(3))):
+        g, h = t[0], T.F[t[1]].tolist()
+        if flip: h, g = h[::-1], (m - g) % m
+        h = h[-turn:] + h[:-turn] if turn else h
+        images.add(((g + turn) % m, T.nr[tuple(p[x] for x in h)]))
+    S = [(g, a) for g in range(m) for a in range(T.K) if (g, a) not in images]; G, B = np.array(S).T
+    weights, rows, number = [], [], []
+    for name in ("Lt1", "Ls1"):                           # squares of the sum and of the differences of the values on the three pages
+        lines = re.search(r"def " + name + r" : List Fn := \[\n(.*?)\]\n(?=def|end|/--)", text, re.S).group(1).split("\n"); number.append(len(lines))
+        for line in lines:
+            e, v = map(int, re.match(r"\s*⟨(\d+), (\d+), fun", line).groups())
+            x = [y - 2 ** v for z in re.findall(r"0x[0-9a-f]+", line) for y in fields(int(z, 16), v + 1, 2 ** m)]
+            x = np.array(x if len(x) == 3 * m * 2 ** m else 3 * x, dtype=np.int64); a, b, c = (x[p * m * 2 ** m + G * 2 ** m + T.sets[p][B]] for p in range(3))
+            for y in ([a + b + c] if name == "Lt1" else [a - b, a - c, b - c]): weights.append(e); rows.append(y)
+    X, w = np.array(rows), np.array(weights, dtype=np.int64); assert float((w * np.abs(X).max(1).astype(float) ** 2).sum()) < 2 ** 62
+    return int((M * T.matrix(S, S) - ML - (X * w[:, None]).T @ X).min()), M, ML, len(S), number
+
+
 def gram(weights, X, Y):
     """sum over k of weights[k] X[k][i] Y[k][j] as an array of Python integers; the factors are split into digits of 20 bits, so all floating point products are exact"""
     def digits(A):
@@ -153,7 +187,10 @@ for m in (5, 7):
     report(f"m = {m}: a drawing with f(n) crossings for every n >= {max(sum(y) - r for r, y in best.items())}", len(best) == W and all(sum(y) == r for r, y in best.items()))
     N = 40; report(f"m = {m}: the drawings for n <= {N} have f(n) crossings (counted from the definition)", all(crossings(T, m, [t for t, k in zip(six, best[n]) for _ in range(k)]) == f(n) for n in range(N + 1)))
 
-    # the certificate
+    # the certificates
+    if m == 5:
+        least, M, ML, size, number = first_case(T, T.parse(root))
+        report(f"m = 5: Case 1, inequality for all pairs of the {size} types that are not images of {root}, {number[0]} + {number[1]} functions, least difference {least / M:.5f} M", ML * W == mu * M and size == 5 * 3 ** 5 - 60 and number == [26, 17] and 1000 * least > M)
     M, weights, values, U, kap, den, num, u0 = certificate(m); t = T.parse(root); assert (num, den) == (mu, W) and M == kap * den * 2 * u0
     everything = [(g, a) for g in range(m) for a in range(T.K)]; Ct = T.matrix(everything, [t])[:, 0]; own = np.tile(T.own, m)
     good = [i for i in range(len(everything)) if 2 * Ct[i] <= own[i] + T.own[t[1]]]; Z = [everything[i] for i in good]; s = np.array([own[i] for i in good])
@@ -168,6 +205,7 @@ for m in (5, 7):
     every = np.arange(len(Z))
     if m == 5:
         D, comp = difference(every, every); least = min(x for x in D[comp]); report(f"m = 5: inequality for {int(comp.sum())} ordered pairs of compatible types, least difference {least}, {int((D[comp] == 0).sum())} pairs with equality", least == 0)
+        equal = {(Z[i], Z[j]) for i, j in zip(*np.nonzero(comp & (D == 0)))}
     diagonal = kap * (2 * u0 * (den * s.astype(object) - num) + 2 * u * v) - sum(e * (x * x) for e, x in zip(weights, X))
     zero = np.array([i for i in every if diagonal[i] == 0]); report(f"m = {m}: {len(Z)} types compatible with {root}, d(s,s) = 0 for {len(zero)} of them, never negative", min(diagonal) == 0 and len(zero) == (13 if m == 5 else 14))
     # images of the solution that contain t; further types with (C w)_y = mu
@@ -188,8 +226,10 @@ for m in (5, 7):
         if len(inside) == 1: unique += 1
         else: several.append(Z[i])
     report(f"m = {m}: {len(images)} images of the solution contain {root}; {unique} types belong to one image, {len(several)} to more than one; the sets F are the images", rows and len(several) == (3 if m == 5 else 6))
-    c = T.matrix(several, several); least = min(1 / sum(x) for r in range(1, len(several) + 1) for S in itertools.combinations(range(len(several)), r) if abs(np.linalg.det(c[np.ix_(S, S)])) > 1e-9 for x in [np.linalg.solve(c[np.ix_(S, S)].astype(float), np.ones(r))] if (x > -1e-9).all())
-    report(f"m = {m}: least value of x'Cx on these {len(several)} types {least:.4f}, larger than {mu / W:.4f}", least > mu / W + 0.3)
+    pairs = {(y, z) for x in images for y in x[:6] for z in x}; pairs |= {(z, y) for y, z in pairs}
+    report(f"m = {m}: {len(pairs)} pairs of a type y of an image x of the solution and a type z with (C x)_z = {mu}/{W}, in both orders" + ("; these are the pairs with equality" if m == 5 else ""), len(pairs) == (371 if m == 5 else 524) and (m == 7 or pairs == equal))
+    c = T.matrix(several, several); kappa = 1 if m == 5 else 2
+    report(f"m = {m}: the matrix C - {kappa} on these {len(several)} types is positive semidefinite, and {kappa} > {mu}/{W}", semidefinite(c - kappa) and kappa * W > mu)
     c = T.matrix(full, full); pi = [i if i < 6 else [j for j in range(6) if (c[i, :6] == c[j, :6]).all()] for i in range(len(full))]
     ok = all(i < 6 or len(p) == 1 for i, p in enumerate(pi)); pi = [p if i < 6 else p[0] for i, p in enumerate(pi)]
     report(f"m = {m}: replacing the {len(full) - 6} further types by the six types does not increase any cost", ok and (c[np.ix_(pi, pi)] <= c).all())

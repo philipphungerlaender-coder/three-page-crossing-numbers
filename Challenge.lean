@@ -12,7 +12,8 @@ Three pages:
 
 * `K_{6,n}`: the crossing number is `3 ⌊(n - 1) (n - 2) / 6⌋` for `n ≤ 3`, `n = 12`, `n = 15` and all `n ≥ 18`, and smaller by `1` or `2` for the other twelve values of `n`.
 * `K_{9,n}`: the crossing number is `9 ⌊(n - 1) (n - 2) / 6⌋` for all `n ≥ 15`, and at most `10` smaller for all `n`.
-* `K_{8,n}`: for all `n ≥ 24` the crossing number is `7 ⌊(n - 1) (n - 2) / 6⌋` minus `1`, `3` or `2` for `n ≡ 0, 1, 2` modulo `3`, and it is at most this number for all `n ≥ 4`.
+* `K_{8,n}`: for all `n` the crossing number is `K8.formula n` (defined below).
+  For `n ≥ 24` the formula is `7 ⌊(n - 1) (n - 2) / 6⌋` minus `1`, `3` or `2` for `n ≡ 0, 1, 2` modulo `3`.
 * `K_{5,n}` and `K_{7,n}`: for all large `n` the crossing number is `K5.formula n` and `K7.formula n` (defined below), and it is at most this number for all `n`.
   It is asymptotically `71 / 228 * n ^ 2` and `1581 / 1964 * n ^ 2`.
 * `K_{m,n}` with `m = 4, 7, 10, 13, ...`: the general upper bound `⌊(m - 1) (m - 2) / 6⌋ ⌊(n - 1) (n - 2) / 6⌋` is not optimal for large `n`, not even asymptotically.
@@ -95,6 +96,10 @@ def K7.excess : Nat := 0x37b6d64b49edb6b6d00b416da4b6d4da4b2da426c099036425b484d
 
 /-- `(1581 n² - 4910 n) / 1964` rounded up, and one more if the binary digit number `n % 982` of `K7.excess` is 1 (the last digit has the number 0) -/
 def K7.formula (n : Nat) : Int := (1581 * ((n * n : Nat) : Int) - 4910 * n + 1963) / 1964 + (if Nat.testBit K7.excess (n % 982) then 1 else 0)
+
+/-- The formula for `m = 8`: the number `7 ⌊(n - 1) (n - 2) / 6⌋` of crossings of the drawing of de Klerk, Pasechnik and Salazar minus a small number.
+This number is given by a list for `n < 24`, and it is `1`, `3` or `2` for `n ≡ 0, 1, 2` modulo `3` if `n ≥ 24`. -/
+def K8.formula (n : Nat) : Nat := 7 * ((n - 1) * (n - 2) / 6) - (if n < 24 then [0, 0, 0, 0, 3, 3, 1, 3, 3, 1, 4, 4, 2, 4, 4, 1, 5, 5, 2, 3, 3, 2, 4, 4].getD n 0 else if n % 3 = 0 then 1 else if n % 3 = 1 then 3 else 2)
 
 /-- `k (k - 1) / 2` for `e = 0`, and `⌊(k - e) ^ 2 / 4⌋` for `e ≥ 1` (this is 0 for `k ≤ e`) -/
 def bonus (e k : Nat) : Nat := if e = 0 then k * (k - 1) / 2 else (k - e) * (k - e) / 4
@@ -196,25 +201,13 @@ theorem K7.crossing_number_K7n_large : ∃ N : Nat, ∀ n c : Nat, N ≤ n → I
 theorem K7.limit_K7n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 7 n 3 c →
     1581 / 1964 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 1581 / 1964 + ε := sorry
 
-/-- The 3-page crossing number `c` of `K_{8,n}` satisfies `(7 n² - 21 n - 70) / 6 ≤ c ≤ 7 ⌊(n - 1) (n - 2) / 6⌋`. -/
-theorem K8.crossing_number_K8n (n c : Nat) (h : IsBookCrossingNumber 8 n 3 c) :
-    7 * (n * n) ≤ 6 * c + 21 * n + 70 ∧ c ≤ 7 * ((n - 1) * (n - 2) / 6) := sorry
-
 /-- `c / n²` converges to `7 / 6`. -/
 theorem K8.limit_K8n (ε : Rat) (hε : 0 < ε) : ∃ N : Nat, ∀ n : Nat, N ≤ n → ∀ c : Nat, IsBookCrossingNumber 8 n 3 c →
     7 / 6 - ε < (c : Rat) / ((n : Rat) * n) ∧ (c : Rat) / ((n : Rat) * n) < 7 / 6 + ε := sorry
 
-/-- For every `n ≥ 4` the 3-page crossing number `c` of `K_{8,n}` is smaller than `7 ⌊(n - 1) (n - 2) / 6⌋`:
-by at least 1 if `n ≡ 0`, by at least 3 if `n ≡ 1`, and by at least 2 if `n ≡ 2` modulo 3. -/
-theorem K8.crossing_number_K8n_upper (n c : Nat) (hn : 4 ≤ n) (h : IsBookCrossingNumber 8 n 3 c) :
-    c + (if n % 3 = 0 then 1 else if n % 3 = 1 then 3 else 2) ≤ 7 * ((n - 1) * (n - 2) / 6) := sorry
-
-/-- For `n ≥ 24` the 3-page crossing number `c` of `K_{8,n}` is `7 ⌊(n - 1) (n - 2) / 6⌋ - r` with `r = 1` if `n ≡ 0`, `r = 3` if `n ≡ 1`, and `r = 2` if `n ≡ 2` modulo 3. -/
-theorem K8.crossing_number_K8n_exact (n c : Nat) (hn : 24 ≤ n) (h : IsBookCrossingNumber 8 n 3 c) :
-    c + (if n % 3 = 0 then 1 else if n % 3 = 1 then 3 else 2) = 7 * ((n - 1) * (n - 2) / 6) := sorry
-
-/-- The 3-page crossing number of `K_{8,23}` is 535. The formula in `K8.crossing_number_K8n_exact` would give 537, so the condition `24 ≤ n` is best possible. -/
-theorem K8.crossing_number_K8_23 : IsBookCrossingNumber 8 23 3 535 := sorry
+/-- For all `n` the 3-page crossing number of `K_{8,n}` is `K8.formula n`. -/
+theorem K8.crossing_number_K8n_exact (n c : Nat) (h : IsBookCrossingNumber 8 n 3 c) :
+    c = K8.formula n := sorry
 
 /-- The 3-page crossing number `c` of `K_{9,n}` satisfies `(3 n² - 9 n - 14) / 2 ≤ c ≤ 9 ⌊(n - 1) (n - 2) / 6⌋`. -/
 theorem K9.crossing_number_K9n (n c : Nat) (h : IsBookCrossingNumber 9 n 3 c) :

@@ -1,13 +1,13 @@
 """Quadratische Zertifikate mit Funktionen auf allen Typen (m = 8) fuer Listen ohne gutes Tripel.
 Gesucht sind Kb Funktionen U auf den Typen und mu >= 0. P(x,y) = Summe_h <U(hx), U(hy)> ueber die 96 Symmetrien h, Omega der Term der Cluster, q_x = P(x,x) + mu Omega(x,x). Verlangt wird fuer jede Laenge n
-   C(x,y) - P(x,y) - mu Omega(x,y) - (q_x + q_y) / (2 (n - 1)) >= 7 (n - 2) / (3 (n - 1)) + 2 E_n / (n (n - 1)) + z,   z = 0, a_n oder 2 a_n / n, wenn keiner, einer oder beide der Typen x, y ausserhalb der Menge A0 liegen, a_n = (B_n - E_n) / (n - 1).
+   C(x,y) - P(x,y) - mu Omega(x,y) - (q_x + q_y) / (2 (n - 1)) >= 7 (n - 3) / (3 (n - 1)) + 2 E_n / (n (n - 1)) + z,   z = 0, a_n oder 2 a_n / n, wenn keiner, einer oder beide der Typen x, y ausserhalb der Menge A0 liegen, a_n = (B_n - E_n) / (n - 1).
 Dann hat jede Liste ohne gutes Tripel mit n Typen mindestens 7/6 n (n - 3) + E_n Kreuzungen, und mindestens 7/6 n (n - 3) + B_n, wenn ein Typ ausserhalb von A0 vorkommt.
 Minimiert wird die Summe der Quadrate aller Verletzungen (L-BFGS, Gradient in paarp.cpp) mit Multiplikatoren je Paar von Typen.
 
-  python3 zert.py lies E26 start.pkl                                                                             Zertifikat aus den Lean-Dateien, etwa als Startwert (Sep: das Zertifikat auf allen Typen, E21 bis E38: auf D)
-  python3 zert.py suche start.pkl "38:-2.5:-0.6,35:-3:-0.6" A0.txt D.txt rand Kb ziel.pkl aeussere innere      (D.txt = alle: alle Folgen; NEU=k in der Umgebung nimmt laufend bis zu k Bahnen in A0 auf)
-  python3 zert.py runde ziel.pkl D.txt r.pkl 24 21,22                                                            ganze Zahlen mit 14 Bits fuer Listen aus D mit 21 und 22 Typen, Schranken fuer K_{8,n} genau ab n = 24, kurze Listen je Wurzel
-  python3 zert.py aussen ziel.pkl D.txt s.pkl 24                                                                ganze Zahlen fuer das Zertifikat auf allen Typen, Laengen 8 bis 38
+  python3 zert.py lies Small/E26 start.pkl                                                                       Zertifikat aus den Lean-Dateien, etwa als Startwert (Sep: ein Zertifikat auf allen Typen, E16 bis E38: auf der Menge)
+  python3 zert.py suche start.pkl "38:-2.5:-0.6,35:-3:-0.6" A0.txt D1.txt rand Kb ziel.pkl aeussere innere      (statt der zweiten Datei auch alle: alle Folgen; NEU=k in der Umgebung nimmt laufend bis zu k Bahnen in A0 auf)
+  python3 zert.py runde ziel.pkl D2.txt r.pkl 24 21,22                                                           ganze Zahlen mit 14 Bits fuer Listen aus der Menge mit 21 und 22 Typen, Schranken fuer K_{8,n} genau ab n = 24, kurze Listen je Wurzel
+  python3 zert.py aussen ziel.pkl D1.txt s.pkl 24                                                               ganze Zahlen fuer ein Zertifikat auf allen Typen, Laengen 8 bis 38
 Opt.lean (Ordner BookCrossing/K8) wird aus der Umgebungsvariablen K8 gelesen, sonst aus ../../../BookCrossing/K8."""
 import ctypes, itertools, os, pickle, re, sys, time
 from fractions import Fraction as Fr
@@ -108,11 +108,12 @@ class Zert:
             if neu and k % 3 == 2 and k < au - 6:
                 g = (np.bincount(s.i, s.G, NR) + np.bincount(s.oy, s.G, NR)) * s.ind; o = np.argsort(-g)[:neu]; o = o[g[o] > 0.1 * g.max()]; s.setA([int(r) for r, i_ in zip(REPS, s.ind) if i_ == 0] + [int(REPS[j]) for j in o]); print("      neu in A0:", " ".join(wort(REPS[j]) for j in o), "| jetzt", len(s.A0), "Bahnen", flush=True)
         return U, mu, mi
+DELTA = {5: 1, 8: 1, 10: 1, 11: 2, 12: 1, 13: 1, 14: 2, 16: 2, 17: 3, 18: 1, 20: 1, 21: 1, 22: 1, 23: 2}      # um so viele Kreuzungen besser als 7 [(n-1)(n-2)/6] - (1, 3, 2) sind die Zeichnungen mit neun Typen
+GENAU = sorted(map(int, os.environ.get("GENAU", "16,17,18,19,20,21,22,23").split(",")))      # Laengen unter 24, fuer die der genaue Wert gezeigt werden soll
 def cmax(n1, n):
-    """groesste Zahl von Kreuzungen, die fuer eine Liste ohne gutes Tripel mit n Typen auszuschliessen ist, wenn die Formel ab n1 gelten soll"""
-    k = 0
-    while n + 3 * k < n1: k += 1
-    c = {0: Fr(-2), 1: Fr(-5, 3), 2: Fr(-2, 3)}[n % 3] - 2 * k + Fr(7, 6) * n * (n - 3); assert c.denominator == 1; return int(c)
+    """groesste Zahl von Kreuzungen, die fuer eine Liste ohne gutes Tripel mit n Typen auszuschliessen ist, wenn die Formel ab n1 und die Werte in GENAU gelten sollen"""
+    k = max(-DELTA.get(n + 3 * j, 0) - 2 * j for j in range(20) if n + 3 * j >= n1 or n + 3 * j in GENAU)
+    c = {0: Fr(-1), 1: Fr(-2, 3), 2: Fr(1, 3)}[n % 3] + k - 1 + Fr(7, 6) * n * (n - 3); assert c.denominator == 1; return int(c)
 def runde(e, bits=14, w=12, D=None):
     """Funktionen auf ganze Zahlen runden: V, M, mu und die Schranken qt * u fuer die Diagonale"""
     U = e["U"].copy()
@@ -142,12 +143,12 @@ def aussen(e, D, n1, ns=range(8, 39)):
         print("n = %d: auszuschliessen %d Kreuzungen, Schranke %.3f, mit einem Typ ausserhalb %.3f: %s" % (n, B, l0 * n * (n - 1) / 2 / M, (l0 * n * (n - 1) + 2 * da * (n - 1)) / 2 / M, "alle Listen" if st[n]["plain"] else "ok" if st[n]["ok"] else "SCHEITERT"), flush=True)
     return dict(V=V.astype(np.int32), M=M, mu=[mu], u=u, qt=qt, bits=14, w=12, st=st, D=list(D), REPS=REPS, n1=n1)
 def lies(name):
-    """Zertifikat aus den Lean-Dateien (Ordner K8/Small/name) als reelle Funktionen; Startwert fuer die Suche oder zum Nachrechnen"""
-    D = open(os.path.join(K8, "Small", name, "Data.lean"), encoding="utf-8").read(); C = open(os.path.join(K8, "Small", name, "Cert.lean"), encoding="utf-8").read(); wert = lambda a: int(re.search(r"^  %s := (\d+)" % a, C, re.M).group(1)); v, M, mu = wert("v"), wert("M"), wert("mu")
+    """Zertifikat aus den Lean-Dateien (Ordner K8/name, etwa Small1/E19 oder Small1/Sep) als reelle Funktionen; Startwert fuer die Suche oder zum Nachrechnen"""
+    text = lambda *n: open(os.path.join(K8, *n) + ".lean", encoding="utf-8").read(); inst, art = name.split("/"); D = text(inst, art, "Data"); C = text(inst, art, "Cert"); wert = lambda a: int(re.search(r"^  %s := (\d+)" % a, C, re.M).group(1)); v, M, mu = wert("v"), wert("M"), wert("mu")
     feld = lambda x, b, l: np.unpackbits(np.frombuffer(x.to_bytes((b * l + 7) // 8, "little"), np.uint8), bitorder="little")[:b * l].reshape(l, b).astype(np.int64) @ (1 << np.arange(b, dtype=np.int64))
-    if name == "Sep": U = np.stack([np.concatenate([feld(int(z, 16), v, n3) for z in re.findall(r"=> (0x[0-9a-f]+)", t)]) - 2 ** (v - 1) for t in re.findall(r"def f\d+ : Nat → Nat\n((?:  \| .*\n)+)", D)], 1)
+    if art == "Sep": U = np.stack([np.concatenate([feld(int(z, 16), v, n3) for z in re.findall(r"=> (0x[0-9a-f]+)", t)]) - 2 ** (v - 1) for t in re.findall(r"def f\d+ : Nat → Nat\n((?:  \| .*\n)+)", D)], 1)
     else:
-        cds = feld(int(re.search(r"def cds : Nat := (0x[0-9a-f]+)", open(os.path.join(K8, "Small", "Base.lean"), encoding="utf-8").read()).group(1), 16), 13, 1302); T = [feld(int(z, 16), v, 8 * 1302).reshape(1302, 8) - 2 ** (v - 1) for z in re.findall(r"def t\d+ : Nat := (0x[0-9a-f]+)", D)]; U = np.zeros((NT, len(T)), np.int64)
+        N = int(re.search(r"\(Nat\.blt \(dgt 11 inv c\) (\d+)\)", text(inst, "Sep", "Cert")).group(1)); cds = feld(int(re.search(r"def cds : Nat := (0x[0-9a-f]+)", text(inst, "Base")).group(1), 16), 13, N); T = [feld(int(z, 16), v, 8 * N).reshape(N, 8) - 2 ** (v - 1) for z in re.findall(r"def t\d+ : Nat := (0x[0-9a-f]+)", D)]; U = np.zeros((NT, len(T)), np.int64)
         for k, t in enumerate(T):
             for g in range(m): U[g * n3 + cds, k] = t[:, g]
     return dict(U=U / M ** 0.5, mu=mu / M)

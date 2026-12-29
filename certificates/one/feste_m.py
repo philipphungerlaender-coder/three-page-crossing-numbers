@@ -113,7 +113,7 @@ if __name__ == '__main__':
         five = 3 * D / (3 * D + 2) * Fraction(a * (3 * a - 1), 12)
         val = Fraction(mu, 2 * W)
         print(f'm = {m}: {len(T)} types, W = {W}, mu = {mu}, limit <= {val if len(str(val)) < 40 else "..."} = {float(val):.9f}'
-              f' (Theorem 5: {float(five):.9f}, [7]: {float(Fraction(a * (3 * a - 1), 12)):.6f}); '
+              f' (Theorem 5: {float(five):.9f}, de Klerk, Pasechnik, Salazar: {float(Fraction(a * (3 * a - 1), 12)):.6f}); '
               + ('(Cw)_t >= mu for all types' if ok else 'NOT optimal, (Cw)_t < mu for some type'))
         if a <= 4:
             for (g, f), v in zip(T, w):

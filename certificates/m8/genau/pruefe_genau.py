@@ -1,4 +1,4 @@
-"""Second check of the finite computations behind the exact value of nu_3(K_{8,n}) for n >= 39, without Lean (NumPy, exact integers, about ten seconds).
+"""Second check of the finite computations about lists from the set F in the proof of the exact value of nu_3(K_{8,n}), without Lean (NumPy, exact integers, about ten seconds).
 
 Reads K8/Short.lean, K8/Exact/Data.lean and K8/Exact/Forms*.lean and tests:
   1. a map from the list F of 249 types to 145 types that never increases the number of crossings

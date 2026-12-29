@@ -1,8 +1,4 @@
-"""Schreibt die Lean-Dateien im Ordner BookCrossing/K8/Small.
-  python3 lean_listen.py ziel aussen s.pkl                          Base und Sep (Zertifikat auf allen Typen, von "zert.py aussen")
-  python3 lean_listen.py ziel E26 r26.pkl 26:b26.pkl,b26_2.pkl       ein Ordner E..: Zertifikat auf D (von "zert.py runde") und fuer jede Laenge mit kurzen Listen die Loesungen (von baum.py); bei mehreren Loesungen wird die kleinste genommen
-  python3 lean_listen.py ziel low s.pkl 24                          Low.lean: Zusammenbau fuer Listen mit 8 bis 38 Typen
-ziel ist der Ordner K8 des Lean-Projekts, geschrieben wird nach ziel/Small."""
+"""Erzeugt die Lean-Dateien zu einem Zertifikat fuer kurze Listen (Ordner Small und Small1 in BookCrossing/K8). Aufgerufen wird schreibe.py."""
 import itertools, math, os, pickle, re, sys
 import numpy as np
 from zert import *
@@ -158,6 +154,12 @@ class Fall:
         s.schluss = {}
         for n, sol in s.lok.items(): s.lebend(n, sol)
         s.ende()
+    def name_(s, n, d, M):
+        """kurzer Name fuer eine Menge, die in den Beweisen mehrmals vorkommt"""
+        if len(M) < 60: return M
+        assert M[0] == "(" and M[-1] == ")"; s.namen = getattr(s, "namen", {}); key = ((n, d), M)
+        if key not in s.namen: s.namen[key] = "m%d_%d_%d" % (n, d, sum(k[0] == (n, d) for k in s.namen)); s.bg += len(M)
+        return s.namen[key]
     def lebend(s, n, sol):
         X, q = s.X, s.st[n]; a, l0, l1 = q["a"], q["l0"], q["l1"]; je = {}
         for e in sol:
@@ -196,14 +198,17 @@ class Fall:
             """Beweis fuer einen Knoten; bed: Bedingungen (Menge, Komplement?, Zahl, Name), ex0: Listen des Teils, exf: Beweis dazu"""
             pa = [x for x in s.info[e["r"], e["p"], blaetter(k)[0]["nr"]][2] if x[0] == o][0]; perm = wo[e["r"]][0][3]
             if k["art"] == "knoten":
-                M = menge_lean(np.asarray(k["A"]), e["L"], perm, mi); h = "h%d" % len(bed); sp = "  " * tief
+                M = s.name_(n, s.bf, menge_lean(np.asarray(k["A"]), e["L"], perm, mi)); h = "h%d" % len(bed); sp = "  " * tief
                 return "(cnt_split %s %d %d x J hl (by decide)).elim\n%s(fun %s => %s)\n%s(fun %s => %s)" % (M, k["k"], n - 1 - k["k"], sp, h, zweig(e, k["null"], o, mi, bed + [(M, True, n - 1 - k["k"], h)], ex0, exf, tief + 1), sp, h, zweig(e, k["eins"], o, mi, bed + [(M, False, k["k"] + 1, h)], ex0, exf, tief + 1))
             nm, i, paare, q_ = s.info[e["r"], e["p"], k["nr"]]; g, j = s.v[i, mi]; mt = lambda b: "(cpl %s)" % b[0] if b[1] else b[0]; al = [b for b in bed if b[2] == n - 1]; pr = [b for b in bed if b[2] != n - 1]; assert [b[2] for b in pr] == [z_[2] for z_ in q_["pr"]], (bed, [z_[2] for z_ in q_["pr"]])
             Q = "[%s]" % ", ".join(map(mt, pr)); S = "[%s]" % ", ".join(map(mt, al)); hs = "⟨" + "".join("cnt_len hl (by decide) %s, " % b[3] for b in al) + "trivial⟩" if al else "trivial"; hp = "⟨" + "".join("%s, " % b[3] for b in pr) + "trivial⟩" if pr else "trivial"
             Y = [x for x in paare if x[0] == o][0][3]; exp = "(exA_sound (Ex0 := %s) (Ex := %s) (S := %s) (by decide +kernel) %s (cntS_mem (S := %s) %s))" % (ex0, Y, S, exf, S, hs) if any(Y) else "(fun _ _ => List.not_mem_nil)"
             return "DC.bad_leaf geo8 facts cap optIn refl8 (L := %s) %s %s %s k%d_%d (n := %d) (N := %d) (B := %d) (by decide +kernel) rfl (Q := %s) rfl (by decide +kernel) v%d_%d %s (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide +kernel) x J hI hx %s hD hl (cntP_zip (P := %s.P) (Q := %s) %s) hW hB" % (nm, str(mi).lower(), nul(q_), "(fun _ => rfl)" if nul(q_) == "true" else "(fun h => absurd h (by decide))", n, i, n, nu(q_), q["B"], Q, n, g, mem(j), exp, nm, Q, hp)
+        s.bf = 0; s.bg = 0; dat = []     # Nummer und Groesse der laufenden Datei, Nummer der Datei je Satz
         for r in je:
             for o, code, mi, p in wo[r]:
+                if z and (s.bg > 40000 or dat.count(s.bf) == 40): s.bf += 1; s.bg = 0
+                dat.append(s.bf); vor = len(z)
                 t = "theorem b%d_%d : E.Bad %d %d (%d, 1, %d) %d := " % (n, o, n, q["B"], a, l0, o)
                 if len(je[r]) == 1 and je[r][0]["p"] == 3: z.append(t + "fun x J hI hx _ hD hl hW hB =>\n  " + zweig(je[r][0], je[r][0]["baum"], o, mi, [], "[]", "(fun _ _ => List.not_mem_nil)", 2))
                 else:
@@ -219,8 +224,8 @@ class Fall:
                     assert set(Ex) == {0, 1, 2} - {pa}
                     z.append(t + "DC.bad_split facts (a := ⟨%d, %d, %d, %d⟩) (by rfl) (fun p => ([%s] : List (List (List Nat))).getD p []) (by decide +kernel)\n  (fun p hp hne x J hI hx hEx hD hl hW hB => match p, hp, hne, hEx with\n" % (code, ga, ka, pa, ", ".join(str(Ex[i][0]) if i in Ex else "[]" for i in range(3)))
                              + "\n".join("  | %d, _, hne, hEx => " % i + ("absurd rfl hne" if i == pa else zweig(Ex[i][1], Ex[i][1]["baum"], o, mi, [], str(Ex[i][0]), "hEx", 2)) for i in range(3)) + ")")
-                s.bl[n, o] = "b%d_%d" % (n, o)
-        for i in range(0, len(z), 40): s.datei("Bad%d_%d" % (n, i // 40), ["set_option maxRecDepth 100000"] + z[i:i + 40], ["import BookCrossing.K8.Small.%s.%s" % (s.name, d) for d in s.live])
+                s.bl[n, o] = "b%d_%d" % (n, o); s.bg += len(z[-1]); assert len(z) == vor + 1 == len(dat)
+        for i in range(s.bf + 1): s.datei("Bad%d_%d" % (n, i), ["set_option maxRecDepth 100000", "set_option maxHeartbeats 4000000"] + ["noncomputable def %s : Nat → Nat → Bool := %s" % (b, a[1:-1]) for (d, a), b in getattr(s, "namen", {}).items() if d == (n, i)] + [y for y, j in zip(z, dat) if j == i], ["import BookCrossing.K8.Small.%s.%s" % (s.name, d) for d in s.live])
     def ende(s):
         X, st = s.X, s.st; z = []; imp = list(s.imp)
         for i in range(0, X.Q, 31):
@@ -298,33 +303,3 @@ def aussen_dateien(Z, X, gr=2, je=18, anf=8):
 # ---------- Zusammenbau ----------
 FAELLE = {"E38": [36, 37, 38], "E35": [33, 34, 35], "E32": [32], "E31": [30, 31], "E29": [29], "E28": [27, 28], "E26": [26], "E25": [25], "E24": [24], "E23": [23], "E22": [22], "E21": [15, 16, 17, 18, 19, 20, 21]}   # Ordner und Laengen
 woerter = lambda ns: "%s types" % (", ".join(map(str, ns[:-1])) + " and %d" % ns[-1] if len(ns) > 1 else ns[0])
-def low_datei(S, n1):
-    beste_B(S); st = S["st"]; wo = {n: k for k, ns in FAELLE.items() for n in ns}; z = []
-    for n in range(8, 39):
-        q = st[n]; B = q["B"] if q["plain"] else cmax(n1, n); assert B >= cmax(n1, n) and q["B"] == B and (q["plain"] or q["ok"]), n
-        if q["plain"]: z.append("  | %d, _, hl => fin (B := %d) (Small.Sep.all%d T h hl) hl (by decide)" % (n - 8, B, n))
-        else: k = wo[n]; z.append("  | %d, _, hl => fin (B := %d) (split (Small.Sep.out%d T h hl) fun hD => Small.%s.low%d T h (fun y hy => in_of Small.%s.vE Small.%s.cE Small.%s.nE (hD y hy)) hl) hl (by decide)" % (n - 8, B, n, k, n, k, k, k))
-    ziel_ = "LB T.length ≤ 6 * co T - 7 * ((T.length : Int) * T.length) + 21 * T.length"; ziel_n = "LB %s ≤ 6 * co T - 7 * ((T.length : Int) * T.length) + 21 * T.length"
-    s = ["import BookCrossing.K8.Low", "import BookCrossing.K8.Small.Sep.All"] + ["import BookCrossing.K8.Small.%s.All" % k for k in FAELLE] + ["/-!", "Better lower bounds for lists of 8 to 38 types that miss a part of every cluster.", "The certificate `Small.Sep` excludes all lists with few crossings that contain a type outside of the set of `Small/Base.lean`. The other lists are treated in `Small/E*`.", "-/", "namespace BookCrossing.K8", "open BookCrossing BookCrossing.Check BookCrossing.Cyclic", "",
-         "/-- a page function without a mark belongs to the set -/", "theorem in_set (y : Ty 8) (h : ¬Small.Sep.E.mark Small.Sep.dm (code 8 (rel y)) = true) : dgt 11 Small.inv (code 8 (rel y)) < 1302 ∧ dgt 13 Small.cds (dgt 11 Small.inv (code 8 (rel y))) = code 8 (rel y) := by",
-         "  have h1 := allI_sound _ 8 0 Small.Sep.ins (rel y) (rel_lt y)", "  rw [Nat.zero_add, Bool.or_eq_true, Bool.and_eq_true] at h1", "  obtain ⟨h2, h3⟩ := h1.resolve_left h", "  exact ⟨Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h3⟩",
-         "theorem in_of {C : DC} (hi : C.inv = Small.inv) (hc : C.cds = Small.cds) (hN : C.N = 1302) {e : Nat} (h : dgt 11 Small.inv e < 1302 ∧ dgt 13 Small.cds (dgt 11 Small.inv e) = e) : C.In e := by", "  unfold DC.In DC.ix DC.cdA; rw [hi, hc, hN]; exact h",
-         "/-- either there is a type outside of the set, or all types belong to it -/", "theorem split {T : List (Ty 8)} {B : Int} (h1 : (∃ z, z ∈ T ∧ Small.Sep.E.mark Small.Sep.dm (code 8 (rel z)) = true) → B < co T)", "    (h2 : (∀ y, y ∈ T → dgt 11 Small.inv (code 8 (rel y)) < 1302 ∧ dgt 13 Small.cds (dgt 11 Small.inv (code 8 (rel y))) = code 8 (rel y)) → B < co T) : B < co T := by",
-         "  by_cases hz : ∃ z, z ∈ T ∧ Small.Sep.E.mark Small.Sep.dm (code 8 (rel z)) = true", "  · exact h1 hz", "  · exact h2 fun y hy => in_set y fun e => hz ⟨y, hy, e⟩",
-         "theorem fin {T : List (Ty 8)} {B : Int} {n : Nat} (h : B < co T) (hl : T.length = n) (ht : LB n ≤ 6 * (B + 1) - 7 * ((n : Int) * n) + 21 * n) : %s := by" % (ziel_n % "n"), "  rw [hl]; omega",
-         "theorem low_set (T : List (Ty 8)) (h : Miss T) : ∀ i : Nat, i < 31 → T.length = 8 + i → %s" % (ziel_n % "(8 + i)")] + z + ["  | _ + 31, h, _ => absurd h (by omega)",
-         "/-- the lower bound for all lists that miss a part of every cluster -/", "theorem low (T : List (Ty 8)) (h : Miss T) : %s := by" % ziel_, "  by_cases h1 : 8 ≤ T.length ∧ T.length < 39", "  · have := low_set T h (T.length - 8) (by omega) (by omega)", "    rwa [show 8 + (T.length - 8) = T.length by omega] at this", "  · exact low_far T h (by omega)", "end BookCrossing.K8"]
-    schreibe("Low", s)
-if __name__ == "__main__":
-    ZIEL, art = os.path.join(sys.argv[1], "Small"), sys.argv[2]; lies_ = lambda p: pickle.load(open(p, "rb"))
-    if art == "aussen": Z = lies_(sys.argv[3]); X = Index(sorted(set(int(kan[a]) for a in Z["D"]))); basis_datei(X); aussen_dateien(Z, X)
-    elif art == "low": low_datei(lies_(sys.argv[3]), int(sys.argv[4]))
-    else:
-        Z = lies_(sys.argv[3]); ns = FAELLE[art]; Z["st"] = {n: Z["st"][n] for n in ns}; X = Index(Z["R"]); L = {}
-        for x in sys.argv[4:]:
-            n, fs = x.split(":"); d = {}
-            for e in (e for f in fs.split(",") for e in lies_(f)):
-                k = (int(e["r"]), int(e["p"])); u = umfang(e)
-                if k not in d or u < d[k][0]: d[k] = (u, e)
-            L[int(n)] = [e for _, e in d.values()]
-        F = Fall(art, Z, X, L, "Tables of the certificate for " + woerter(ns)); F.alles(); print(art, {n: len(v) for n, v in L.items()}, "Listen,", sum(len(v) for v in L.values()), "Loesungen")

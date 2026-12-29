@@ -1,6 +1,6 @@
 import BookCrossing.K8.Tests
 import BookCrossing.K8.Remove
-/-! Lower bounds for lists of types that miss a part of every cluster, for at most 7 and for at least 39 types. The numbers follow from the inequalities of the certificates for two neighbouring lengths. -/
+/-! Lower bounds for lists of types that miss a part of every cluster, for at most 3 and for at least 39 types. The numbers follow from the inequalities of the certificates for two neighbouring lengths. -/
 namespace BookCrossing.K8
 open BookCrossing BookCrossing.Check BookCrossing.Cyclic
 
@@ -39,8 +39,8 @@ theorem ineqsD (T : List (Ty 8)) (h : Miss T) : ∃ Q : Int, 0 ≤ Q ∧ Q ≤ 1
   · exact key (86, 1, 26679980) (by simp [D8])
   · exact key (80, 1, 26580754) (by simp [D8])
   · exact key (74, 1, 26434335) (by simp [D8])
-/-- lower bounds for `6 c - 7 n² + 21 n` for `n < 47`; the numbers for `8 ≤ n < 39` are proved in `Small/Low.lean` -/
-def tab : List Int := [0, -14, -27, -38, -48, -56, -62, -67, -70, -66, -64, -58, -54, -52, -46, -42, -40, -34, -30, -28, -22, -18, -16, -10, -6, -4, 2, -6, -4, 2, -6, -4, 2, -6, -4, 2, -6, -4, 2, -11, -7, -3, -3, -3, -3, -5, -3]
+/-- lower bounds for `6 c - 7 n² + 21 n` for `n < 47`; the numbers for `4 ≤ n < 39` are proved in `Small/Low.lean` -/
+def tab : List Int := [0, 14, 14, 0, -16, -16, -18, -4, -4, -6, -10, -10, -12, -10, -10, -6, -16, -16, -12, -4, -4, -12, -10, -10, -6, -4, 2, -6, -4, 2, -6, -4, 2, -6, -4, 2, -6, -4, 2, -11, -7, -3, -3, -3, -3, -5, -3]
 def LB (n : Nat) : Int := tab.getD n (-1)
 /-- all lists with 47 elements or more -/
 theorem low_large (T : List (Ty 8)) (h : Miss T) (hn : 47 ≤ T.length) : 7 * ((T.length : Int) * T.length) - 21 * T.length + (-1) ≤ 6 * co T := by
@@ -60,23 +60,19 @@ theorem low_large (T : List (Ty 8)) (h : Miss T) (hn : 47 ≤ T.length) : 7 * ((
   rw [e2] at a2
   generalize n * n = q at *
   omega
-/-- lists with 0 to 7 elements -/
-theorem low_tiny (T : List (Ty 8)) (h : Miss T) : ∀ n : Nat, n < 8 → T.length = n → LB n ≤ 6 * co T - 7 * ((T.length : Int) * T.length) + 21 * T.length := by
-  obtain ⟨Q, hQ, hQ', h0, h1, h2, h3⟩ := ineqsC T h
+/-- lists with 0 to 3 elements -/
+theorem low_tiny (T : List (Ty 8)) : ∀ n : Nat, n < 4 → T.length = n → LB n ≤ 6 * co T - 7 * ((T.length : Int) * T.length) + 21 * T.length := by
+  have h0 : 0 ≤ co T := pairs_nonneg (fun _ _ => Int.natCast_nonneg _) T
   intro n hn e
-  rw [e] at hQ' h0 h1 h2 h3 ⊢
+  rw [e]
   clear e
   generalize co T = c at *
   match n, hn with
   | 0, _ => show (0 : Int) ≤ _; omega
-  | 1, _ => show (-14 : Int) ≤ _; omega
-  | 2, _ => show (-27 : Int) ≤ _; omega
-  | 3, _ => show (-38 : Int) ≤ _; omega
-  | 4, _ => show (-48 : Int) ≤ _; omega
-  | 5, _ => show (-56 : Int) ≤ _; omega
-  | 6, _ => show (-62 : Int) ≤ _; omega
-  | 7, _ => show (-67 : Int) ≤ _; omega
-  | _ + 8, hn => exact absurd hn (by omega)
+  | 1, _ => show (14 : Int) ≤ _; omega
+  | 2, _ => show (14 : Int) ≤ _; omega
+  | 3, _ => show (0 : Int) ≤ _; omega
+  | _ + 4, hn => exact absurd hn (by omega)
 /-- lists with 39 to 44 elements -/
 theorem low_middle (T : List (Ty 8)) (h : Miss T) : ∀ n : Nat, 39 ≤ n → n < 45 → T.length = n → LB n ≤ 6 * co T - 7 * ((T.length : Int) * T.length) + 21 * T.length := by
   obtain ⟨Q, hQ, hQ', h0, h1, h2⟩ := ineqsD T h
@@ -108,9 +104,9 @@ theorem low_long (T : List (Ty 8)) (h : Miss T) : ∀ n : Nat, 45 ≤ n → n < 
 theorem LB_large {n : Nat} (h : 47 ≤ n) : LB n = -1 := by
   unfold LB; rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by show tab.length ≤ _; have : tab.length = 47 := rfl; omega)]; rfl
 /-- all lists that are not treated in `Small/` -/
-theorem low_far (T : List (Ty 8)) (h : Miss T) (hn : T.length < 8 ∨ 39 ≤ T.length) : LB T.length ≤ 6 * co T - 7 * ((T.length : Int) * T.length) + 21 * T.length := by
-  by_cases h1 : T.length < 8
-  · exact low_tiny T h _ h1 rfl
+theorem low_far (T : List (Ty 8)) (h : Miss T) (hn : T.length < 4 ∨ 39 ≤ T.length) : LB T.length ≤ 6 * co T - 7 * ((T.length : Int) * T.length) + 21 * T.length := by
+  by_cases h1 : T.length < 4
+  · exact low_tiny T _ h1 rfl
   by_cases h2 : T.length < 45
   · exact low_middle T h _ (by omega) h2 rfl
   by_cases h3 : T.length < 47

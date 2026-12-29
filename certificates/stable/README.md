@@ -32,7 +32,7 @@ It does not use the witnesses that are stored in `Stable/Data.lean`, and none of
 
 `stairs.py` (a few seconds) belongs to the last statement in Theorem 2(b) and to the first open question. It constructs drawings for m ≡ 1 (mod 3) in which one class of the larger part has ⌊n/3⌋ − 3 vertices and further edges between A_1 and its neighbours are changed. It compares two formulas for their crossings with a direct count, 200 random drawings each, and computes from which n on they are better than U(m,n) − g(m,n), for m = 10, 13, 16, 19, 22 and 121. The smallest examples for small m are K_{10,112}, K_{13,183}, K_{16,262}, K_{19,367} and K_{22,478}.
 
-`pruefe_rest.py` (a second) counts the crossings of the drawings in `zeichnungen_rest.txt`, which were found by a local search. For m, n ∈ {11, 14}, K_{11,17}, K_{11,20}, K_{14,17} and K_{14,20} they have fewer than U(m,n) − g(m,n) crossings, so the formula for large m and n does not hold for these small numbers. The drawings of K_{10,n} for n = 28, 30, 31, 34, 37, 40, 43, 46, K_{13,48}, K_{16,64} and K_{19,85} have exactly U(m,n) − g(m,n) crossings, and there i = 0 in the definition of g is not sufficient.
+`pruefe_rest.py` (a second) counts the crossings of the drawings in `zeichnungen_rest.txt`, which were found by a local search. For K_{7,7}, for m, n ∈ {11, 14} and for K_{11,17}, K_{11,20}, K_{14,17} and K_{14,20} they have fewer than U(m,n) − g(m,n) crossings (for K_{7,7} there are 22 instead of 23), so the formula for large m and n does not hold for these small numbers. The drawings of K_{10,n} for n = 28, 30, 31, 34, 37, 40, 43, 46, K_{13,48}, K_{16,64} and K_{19,85} have exactly U(m,n) − g(m,n) crossings, and there i = 0 in the definition of g is not sufficient.
 
 ## How the Lean files were written
 

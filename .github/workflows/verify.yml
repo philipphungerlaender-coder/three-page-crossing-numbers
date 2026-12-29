@@ -7,9 +7,40 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  # One job for everything would take longer than the limit of six hours. So the first job builds the proofs and exports them,
+  # and the two other jobs compare the exports with Challenge.lean, check the axioms and run the Lean kernel on them.
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Lean
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build all proofs
+        run: lake build
+      - name: Export all proofs
+        run: |
+          set -o pipefail
+          for part in K8 others; do
+            lake env leanexport BookCrossing -- $(python3 .github/parts.py --names $part) | zstd -q -T0 -o $part.ndjson.zst
+          done
+          ls -l *.zst
+      - uses: actions/upload-artifact@v7
+        with:
+          name: exports
+          path: "*.ndjson.zst"
+          retention-days: 3
+          compression-level: 0
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [K8, others]
     steps:
       - uses: actions/checkout@v7
       - name: Install Lean and bubblewrap
@@ -18,5 +49,11 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           sudo apt-get update && sudo apt-get install -y bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: Build all proofs, compare them with Challenge.lean, check axioms and kernel
-        run: lake comparator
+      - uses: actions/download-artifact@v8
+        with:
+          name: exports
+      - name: Compare the proofs with Challenge.lean, check axioms and kernel
+        run: |
+          zstd -q -d ${{ matrix.part }}.ndjson.zst
+          python3 .github/parts.py ${{ matrix.part }}
+          lake comparator --config part.json --solution-from-export ${{ matrix.part }}.ndjson

@@ -1,12 +1,12 @@
 """Pruefung des Beweises fuer K_{8,n} ohne Lean, in ganzen Zahlen. Aufruf: python3 pruefe_k8.py <Ordner BookCrossing/K8>
-Liest die Lean-Dateien Data1.lean, Data2.lean, Cert.lean, Opt.lean, Short.lean, Vectors.lean, Low.lean und Main.lean und rechnet nach:
+Liest die Lean-Dateien Data1.lean, Data2.lean, Cert.lean, Opt.lean, Short.lean, Vectors.lean, Low.lean, Lower.lean, Better.lean und Main.lean und rechnet nach:
   (1) die 72 x 8 optimalen Typen bilden 48 disjunkte Cluster mit 3 + 6 + 3 Typen, Typen aus verschiedenen Teilen haben Kreuzungszahl 0
   (2) jeder Typ hat mit jedem Tripel des Grundclusters mindestens 7 Kreuzungen, 7 nur Typen der kurzen Liste, 8 nur diese und die Typen der Liste F1
   (3) fuer beide Zertifikate N (lambda + P(s,t) + mu Omega(s,t)) + e (q_s + q_t) <= N M C(s,t) fuer alle Paare von Typen und alle Tripel (N, e, lambda), dazu P(s,s) + mu Omega(s,s) <= q_s
-  (4) die Tabelle der Schranken fuer Listen ohne gutes Tripel in Low.lean, und zwar fuer hoechstens 7 und fuer mindestens 39 Typen
+  (4) die Tabelle der Schranken fuer Listen ohne gutes Tripel in Low.lean, und zwar fuer hoechstens 3 Typen (dort nur die triviale Schranke 0) und fuer mindestens 39 Typen
   (5) die Vektoren in Vectors.lean und die Schranke fuer Listen mit einem Typ aus F1, deren uebrige Typen in der kurzen Liste stehen
-  (6) die Schlussrechnung bis zur Zahl in Main.lean und die Schranke fuer n = 23
-Die Schranken fuer Listen mit 8 bis 38 Typen (Ordner Small) prueft listen/pruefe_listen.py, die Schranke fuer die kurze Liste (Ordner Exact) prueft genau/pruefe_genau.py."""
+  (6) die Kosten der Multimengen zu den Zeichnungen in Better.lean (die Reihenfolge der Knoten prueft zeichnung8.py) und die Schlussrechnung fuer alle n
+Die Schranken fuer Listen mit 4 bis 15 Typen (Ordner Len und K5/Eight) prueft laengen/pruefe_len.py, die mit 16 bis 38 Typen (Ordner Small und Small1) listen/pruefe_listen.py, die Schranke fuer die kurze Liste (Ordner Exact) genau/pruefe_genau.py."""
 import re, sys, time, itertools
 from fractions import Fraction as Q
 import numpy as np
@@ -111,13 +111,13 @@ def grenze(n):
             if a[1] != b[1]:
                 x = (b[0] - a[0]) / (a[1] - b[1])
                 if 0 <= x <= n * qmax: pkt.add(x)
-        c = min(max(a + b * x for a, b in G) for x in pkt) / (2 * M); L = 6 * c - 7 * n * n + 21 * n; L = -(-L.numerator // L.denominator); best = L if best is None else max(best, L)
+        c = min(max(a + b * x for a, b in G) for x in pkt) / (2 * M); c = max(0, -(-c.numerator // c.denominator)); L = 6 * c - 7 * n * n + 21 * n; best = L if best is None else max(best, L)
     return best
 low = lies("Low"); tab = [int(x) for x in re.search(r"def tab : List Int := \[([^\]]*)\]", low).group(1).split(",")]; rest = int(re.search(r"tab.getD n \((-?\d+)\)", low).group(1)); LB = lambda n: tab[n] if n < len(tab) else rest
-fern = [n for n in range(400) if n < 8 or n >= 39]; assert all((grenze(n) if n else 0) >= LB(n) for n in fern)
+fern = [n for n in range(400) if n < 4 or n >= 39]; assert all((grenze(n) if n else 0) >= LB(n) for n in fern)
 # ab n = len(tab) genuegen die ersten beiden Ungleichungen des ersten Zertifikats: q herauskuerzen gibt 12 M c - 2 M (7 n^2 - 21 n) >= al n^2 + be n
 _, M, _, _, _, sup, _ = Z[0]; (_, e0, l0), (N1, e1, l1) = sup[:2]; assert e0 == 0 and e1 == 1 and 2 * (len(tab) - 1) >= N1; al_, be = 12 * l0 - 28 * M, 84 * M + 6 * (N1 * l1 - (2 + N1) * l0)
-assert al_ > 0 and all(al_ * n * n + be * n > 4 * M * (rest - 1) for n in range(len(tab), 400)) and 2 * al_ * 400 + be > 0; print("(4) Tabelle der Schranken fuer n < 8 und n >= 39: ok,", tab, "danach", rest)
+assert al_ > 0 and all(al_ * n * n + be * n > 4 * M * (rest - 1) for n in range(len(tab), 400)) and 2 * al_ * 400 + be > 0; print("(4) Tabelle der Schranken fuer n < 4 und n >= 39: ok,", tab, "danach", rest)
 
 # ---------- (5) Listen mit einem Typ aus F1 ----------
 K, o, rang, D_, Q_, B_ = map(int, re.search(r"def NK : NC := ⟨(\d+), (\d+), (\d+), (\d+), (\d+), (\d+), 0, 0, 0⟩", V_).groups()); namen = ["V0", "U0", "V1", "U1", "V2", "U2", "VA"]
@@ -140,12 +140,21 @@ eins = lambda n: (lambda x: -(-x.numerator // x.denominator))(Q((7 * K - D_) * (
 assert all(eins(n) >= -9 for n in range(1, 39)); print("(5) Vektoren: ok, Listen mit bis zu 38 Typen, davon einer aus F1: 6 c - 7 n^2 + 21 n >=", min(eins(n) for n in range(1, 39)))
 
 # ---------- (6) Schluss ----------
-r8 = lambda n: (0, 2, 8)[n % 3]; H = lies("Main"); n1 = int(re.search(r"theorem crossing_number_K8n_exact \(n c : Nat\) \(hn : (\d+) ≤ n\)", H).group(1)); kon = int(re.search(r"theorem crossing_number_K8n \(n c : Nat\).*?6 \* c \+ 21 \* n \+ (\d+)", H).group(1)); assert min(min(tab), rest) >= -kon
+r8 = lambda n: (0, 2, 8)[n % 3]; H = lies("Main"); Be = lies("Better"); assert "theorem crossing_number_K8n_exact (n c : Nat) (h : IsBookCrossingNumber 8 n 3 c) : c = formula n := by" in H; kon = int(re.search(r"theorem crossing_number_K8n_lower \(n c : Nat\).*?6 \* c \+ 21 \* n \+ (\d+)", H).group(1))
+fl = re.search(r"def formula \(n : Nat\) : Nat := 7 \* \(\(n - 1\) \* \(n - 2\) / 6\) - \(if n < 24 then \[([\d, ]+)\]\.getD n 0 else if n % 3 = 0 then 1 else if n % 3 = 1 then 3 else 2\)", Be); weniger = list(map(int, fl.group(1).split(","))); assert len(weniger) == 24
+kps = lambda n: 7 * ((n - 1) * (n - 2) // 6); formel = lambda n: kps(n) - (weniger[n] if n < 24 else {0: 1, 1: 3, 2: 2}[n % 3])
+# Zeichnungen fuer 4 <= n < 24: Vielfachheiten von neun Typen (Folgen ab der eigenen Luecke gelesen)
+typen = [(int(g), sum(int(f[(int(g) + i) % m]) * 3 ** i for i in range(m))) for g, f in re.findall(r"(\d)\|(\d{8})", Be[Be.index("/-- nine types:"):Be.index("def nplan")])]; assert len(typen) == 9; CT = cmat(typen, typen); vf = {int(n): (eval(k), int(v)) for k, n, v in re.findall(r"=> nine (\[[\d, ]+\]) (\d+) (\d+) ", Be)}; assert sorted(vf) == list(range(4, 24))
+for n, (k, v) in vf.items(): assert sum(k) == n and v == formel(n) == sum(CT[i, i] * k[i] * (k[i] - 1) // 2 + sum(CT[i, j] * k[i] * k[j] for j in range(i)) for i in range(9))
 # E = 6 c - 7 n^2 + 21 n.  Liste mit n Elementen: k gute Tripel und eine Liste T0 mit j = n - 3 k Elementen ohne gutes Tripel.  Gebraucht E >= r8(n) - 11.
 #   alle Tripel haben mindestens 7 j + 2 Kreuzungen mit T0:  E >= E(T0) + 12 k
 #   alle Typen von T0 stehen in der kurzen Liste:            E >= r8(n) - 6
 #   sonst ein Typ aus F1 und k >= 1:                         E >= E(T0) + 6 k mit E(T0) >= -9 fuer j <= 38 und E(T0) >= LB(j) fuer j >= 39
-ab = lambda n1: all(LB(j) + 12 * max(0, -(-(n1 - j) // 3)) >= r8(j) - 11 for j in range(400)) and 6 - 9 >= 8 - 11 and all(LB(j) + 6 >= r8(j) - 11 for j in range(39, 400)); assert ab(n1)
-formel = lambda n: 7 * ((n - 1) * (n - 2) // 6) - {0: 1, 1: 3, 2: 2}[n % 3]; assert all(6 * formel(n) == 7 * n * n - 21 * n + r8(n) - 6 for n in range(4, 400))
-a23 = "IsBookCrossingNumber 8 23 3 535" in H; assert a23 and 6 * 535 == 7 * 23 ** 2 - 21 * 23 + r8(23) - 18 and all(LB(23 - 3 * k) + 12 * k >= r8(23) - 23 for k in range(8))
-print(f"(6) genau fuer alle n >= {n1}" + ("" if ab(n1 - 1) else f", mit diesen Schranken nicht fuer n = {n1 - 1}") + f"; fuer n = 23 mindestens 535; fuer alle n: 6 c >= 7 n^2 - 21 n - {kon}"); print(f"alles bestaetigt ({time.time() - t0:.0f} s)")
+ab = lambda n1: all(LB(j) + 12 * max(0, -(-(n1 - j) // 3)) >= r8(j) - 11 for j in range(400)) and 6 - 9 >= 8 - 11 and all(LB(j) + 6 >= r8(j) - 11 for j in range(39, 400)); assert ab(24)
+assert all(6 * formel(n) == 7 * n * n - 21 * n + r8(n) - 6 for n in range(24, 400)) ; wert = {n: formel(n) for n in range(7, 24)}
+for n, v in wert.items():      # E >= e reicht, wenn e hoechstens 6 - 9 und r8(n) - 6 ist
+    e = 6 * v - 7 * n * n + 21 * n; assert e <= -3 and e <= r8(n) - 6 and all(LB(n - 3 * k) + 12 * k >= e for k in range(n // 3 + 1))
+# n = 4, 5, 6: Mitteln aus K_{6,4}, Listen aus acht Typen fuer K_{5,8} (laengen/pruefe_len.py) und K_{6,8}
+nu6 = lambda n: 3 * ((n - 1) * (n - 2) // 6) - (2 if n in (10, 11) else 1 if 4 <= n <= 9 or n in (13, 14, 16, 17) else 0); Fe = lies("Few"); assert formel(4) == -(-28 * nu6(4) // 15) == 4 and formel(5) == 11 and formel(6) == nu6(8) == 20 and all(formel(n) == 0 for n in range(4)) and all("theorem few%d (D : BookDrawing 8 %d 3) : %d ≤ crossings D" % (n, n, formel(n)) in Fe for n in (4, 5, 6))
+assert all(7 * n * n <= 6 * formel(n) + 21 * n + kon for n in range(400))
+print("(6) Zeichnungen fuer n = 4 bis 23: ok; genau fuer alle n:", ", ".join(f"{n}: {formel(n)}" for n in range(4, 25)), f"; fuer alle n: 6 c >= 7 n^2 - 21 n - {kon}"); print(f"alles bestaetigt ({time.time() - t0:.0f} s)")

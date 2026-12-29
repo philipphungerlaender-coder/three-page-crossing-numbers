@@ -162,23 +162,7 @@ theorem cases (T : List (Ty 8)) : ∃ (T0 : List (Ty 8)) (k : Nat), Miss T0 ∧ 
     omega
 
 /-- The smallest bound for the lists that consist of `k` triples and of `j` other types. -/
-theorem table : ∀ j, j < 47 → -70 ≤ LB j ∧ (Finite.r8 j : Int) - 11 ≤ LB j + 12 * (((24 + 2 - j) / 3 : Nat) : Int) := by decide +kernel
-theorem lb_all (j : Nat) : -70 ≤ LB j := by
-  by_cases hj : j < 47
-  · exact (table _ hj).1
-  · rw [LB_large (by omega)]; decide
-
-/-- Every 3-page drawing of `K_{8,n}` has at least `(7 n² - 21 n - 70) / 6` crossings. -/
-theorem lower_bound (n : Nat) (D : BookDrawing 8 n 3) : 7 * (n * n) ≤ 6 * crossings D + 21 * n + 70 := by
-  obtain ⟨T, h1, h2⟩ := exists_types_pairs (by decide) n D
-  have h2 : co T ≤ crossings D := h2
-  obtain ⟨T0, k, h3, h4, h5, -⟩ := cases T
-  have h6 : LB T0.length ≤ En T0 := low T0 h3
-  have h7 := lb_all T0.length
-  unfold En at h5
-  rw [h1] at h5
-  have h8 : ((7 * (n * n) : Nat) : Int) ≤ ((6 * crossings D + 21 * n + 70 : Nat) : Int) := by simp only [Int.natCast_mul, Int.natCast_add]; unfold En at h6; omega
-  exact Int.ofNat_le.mp h8
+theorem table : ∀ j, j < 47 → (Finite.r8 j : Int) - 11 ≤ LB j + 12 * (((24 + 2 - j) / 3 : Nat) : Int) := by decide +kernel
 
 /-- For `n ≥ 24` every 3-page drawing of `K_{8,n}` has at least `(7 n² - 21 n - 6 + r) / 6` crossings with `r = 0`, `2`, `8` for `n ≡ 0`, `1`, `2` modulo 3. -/
 theorem lower_bound_large (n : Nat) (hn : 24 ≤ n) (D : BookDrawing 8 n 3) : B8 n (crossings D) := by
@@ -189,7 +173,7 @@ theorem lower_bound_large (n : Nat) (hn : 24 ≤ n) (D : BookDrawing 8 n 3) : B8
   have r9 : ∀ j, Finite.r8 j ≤ 8 := fun j => by unfold Finite.r8; (repeat' split) <;> omega
   have tb : (Finite.r8 T0.length : Int) - 11 ≤ LB T0.length + 12 * k := by
     by_cases hj : T0.length < 47
-    · have h8 := (table _ hj).2
+    · have h8 := table _ hj
       have h9 : (((24 + 2 - T0.length) / 3 : Nat) : Int) ≤ k := by omega
       omega
     · rw [LB_large (by omega)]
@@ -202,7 +186,7 @@ theorem lower_bound_large (n : Nat) (hn : 24 ≤ n) (D : BookDrawing 8 n 3) : B8
     · omega
     · omega
     · by_cases hj : T0.length < 47
-      · have h8 := (table _ hj).2
+      · have h8 := table _ hj
         have h9 : (((24 + 2 - T0.length) / 3 : Nat) : Int) = 0 := by omega
         omega
       · rw [LB_large (by omega)] at h6
@@ -219,18 +203,23 @@ theorem lower_bound_large (n : Nat) (hn : 24 ≤ n) (D : BookDrawing 8 n 3) : B8
   have h12 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
   generalize n * n = q at *
   rcases h12 with h12 | h12 | h12 <;> rw [h12] at h7 h9 ⊢ <;> simp at h7 h9 ⊢ <;> omega
-theorem table23 : ∀ k, k < 8 → -10 ≤ LB (23 - 3 * k) + 12 * (k : Int) := by decide +kernel
-/-- Every 3-page drawing of `K_{8,23}` has at least 535 crossings. -/
-theorem lower_bound_23 (D : BookDrawing 8 23 3) : 535 ≤ crossings D := by
-  obtain ⟨T, h1, h2⟩ := exists_types_pairs (by decide) 23 D
-  have h2 : co T ≤ crossings D := h2
-  obtain ⟨T0, k, h3, h4, -, h5⟩ := cases T
-  have h6 : LB T0.length ≤ En T0 := low T0 h3
-  have h7 : -10 ≤ En T := by
-    have h8 := table23 k (by omega)
-    rw [show 23 - 3 * k = T0.length by omega] at h8
-    rcases h5 with h5 | h5 | ⟨-, h5, h9⟩ | ⟨h5, -⟩ <;> omega
-  unfold En at h7
-  rw [h1] at h7
+/-- The lower bound `v` for one number `n < 39`. The bounds for all lists of `n - 3 k` types without a good triple have to be large enough. -/
+theorem lower_bound_at (n v : Nat) (hn : n < 39) (h0 : 6 * (v : Int) - 7 * ((n : Int) * n) + 21 * n ≤ -3) (h1 : 6 * (v : Int) - 7 * ((n : Int) * n) + 21 * n ≤ (Finite.r8 n : Int) - 6)
+    (ht : ∀ k, k < 13 → 3 * k ≤ n → 6 * (v : Int) - 7 * ((n : Int) * n) + 21 * n ≤ LB (n - 3 * k) + 12 * (k : Int)) (D : BookDrawing 8 n 3) : v ≤ crossings D := by
+  obtain ⟨T, h2, h3⟩ := exists_types_pairs (by decide) n D
+  have h3 : co T ≤ crossings D := h3
+  obtain ⟨T0, k, h4, h5, -, h6⟩ := cases T
+  have h7 : LB T0.length ≤ En T0 := low T0 h4
+  have h8 : Finite.r8 T0.length = Finite.r8 n := by unfold Finite.r8; rw [show n % 3 = T0.length % 3 by omega]
+  have h9 : 6 * (v : Int) - 7 * ((n : Int) * n) + 21 * n ≤ En T := by
+    have h10 := ht k (by omega) (by omega)
+    rw [show n - 3 * k = T0.length by omega] at h10
+    rcases h6 with h6 | h6 | ⟨-, h6, h11⟩ | ⟨h6, -⟩
+    · omega
+    · rw [h8] at h6; omega
+    · omega
+    · omega
+  unfold En at h9
+  rw [h2] at h9
   omega
 end BookCrossing.K8

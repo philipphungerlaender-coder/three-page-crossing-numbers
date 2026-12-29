@@ -1,6 +1,7 @@
 # Drawings of K_{m,n} found by a local search. Each line: m n crossings | the vertices in the order of the spine. a stands for a vertex of the part of size m,
 # b is followed by the pages of its edges to a_1, a_2, ..., numbered in the order of the spine.
-# For m = 10, 13, 16 and 19 they have U(m,n) - g(m,n) crossings, with the function g of Theorem 2 of the paper, and for m = 11 and 14 fewer.
+# For m = 10, 13, 16 and 19 they have U(m,n) - g(m,n) crossings, with the function g of Theorem 2 of the paper, and for m = 7, 11 and 14 fewer.
+7 7 22 | a a a b1102211 b1002211 b0001011 a a b0020200 b0221100 b2221100 b2221102 a a
 11 11 223 | b11111222001 b11112222000 b11112222000 b02222222000 a a a a b22222000111 b22211000111 a a a a b00000000222 b00001111222 b00001111222 b00001111222 b00011111211 a a a
 11 14 388 | b10002221111 a a a a b00011110000 b22221110000 b22221110000 b22221110000 b22220220002 a a a b21112222222 b11110002222 b11110002222 b11110002222 b11110002222 b11110001111 a a a a b20002221111 b20002221111
 11 17 598 | b02220001111 b22220001111 a a a a b22201112222 b00001112222 b00001112222 b00001112222 b00001112222 b00001112222 b00002002220 a a a b01112200000 b11112220000 b11112220000 b11112220000 b11112220000 b11112222111 a a a a b22220001111 b22220001110

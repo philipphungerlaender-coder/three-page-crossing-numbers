@@ -221,7 +221,7 @@ def teil6(N):
                     assert p0 == 2 and lam == 1 and lam2 == 0; aus += 1
     m = 0; klein = 99
     for p1, p0, q1, q0 in itertools.product(range(3), repeat=4):              # Seiten von x_1 y, x_1 y0, x'_1 y, x'_1 y0; Zellen x_r y (Seite 1) und x'_s y (Seite 2)
-        for e in itertools.product(range(4), repeat=4):
+        for e in itertools.product(range(N), repeat=4):
             rho, rho2, lam, lam2 = (p1 == 0) + e[0], (p1 == 1) + 1 + e[1], (q1 == 0) + e[2], (q1 == 2) + 1 + e[3]
             r0, r02, l0, l02 = p0 == 0, p0 == 1, q0 == 0, q0 == 2; m += 2
             klein = min(klein, phi(1, p1, 2) + phi(1, 2, q0) + D(rho, rho2, l0, l02), phi(2, p0, 1) + phi(2, 1, q1) + D(r0, r02, lam, lam2))
@@ -236,9 +236,8 @@ def teil7(N, B):
             D = bino(be[1] - la) + bino(be[0] - la2) + bino(be[2] + la + la2); n += 1
             assert D == sum(map(bino, be)) + la * (la + be[2] - be[1]) + la2 * (la2 + be[2] - be[0]) + la * la2
             assert D >= p and D >= p + la * (la + la2 + be[2] - be[1])
-            if la >= be[1]:
-                for rho, rho2 in ((1, 0), (0, 1), (2, 3), (5, 0)):
-                    assert bino(be[1] - rho - la) + bino(be[0] + rho + rho2 - la2) + bino(be[2] + la + la2 - rho2) >= bino(la - be[1] + 1)
+    # Hat der erste Knoten auch falsche Kanten nach B_0 (rho auf Seite 1), so ist schon der erste der drei Summanden gross genug, und die beiden anderen sind nie negativ
+    assert all(bino(w) >= 0 for w in range(-2 * N - B, 2 * N + B + 1)) and all(bino(-x - rho) >= bino(x + 1) for x in range(N + B) for rho in range(N))
     print("7. Woerter in A_0:", n, "Faelle")
 
 def teil8(B):
@@ -257,7 +256,7 @@ def teil8(B):
         for b0 in range(-B, B + 1):
             for b1 in range(b0, B + 1):
                 b2 = d - b0 - b1
-                if abs(b2) > 2 * B or (b0, b1, b2) in zeilen[d][:3]: continue
+                if (b0, b1, b2) in zeilen[d][:3]: continue
                 u, mu, Ps = werte(b0, b1, b2); s = 2 * u; n += 1; drei = (b0, b1, b2) == zeilen[d][3]
                 if drei: assert Ps == {0: 7, 2: 8, 1: 10}[d] and stern[d] - Ps == {0: Q(1, 3), 2: Q(1, 4), 1: Q(5, 11)}[d]
                 if b1 <= b2: assert Ps == Q(s * s, 12) + Q((b0 - b1) ** 2, 4) - (Q(1, 3) if d else 0) and s == 3 * b2 - d
